@@ -757,10 +757,10 @@ function show() {
     else if (m.type === "restoreTeam") restoreTeam();
     else if (m.type === "recruitName") {   // 0.6.0 RECRUITS
       const c = cfg();
-      panel.webview.postMessage({ type: "recruitName", name: String(m.name || ""), ...core.recruitNameCheck(m.name, { membersFile: c.membersFile, known: lastIds }) });
+      panel.webview.postMessage({ type: "recruitName", name: String(m.name || ""), ...core.recruitNameCheck(m.name, { membersFile: c.membersFile, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name) }) });
     }
     else if (m.type === "recruitCommission") {
-      const c = cfg(), r = core.recruitCommission(m.data, { recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, leaderName: lastOpenName || c.leaderName, known: lastIds });
+      const c = cfg(), r = core.recruitCommission(m.data, { recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, leaderName: lastOpenName || c.leaderName, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name) });
       if (r.ok) { lastUndo.set(r.id, r.undo); log(`Recruit commissioned: ${r.id} (${r.msg})`); }
       push();
       panel.webview.postMessage({ type: "recruitResult", ok: r.ok, msg: r.msg, id: r.id || "" });

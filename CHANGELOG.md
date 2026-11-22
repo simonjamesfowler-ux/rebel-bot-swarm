@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.4
+- **Chain of command in Network view.** Each live run draws a line from whoever really started it: a team lead's run
+  that starts its members' runs draws leader -> lead, then lead -> member. The starter lights, and a team lead lights
+  while any of its team's runs are live. A run the swarm leader started directly for a member of a team with a lead is
+  drawn leader -> lead -> member, with the lead -> member part dimmer (the lead did not start it).
+- **One card per commissioned member.** A new member's card is keyed to its agent file name, so a name with a space
+  no longer makes a second card. Commission refuses a name that differs from an existing card, member or agent only by
+  spaces, hyphens, underscores or case.
+
 ## 0.6.3
 - **Working in background stays lit.** A member counts as working from the start of its run until it hands back or
   the run ends: a tool call with no result yet, or a background task with no completion notice, keeps it lit however

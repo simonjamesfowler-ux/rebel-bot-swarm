@@ -87,6 +87,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14
 #links .node{stroke:var(--lc,var(--link));animation:ringfade 2.6s ease-out forwards}@keyframes ringfade{from{stroke-opacity:.9;stroke-width:3}to{stroke-opacity:0;stroke-width:1}}
 #links .tlink{stroke-opacity:.35}#links .tlink.cur{stroke-opacity:.95;stroke-width:2.2;stroke-dasharray:4 6;animation:flow2 .9s linear infinite;filter:drop-shadow(0 0 2px currentColor)}@keyframes flow2{to{stroke-dashoffset:-20}}
 #links .ln.live{stroke:var(--lc,var(--link));stroke-width:2.6;stroke-opacity:.95;stroke-dasharray:6 10;animation:flow 1s linear infinite;filter:drop-shadow(0 0 3px var(--lc,var(--link)))}
+#links .ln.live.dim{stroke-opacity:.45;stroke-width:2;stroke-dasharray:3 9}   /* 0.6.4 leader -> lead -> member: the lead did not start this run */
 #links.paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){#links .ln.on.dash,#links .tlink.cur,#links .node,#links .ln.live{animation:none}#links .burst{display:none}}
 .grid.net{display:block;height:var(--neth,520px)}.grid.net .card{position:absolute;width:96px;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:3px;transform:translate(-50%,-50%);background:transparent!important;border-color:transparent}.grid.net .card:hover{border-color:var(--line)}
@@ -627,7 +628,7 @@ function drawLinks(){const s=last,now=Date.now(),box=teamwrap.getBoundingClientR
    const topWk=((s.members||[]).find(m=>m.id===top)||{}).status==="working";   // 0.6.2 a team line moves only when both ends are working
    for(const id of t.ids){if(id===t.leaderId||!top||id===top)continue;const d=route(top,id,box,fs),wk=topWk&&((s.members||[]).find(m=>m.id===id)||{}).status==="working";if(d)h+=`<path class="tlink${wk?" cur":""}" stroke="${c}" style="color:${c}" d="${d}"/>`}})}
  for(const l of (s.liveLinks||[])){const d=route(l.from,l.to,box,fs);if(!d)continue;   // 0.6.2 a running helper: a live line from whoever started it, for as long as it runs
-  h+=`<path class="ln live" d="${d}" style="--lc:${(()=>{const m=(s.members||[]).find(x=>x.id===l.from),t=m&&m.team&&(s.teams||[]).find(x=>x.name===m.team);return t&&/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"var(--link)"})()}"><title>${esc((((s.members||[]).find(m=>m.id===l.from)||{}).display||l.from)+" → "+(((s.members||[]).find(m=>m.id===l.to)||{}).display||l.to)+(l.task?": "+l.task:""))}</title></path>`}
+  h+=`<path class="ln live${l.dim?" dim":""}" d="${d}" style="--lc:${(()=>{const m=(s.members||[]).find(x=>x.id===l.from),t=m&&m.team&&(s.teams||[]).find(x=>x.name===m.team);return t&&/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"var(--link)"})()}"><title>${esc((((s.members||[]).find(m=>m.id===l.from)||{}).display||l.from)+" → "+(((s.members||[]).find(m=>m.id===l.to)||{}).display||l.to)+(l.task?": "+l.task:""))}</title></path>`}
  for(const [l,age] of faint.values()){const d=route(l.from,l.to,box,fs);if(!d)continue;
   h+=`<path class="ln" d="${d}" stroke-width="1.4" stroke-opacity="${(.12+.38*(1-age/FAINT_MS)).toFixed(2)}"/>`}
  const tcolOf=id=>{const m=(s.members||[]).find(x=>x.id===id),t=m&&m.team&&(s.teams||[]).find(x=>x.name===m.team);return t&&/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"var(--link)"};

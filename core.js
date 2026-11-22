@@ -302,7 +302,7 @@ function helperInfo(p, st) {
   const latest = x => !!x && x.ts >= lastTs && !(resumeTs && resumeTs > x.ts);
   const finished = latest(handback) || (m.finished === true && latest(lastText));
   const ow = openWork(tail);
-  const i = { open: ow.open, bg: ow.bg, agentType: typeof m.agentType === "string" ? m.agentType : "", builtIn: m.isBuiltIn === true, hasMeta: !!meta,
+  const i = { open: ow.open, bg: ow.bg, parentAgentId: typeof m.parentAgentId === "string" ? m.parentAgentId : "", agentType: typeof m.agentType === "string" ? m.agentType : "", builtIn: m.isBuiltIn === true, hasMeta: !!meta,
               task: typeof m.description === "string" ? oneLine(m.description, LINE_MAX) : "", finished,
               you, brief: oneLine(brief, LINE_MAX), briefTs: tm ? tm[1] : "", steps: steps.slice(-6), lastTs,
               handback: hb ? { ts: hb.ts, text: oneLine(hb.text, LINE_MAX) } : null };
@@ -479,7 +479,7 @@ function buildState(cfg, picUri) {
   const byName = n => { const f = firstWord(n); return members.find(m => m.name === n || m.display === n) || members.find(m => f && firstWord(m.name) === f) || null; };
   const msgs = [];   // {ts, from, to, text, kind, fromId?, toId?}
   // helpers (subagents): who works now, their steps, the brief from the coordinator and the hand-back
-  const working = [], steps = [], helperIds = {}, busyParents = new Set(), liveLinks = [];
+  const working = [], steps = [], helperIds = {}, busyParents = new Set(), liveLinks = [], liveRuns = [], runCards = {};
   // 0.6.2 a card's own chats light it: busy, or written in the last 60 s (leader chat, members.json "sessions")
   const CHAT_RECENT = 60000, chatFile = sid => { for (const d of dirs) { const f = path.join(d, sid + ".jsonl"); if (fs.existsSync(f)) return f; }
     try { for (const d of fs.readdirSync(PROJECTS)) { const f = path.join(PROJECTS, d, sid + ".jsonl"); if (fs.existsSync(f)) return f; } } catch (e) { /* none */ } return ""; };
@@ -509,13 +509,14 @@ function buildState(cfg, picUri) {
     const age = Date.now() - st.mtimeMs, running = !h.finished && age < ((h.open || h.bg) ? BG_MAX : h.hasMeta ? BG_IDLE : HELPER_SECS) * 1000, quiet = age > BG_QUIET * 1000;
     const last = h.steps[h.steps.length - 1];
     helperIds[path.basename(p, ".jsonl").replace(/^agent-/, "")] = { who, id: m ? m.id : "", hide };
+    if (m) runCards[path.basename(p, ".jsonl").replace(/^agent-/, "")] = m.id;   // 0.6.4 run id -> its card, for runs started by runs
     if (!elsewhere) tokHelpers.push({ p, id: m ? m.id : "" });
     if (running) {
       busyParents.add(parent);
       working.push({ who, id: m ? m.id : "", task: hide ? "(private)" : h.task, step: hide ? "" : (last ? last.text : "starting"),
                      time: last ? fmt(new Date(last.ts)) : fmt(new Date(st.mtimeMs)), ts: last ? last.ts : new Date(st.mtimeMs).toISOString() });
-      if (pm && m && pm !== m && !liveLinks.some(l => l.from === pm.id && l.to === m.id)) liveLinks.push({ from: pm.id, to: m.id, task: hide ? "" : oneLine(h.task || "", 120) });   // 0.6.2 live line, starter -> helper
-      if (pm && (pm.status === "ready" || pm.status === "idle")) { pm.status = "working"; pm.since = fmt(new Date(st.mtimeMs)); pm.bg = quiet; pm.extra = pm.extra || "a helper it started is working"; }
+      // 0.6.4 who started this run: its parent run (meta parentAgentId) when a run started it, else the session's card
+      liveRuns.push({ m, pm, parentRun: h.parentAgentId || "", task: hide ? "" : oneLine(h.task || "", 120), t: st.mtimeMs, quiet });
       if (m && (m.status === "ready" || m.status === "idle")) {
         // 0.5.3: the task from .meta.json (description) first, then the latest step
         m.status = "working"; m.since = fmt(new Date(st.mtimeMs)); m.bg = quiet;
@@ -543,6 +544,22 @@ function buildState(cfg, picUri) {
     const tm = x.toId !== undefined ? members.find(m => m.id && m.id === x.toId) : byName(x.to);
     out.push({ time: isNaN(d) ? x.ts : fmt(d), ts: x.ts, from: x.from, to: x.to, text: x.text, kind: x.kind });
     if (fm && tm && fm !== tm && !isNaN(d)) links.push({ from: fm.id, to: tm.id, ts: d.getTime(), kind: x.kind });
+  }
+  // 0.6.4 CHAIN OF COMMAND: each live run draws a line from whoever really started it (a team lead's run starts its
+  // members' runs: parentAgentId). The starter lights, and so does the team lead of every team with a live run.
+  // A run the swarm leader started directly for a member of a team that has a lead is drawn leader -> lead -> member,
+  // with the lead -> member segment dimmer (the lead did not start it).
+  const litBy = (c, r, why) => { if (c && (c.status === "ready" || c.status === "idle")) { c.status = "working"; c.since = fmt(new Date(r.t)); c.bg = r.quiet; c.extra = c.extra || why; } };
+  const addLink = l => { if (l.from && l.to && l.from !== l.to && !liveLinks.some(x => x.from === l.from && x.to === l.to)) liveLinks.push(l); };
+  for (const r of liveRuns) {
+    const starter = r.parentRun ? ((runCards[r.parentRun] && members.find(x => x.id === runCards[r.parentRun])) || r.pm) : r.pm;
+    const lead = r.m && r.m.team ? members.find(x => x.teamLead && x.team === r.m.team && x !== r.m) : null;
+    if (starter && r.m) {
+      if (!r.parentRun && lead && starter.leader && starter !== lead) { addLink({ from: starter.id, to: lead.id, task: r.task }); addLink({ from: lead.id, to: r.m.id, task: r.task, dim: true }); }
+      else addLink({ from: starter.id, to: r.m.id, task: r.task });
+    }
+    litBy(starter, r, "a run it started is working");
+    litBy(lead, r, "its team has a run working");
   }
   condenseInfo(members, dirs, b.waiting, cfg.condenseTokens, busyParents);
   // 0.6.0 brain status per card (real data only; the skill level only when measured)
@@ -740,8 +757,13 @@ function recruitNameCheck(name, opts) {
   if (!slugN || RESERVED.test(slugN)) return { ok: false, msg: "Choose another name." };
   const agentsDir = opts.agentsDir === undefined ? AGENTS : opts.agentsDir;
   if (fs.existsSync(path.join(agentsDir, slugN + ".md"))) return { ok: false, slug: slugN, msg: `"${n}" is taken: an agent file ${slugN}.md exists.` };
-  const settings = loadSettings(opts.membersFile), id = memberId(n);
-  if (settings[id] || (opts.known || []).includes(id)) return { ok: false, slug: slugN, msg: `"${n}" is taken: a card "${id}" exists (cards use the first word of the name).` };
+  // 0.6.4 the card id is the agent file name (the card the agent file makes), and a name that differs from an existing
+  // card, member or agent only by spaces, hyphens, underscores or case is the same name
+  const settings = loadSettings(opts.membersFile), id = slugN, norm = x => String(x || "").toLowerCase().replace(/[\s_-]+/g, "");
+  const taken = [...Object.keys(settings), ...Object.values(settings).map(v => v && v.name), ...(opts.known || []), ...(opts.knownNames || [])];
+  try { for (const f of fs.readdirSync(agentsDir)) if (f.toLowerCase().endsWith(".md")) taken.push(f.slice(0, -3)); } catch (e) { /* no agents folder */ }
+  const clash = taken.find(t => t && norm(t) === norm(n));
+  if (clash) return { ok: false, slug: slugN, msg: `"${n}" is taken: "${clash}" already exists (names that differ only by spaces, hyphens or case are the same).` };
   return { ok: true, slug: slugN, id, msg: "Name is free." };
 }
 /** Commission a Recruit: writes the agent file, the seed brain and the card's settings, and nothing else. Never over a
@@ -800,7 +822,7 @@ function recruitCommission(data, opts) {
       for (const f of fs.readdirSync(from)) { const p = path.join(from, f); if (fs.statSync(p).isFile()) { fs.copyFileSync(p, path.join(to, f), fs.constants.COPYFILE_EXCL); written.push(path.join(to, f)); } }
     }
     const settings = loadSettings(opts.membersFile);
-    const entry = { name, recruit: rec.id + "@" + rec.version, added: { name, job: rec.title + ": " + String(rec.job || "").slice(0, 150), time: stamp().iso } };
+    const entry = { name, recruit: rec.id + "@" + rec.version, added: { name: slugN[0].toUpperCase() + slugN.slice(1), job: rec.title + ": " + String(rec.job || "").slice(0, 150), time: stamp().iso } };
     if (av !== "auto" && av !== "recruit" && (av.startsWith("style:") || av.startsWith("pic:"))) entry.avatar = av;
     if (team) entry.team = team;
     entry.role = "Specialist";
