@@ -1491,7 +1491,7 @@ function newSessionSince(t) {
   }
   return best ? { id: best.id, name: best.name } : null;
 }
-/** 0.5.7 one line about a member: the agent description without its leading name ("Babu Frik, the team's ..."),
+/** 0.5.7 one line about a member: the agent description without its leading name ("Ann Lee, the team's ..."),
  * first sentence, max 90 characters at a word end. */
 function briefOf(t) {
   let s = String(t || "").replace(/\s+/g, " ").trim();
