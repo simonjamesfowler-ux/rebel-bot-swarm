@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7
+- **Git news in the feed.** A git watch script can write `GITNEWS <time>.json` reports into the requests folder. The
+  feed then shows each new commit (who pushed what), each note added or changed under `WAITING_FOR_*` folders, and
+  local commits not pushed. A note for you has a **Decide** button that sends it to your leader's chat.
+
 ## 0.6.6
 - **21 Recruits to choose from** (Recruits format 2): 12 new ones, each with its own picture and accounts list.
 - **Turn limit on the hover card.** Beside the model and effort, a member's maximum turns per run (`maxTurns` in its agent

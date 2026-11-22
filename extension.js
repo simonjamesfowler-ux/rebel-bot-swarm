@@ -814,6 +814,12 @@ function show() {
       const who = lastOpenName || c.leaderName;
       panel.webview.postMessage({ type: "suggestResult", ok: r.ok, k: m.k, msg: r.ok ? `Sent to ${who}: ${r.file}` : String(r.msg || "Not sent.") });
     }
+    else if (m.type === "gitDecide") {   // 0.6.7 a GIT WATCH note for you goes to the leader's chat like the board's Decide (a DECIDE file)
+      const c = cfg(), from = String(m.from || "").replace(/\s+/g, " ").trim().slice(0, 60), text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 600);
+      const r = text ? core.decideRequest(core.GIT_DECIDE + from + ": " + text, c.requestsFolder, { members: [...lastCondense.values()] }) : { ok: false, msg: "Nothing to send." };
+      const who = lastOpenName || c.leaderName;
+      panel.webview.postMessage({ type: "gitDecideResult", ok: r.ok, k: m.k, msg: r.ok ? `Sent to ${who}: ${r.file}` : String(r.msg || "Not sent.") });
+    }
     else if (m.type === "createTeam") addTeam();
     else if (m.type === "switchTeam") showTeam();
     else if (m.type === "digest") {

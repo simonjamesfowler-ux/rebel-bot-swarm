@@ -477,7 +477,7 @@ function buildState(cfg, picUri) {
   };
   for (const f of feed.values()) { const o = chatOwner(f.from_sid); if (o) titleNames[f.from_sid] = o.display || o.name; }
   const byName = n => { const f = firstWord(n); return members.find(m => m.name === n || m.display === n) || members.find(m => f && firstWord(m.name) === f) || null; };
-  const msgs = [];   // {ts, from, to, text, kind, fromId?, toId?}
+  const msgs = gitNewsFeed(cfg.requestsFolder);   // {ts, from, to, text, kind, fromId?, toId?, decide?}
   // helpers (subagents): who works now, their steps, the brief from the coordinator and the hand-back
   const working = [], steps = [], helperIds = {}, busyParents = new Set(), liveLinks = [], liveRuns = [], runCards = {};
   // 0.6.2 a card's own chats light it: busy, or written in the last 60 s (leader chat, members.json "sessions")
@@ -537,8 +537,9 @@ function buildState(cfg, picUri) {
     msgs.push({ ts: f.ts, from: frm, to: toName, text: hide ? "(private)" : f.first, kind: "message", ...(helperIds[raw] ? { toId: helperIds[raw].id } : {}) });
   }
   const desc = (a, c) => (a.ts < c.ts ? 1 : a.ts > c.ts ? -1 : 0);
-  const out = [], links = [];
+  const out = [], links = [], decided = msgs.some(x => x.decide) ? decidedItems(cfg.requestsFolder) : {};
   for (const x of msgs.sort(desc).slice(0, 150)) {
+    if (x.decide) { out.push({ time: fmt(new Date(x.ts)), ts: x.ts, from: x.from, to: x.to, text: x.text, kind: x.kind, decide: true, sent: decided[normItem(GIT_DECIDE + x.from + ": " + x.text)] || "" }); continue; }
     const d = new Date(x.ts);
     const fm = x.fromId !== undefined ? members.find(m => m.id && m.id === x.fromId) : byName(x.from);
     const tm = x.toId !== undefined ? members.find(m => m.id && m.id === x.toId) : byName(x.to);
@@ -1427,6 +1428,50 @@ function raisedBy(item, members, section) {
   }
   return best ? best.name : (section ? "board section: " + section : "not known");
 }
+/** 0.6.7 GIT WATCH: feed items from the "GITNEWS <time>.json" reports a git watch script writes into the requests
+ * folder (and its done/ folder), newest FEED_DAYS days only. Each commit is one "push" item (once, by hash); each note
+ * under WAITING_FOR_*\/ is one "note" item, with decide = true when the report marks it for_owner; a report with
+ * commits not pushed, commits not pulled or a failed fetch adds one "git" item. Reads only; names are git names. */
+const GIT_DECIDE = "Git note: ", GIT_FILES = 40, GIT_ITEMS = 60;
+function gitNewsFeed(requestsFolder) {
+  const dir = expandHome(requestsFolder || ""), out = [], seen = new Set();
+  if (!dir) return out;
+  const since = Date.now() - FEED_DAYS * 86400000, files = [];
+  for (const d of [dir, path.join(dir, "done")]) {
+    let names = [];
+    try { names = fs.readdirSync(d).filter(n => /^GITNEWS .*\.json$/.test(n)); } catch (e) { continue; }
+    for (const n of names) { try { const st = fs.statSync(path.join(d, n)); if (st.mtimeMs >= since) files.push({ p: path.join(d, n), t: st.mtimeMs }); } catch (e) { /* gone */ } }
+  }
+  const iso = (v, dflt) => { const t = new Date(String(v || "")); return isNaN(t) ? dflt : t.toISOString(); };
+  const s = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  for (const f of files.sort((a, b) => b.t - a.t).slice(0, GIT_FILES)) {
+    let r;
+    try { r = JSON.parse(fs.readFileSync(f.p, "utf8").replace(/^﻿/, "")); } catch (e) { continue; }
+    if (!r || r.type !== "gitnews") continue;
+    const at = iso(r.time_utc || r.time, new Date(f.t).toISOString()), branch = s(r.branch || "origin/main", 40);
+    for (const c of Array.isArray(r.new_commits) ? r.new_commits : []) {
+      const h = s(c.hash, 12);
+      if (!h || seen.has("c" + h)) continue;
+      seen.add("c" + h);
+      out.push({ ts: iso(c.time, at), from: s(c.author, 60) || "git", to: branch, text: `${h} ${s(c.subject, 200)}`, kind: "push" });
+    }
+    for (const n of Array.isArray(r.notes) ? r.notes : []) {
+      const key = "n" + s(n.path, 300) + "|" + s(n.commit, 12);
+      if (!n.path || seen.has(key)) continue;
+      seen.add(key);
+      const title = s(n.title, 160);
+      out.push({ ts: iso(n.time, at), from: s(n.sender, 60) || "git", to: s(n.folder, 60) || "WAITING_FOR_",
+                 text: `${s(n.change, 12) || "changed"} ${s(n.path, 200)}${title ? " (" + title + ")" : ""}`, kind: "note", decide: n.for_owner === true || n.for_simon === true });
+    }
+    const pc = r.this_pc || {}, bits = [];
+    if (+pc.ahead > 0) bits.push(`${+pc.ahead} local commit${+pc.ahead > 1 ? "s" : ""} not pushed`);
+    if (+pc.behind > 0) bits.push(`${+pc.behind} commit${+pc.behind > 1 ? "s" : ""} on ${branch} not pulled`);
+    if (Array.isArray(r.overlap) && r.overlap.length) bits.push(`${r.overlap.length} file${r.overlap.length > 1 ? "s" : ""} changed on ${branch} and also edited here: ${r.overlap.slice(0, 3).map(x => s(x, 80)).join(", ")}`);
+    if (/^failed/.test(String(r.fetch || ""))) bits.push("git fetch " + s(r.fetch, 160));
+    if (bits.length) out.push({ ts: at, from: "Git watch", to: "this PC", text: bits.join("; "), kind: "git" });
+  }
+  return out.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0)).slice(0, GIT_ITEMS);
+}
 /** 0.5.3 Decide already sent: { normItem: time } from the DECIDE files in the requests folder (newest wins). */
 function decidedItems(requestsFolder) {
   const dir = expandHome(requestsFolder), out = {};
@@ -1640,5 +1685,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

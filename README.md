@@ -6,8 +6,8 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.6.6:** 21 Recruits to choose from (12 new). In 0.6.5: the Swarm Leader is ready on first run; the
-Tokens pop-out shows your plan limits and suggestions to decide on. See the Changelog tab.
+**What's new in 0.6.7:** git news in the feed: who pushed what, notes waiting in `WAITING_FOR_*` folders, and a
+Decide button on a note for you. In 0.6.6: 21 Recruits to choose from (12 new). See the Changelog tab.
 
 ## Install
 
@@ -33,6 +33,10 @@ Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it 
 - **Waiting for you** lists open questions from your board. **Decide** sends one to your leader's chat (as a
   request file it picks up); the item then shows "Sent to …".
 - Cards light up while a member works, including work running in the background ("working · in background").
+- **Git news in the feed** (optional): a git watch script of your own writes `GITNEWS <time>.json` into the requests
+  folder. The feed then lists new commits (who pushed what, as a "push"), notes added or changed under
+  `WAITING_FOR_*` folders (a "note"), and local commits not pushed. A note marked `for_owner` in the report has a
+  **Decide** button that sends it to your leader's chat. The extension only reads these files; it never runs git.
 
 ## Network view: the chain of command
 
