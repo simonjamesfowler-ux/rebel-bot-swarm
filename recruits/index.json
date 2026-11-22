@@ -7,7 +7,7 @@
     "id": "swarm-leader",
     "number": 10,
     "title": "Swarm Leader",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
     "model": "opus",
     "effort": "medium",
@@ -24,14 +24,14 @@
     "accounts": [],
     "preinstalled": true,
     "role": "to organise and learn, and become a better leader.",
-    "path": "swarm-leader/1.0.2"
+    "path": "swarm-leader/1.0.3"
   },
   "recruits": [
     {
       "id": "personal-assistant",
       "number": 1,
       "title": "Personal Assistant",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
       "model": "opus",
       "effort": "medium",
@@ -58,13 +58,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "personal-assistant/1.0.2"
+      "path": "personal-assistant/1.0.3"
     },
     {
       "id": "foi-officer",
       "number": 2,
       "title": "FOI Officer",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
       "model": "opus",
       "effort": "medium",
@@ -85,13 +85,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "foi-officer/1.0.2"
+      "path": "foi-officer/1.0.3"
     },
     {
       "id": "concept-design",
       "number": 3,
       "title": "Concept and Design",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
       "model": "opus",
       "effort": "medium",
@@ -106,13 +106,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "concept-design/1.0.2"
+      "path": "concept-design/1.0.3"
     },
     {
       "id": "software-developer",
       "number": 4,
       "title": "Software Developer",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -133,13 +133,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "software-developer/1.0.2"
+      "path": "software-developer/1.0.3"
     },
     {
       "id": "senior-engineer",
       "number": 5,
       "title": "Senior Engineer",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
       "model": "opus",
       "effort": "medium",
@@ -161,13 +161,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "senior-engineer/1.0.2"
+      "path": "senior-engineer/1.0.3"
     },
     {
       "id": "architect",
       "number": 6,
       "title": "Architect",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -181,13 +181,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "architect/1.0.2"
+      "path": "architect/1.0.3"
     },
     {
       "id": "security-expert",
       "number": 7,
       "title": "Security Expert",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Access, secrets, accounts, backups and security audits.",
       "model": "opus",
       "effort": "high",
@@ -195,7 +195,8 @@
         "plain-writing",
         "security-audit",
         "review-checklist",
-        "guard-discipline"
+        "guard-discipline",
+        "security-legal-pairing"
       ],
       "default_colour": "#10B981",
       "default_avatar": "_avatars/recruit-7.svg",
@@ -209,13 +210,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "security-expert/1.0.2"
+      "path": "security-expert/1.0.3"
     },
     {
       "id": "researcher-analyst",
       "number": 8,
       "title": "Researcher and Data Analyst",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -229,13 +230,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "researcher-analyst/1.0.2"
+      "path": "researcher-analyst/1.0.3"
     },
     {
       "id": "document-writer",
       "number": 9,
       "title": "Document Writer",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Reports, papers, letters and guides in plain English, built and checked.",
       "model": "opus",
       "effort": "medium",
@@ -250,7 +251,313 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "document-writer/1.0.2"
+      "path": "document-writer/1.0.3"
+    },
+    {
+      "id": "pc-tidy",
+      "number": 11,
+      "title": "PC Tidy-up",
+      "version": "1.0.1",
+      "job": "Tidies a computer safely: disk space, startup apps, duplicates, old installers and drivers. It moves, never deletes.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "pc-tidy"
+      ],
+      "default_colour": "#64748B",
+      "default_avatar": "_avatars/recruit-11.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "pc-tidy/1.0.1"
+    },
+    {
+      "id": "home-admin",
+      "number": 12,
+      "title": "Home Admin",
+      "version": "1.0.1",
+      "job": "Keeps household admin in order: bills, renewals, warranties, insurance, documents and reminders.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "home-admin",
+        "source-and-cite"
+      ],
+      "default_colour": "#84CC16",
+      "default_avatar": "_avatars/recruit-12.svg",
+      "accounts": [
+        {
+          "id": "email",
+          "label": "Email account",
+          "why": "to find bills, renewals and confirmations",
+          "without": "it works from documents you save in a folder"
+        },
+        {
+          "id": "calendar",
+          "label": "Calendar",
+          "why": "to propose reminders and due dates",
+          "without": "it lists dates for you to add yourself"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "home-admin/1.0.1"
+    },
+    {
+      "id": "travel-events",
+      "number": 13,
+      "title": "Travel and Events Planner",
+      "version": "1.0.1",
+      "job": "Plans trips and events: options with costs and times, what to book and by when, and a day plan.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "trip-planning",
+        "source-and-cite"
+      ],
+      "default_colour": "#06B6D4",
+      "default_avatar": "_avatars/recruit-13.svg",
+      "accounts": [
+        {
+          "id": "email",
+          "label": "Email account",
+          "why": "to find booking confirmations",
+          "without": "it works from confirmations you save"
+        },
+        {
+          "id": "calendar",
+          "label": "Calendar",
+          "why": "to propose travel and event times",
+          "without": "it lists times for you to add yourself"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "travel-events/1.0.1"
+    },
+    {
+      "id": "learning-coach",
+      "number": 14,
+      "title": "Learning Coach",
+      "version": "1.0.1",
+      "job": "Helps a person learn a subject or skill over time, in small steps with spaced review.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "learning-coach",
+        "source-and-cite"
+      ],
+      "default_colour": "#A855F7",
+      "default_avatar": "_avatars/recruit-14.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "learning-coach/1.0.1"
+    },
+    {
+      "id": "frontend-ux",
+      "number": 15,
+      "title": "Front-end and UX Developer",
+      "version": "1.0.1",
+      "job": "Builds and fixes pages people use: layout, accessibility, forms and responsive design, measured at real widths.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "frontend-ux",
+        "code-check"
+      ],
+      "default_colour": "#F97316",
+      "default_avatar": "_avatars/recruit-15.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read the repository and pull requests",
+          "without": "it works only on the local copy"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "frontend-ux/1.0.1"
+    },
+    {
+      "id": "devops-release",
+      "number": 16,
+      "title": "DevOps and Release Engineer",
+      "version": "1.0.1",
+      "job": "Runs releases, rollback, monitoring and backups so changes reach users safely.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "release-ops",
+        "guard-discipline"
+      ],
+      "default_colour": "#0F766E",
+      "default_avatar": "_avatars/recruit-16.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read releases, tags and pipelines",
+          "without": "it works only on the local copy"
+        },
+        {
+          "id": "server",
+          "label": "Server access (SSH key, read-only first)",
+          "why": "to read logs, services and backups",
+          "without": "it writes the commands for you to run yourself"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "devops-release/1.0.1"
+    },
+    {
+      "id": "qa-test",
+      "number": 17,
+      "title": "QA and Test Engineer",
+      "version": "1.0.1",
+      "job": "Writes and runs tests and guards that can fail, and checks other members' work against them.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "guard-discipline",
+        "review-checklist"
+      ],
+      "default_colour": "#E11D48",
+      "default_avatar": "_avatars/recruit-17.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read the repository and test runs",
+          "without": "it works only on the local copy"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "qa-test/1.0.1"
+    },
+    {
+      "id": "data-database",
+      "number": 18,
+      "title": "Data and Database Engineer",
+      "version": "1.0.1",
+      "job": "Looks after schema changes, migrations, queries, backups and the privacy of stored data.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "database-care",
+        "guard-discipline"
+      ],
+      "default_colour": "#0284C7",
+      "default_avatar": "_avatars/recruit-18.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read migrations and schema code",
+          "without": "it works only on the local copy"
+        },
+        {
+          "id": "database-read",
+          "label": "Read-only database access (a development copy)",
+          "why": "to check schema and queries",
+          "without": "it works from the schema code and a sample you give it"
+        }
+      ],
+      "preinstalled": false,
+      "role": "",
+      "path": "data-database/1.0.1"
+    },
+    {
+      "id": "legal-researcher",
+      "number": 19,
+      "title": "Legal Researcher",
+      "version": "1.0.1",
+      "job": "Finds and quotes the law that applies, from primary sources, explains it in plain words, flags risks, and lists the questions for a solicitor. Research, not legal advice.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "law-research",
+        "security-legal-pairing",
+        "source-and-cite"
+      ],
+      "default_colour": "#78350F",
+      "default_avatar": "_avatars/recruit-19.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "legal-researcher/1.0.1"
+    },
+    {
+      "id": "tax-accounts",
+      "number": 20,
+      "title": "Tax and Accounts",
+      "version": "1.0.1",
+      "job": "Tax research and bookkeeping from the user's own files: records, categories, invoices, profit and loss, VAT and CIS working figures, year-end packs and deadlines. Organising and research, not tax or accountancy advice.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "tax-accounts",
+        "source-and-cite"
+      ],
+      "default_colour": "#15803D",
+      "default_avatar": "_avatars/recruit-20.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "tax-accounts/1.0.1"
+    },
+    {
+      "id": "cad-rendering",
+      "number": 21,
+      "title": "CAD Visualisation and Rendering Artist",
+      "version": "1.0.1",
+      "job": "Photoreal and presentation renders of CAD models, mainly in KeyShot: materials, lighting, cameras, turntables, animations, exploded and section views, and customer-ready presentation sheets.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "cad-rendering"
+      ],
+      "default_colour": "#DB2777",
+      "default_avatar": "_avatars/recruit-21.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "cad-rendering/1.0.1"
+    },
+    {
+      "id": "web-designer",
+      "number": 22,
+      "title": "Web Designer",
+      "version": "1.0.1",
+      "job": "Designs and builds websites end to end: site map, responsive layout, type and colour system, components, accessibility, performance, SEO basics, forms, privacy-friendly analytics and cookie consent, hosting and domains.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "web-design",
+        "frontend-ux",
+        "source-and-cite"
+      ],
+      "default_colour": "#2563EB",
+      "default_avatar": "_avatars/recruit-22.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "path": "web-designer/1.0.1"
     }
   ]
 }

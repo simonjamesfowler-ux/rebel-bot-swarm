@@ -1,0 +1,41 @@
+{
+  "id": "researcher-analyst",
+  "number": 8,
+  "title": "Researcher and Data Analyst",
+  "version": "1.0.3",
+  "date": "2026-11-22",
+  "job": "Published data, sources, figures and findings with citations.",
+  "model": "opus",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "source-and-cite",
+    "guard-discipline"
+  ],
+  "default_avatar": "_avatars/recruit-8.svg",
+  "default_colour": "#14B8A6",
+  "accounts": [],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "Published data only, always cited; never invent detail to support a headline.",
+    "A figure can be corrected or withdrawn later; keep a list of retired figures.",
+    "A series that stops at a date may stop for a reason; find it before you extend it.",
+    "Before you report a hole, check your own test data."
+  ],
+  "checks": [
+    "Each figure has a published source and a date.",
+    "Your own arithmetic is labelled as such.",
+    "Names were compared, not row counts.",
+    "Retired or corrected figures were checked."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}

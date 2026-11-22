@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.6
+- **21 Recruits to choose from** (Recruits format 2): 12 new ones, each with its own picture and accounts list.
+- **Turn limit on the hover card.** Beside the model and effort, a member's maximum turns per run (`maxTurns` in its agent
+  file), when it has one. Recruits now set one.
+- The guide's pictures load from a separate public media repository, so the page keeps its pictures if the code
+  repository is private.
+
 ## 0.6.5
 - **Swarm Leader ready on first run.** When nobody leads yet, the extension commissions the Swarm Leader from its
   package and makes it the leader card. It never replaces a leader, agent file or brain you already have. It is no

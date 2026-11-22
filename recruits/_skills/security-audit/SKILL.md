@@ -13,4 +13,4 @@ description: "Use when checking access, secrets, accounts and backups."
 - No copy of a personal-data database in a cloud-synced folder.
 - Each finding: what, where, how bad, the fix. Never fix silently.
 
-Shipped with Recruits v1.0.2 (2026-11-22).
+Shipped with Recruits v1.0.3 (2026-11-22).

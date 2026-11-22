@@ -719,7 +719,7 @@ const fmtK=n=>n==null?"not known":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.roun
 const famShort=m=>{const x=/^claude-([a-z]+)/i.exec(String(m||""));return x?x[1].toLowerCase():String(m||"").toLowerCase()};
 function hovHtml(m){const td=(last.today||{})[m.id]||{},am=String(m.agentModel||""),ae=String(m.agentEffort||"");
  const cap=t=>t?t[0].toUpperCase()+t.slice(1):"";
- let model=am?cap(am)+(ae?" · "+ae+" effort":""):"";
+ let model=am?cap(am)+(ae?" · "+ae+" effort":"")+(m.agentMaxTurns?" · max "+m.agentMaxTurns+" turns":""):"";   // 0.6.6 maxTurns from the agent file
  if(td.model&&(!am||famShort(td.model)!==am.toLowerCase()))model=(model?model+"; ":"")+"today "+modelShort(td.model)+(td.effort?" · "+td.effort:"");
  const job=m.extra||m.job||"",need=needC(m);
  return `<div class="hh">${avatar(m)}<div><div class="hn">${esc(m.display||m.name)}</div><div class="status" style="color:${COL[m.status]||"var(--idle)"}">${esc(m.status)}${m.since?" · "+esc(m.since):""}</div>`+

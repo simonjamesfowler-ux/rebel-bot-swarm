@@ -6,8 +6,8 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.6.5:** the Swarm Leader is ready on first run; the Tokens pop-out shows your plan limits and
-suggestions to decide on. See the [changelog](CHANGELOG.md).
+**What's new in 0.6.6:** 21 Recruits to choose from (12 new). In 0.6.5: the Swarm Leader is ready on first run; the
+Tokens pop-out shows your plan limits and suggestions to decide on. See the Changelog tab.
 
 ## Install
 
@@ -26,7 +26,7 @@ Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it 
 
 ## The dashboard: OPEN and Decide
 
-![The dashboard](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/dashboard-light.png)
+![The dashboard](docs/dashboard-light.png)
 *The dashboard: OPEN your leader, the team, and Decide on what waits for you.*
 
 - **OPEN** opens your leader's chat, always the same tab.
@@ -36,7 +36,7 @@ Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it 
 
 ## Network view: the chain of command
 
-![Network view](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/network-dark.png)
+![Network view](docs/network-dark.png)
 *Network view: who briefed whom, lit cards, live lines from the member who started each run.*
 
 Tick **Network view**. Each live job draws a flowing line from the member who started it to the member doing it
@@ -45,17 +45,17 @@ cross a face.
 
 ## Hover a card
 
-![Hover card](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/hover-light.png)
+![Hover card](docs/hover-light.png)
 *Hover a card: model and effort, skill level, brain and the latest lesson, tokens and context.*
 
-Rest the mouse on a card (or tab to it) for its model and effort, a one-line description, its current job, today's
+Rest the mouse on a card (or tab to it) for its model, effort and turn limit, a one-line description, its current job, today's
 tokens and context size, its **skill level** (from your weekly skill levels file; "not measured" until there is
 data), when its brain last changed with the latest lesson, and **+1 lesson** when it learns something. **Compact**
 appears when a chat needs it, and such cards glow gold.
 
 ## Tokens: use, plan limits and suggestions
 
-![Tokens pop-out](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/tokens-light.png)
+![Tokens pop-out](docs/tokens-light.png)
 *Tokens: today's use per member and model, your plan limits, and suggestions to decide on.*
 
 **Tokens** shows today's tokens per member, read from the usage Claude Code writes in its transcripts, with the
@@ -66,14 +66,14 @@ their numbers and a **Decide** button.
 
 ## + Recruit and Commission
 
-![Recruit list](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/recruit-light.png)
+![Recruit list](docs/recruit-light.png)
 *+ Recruit: pick a pre-trained team member.*
 
-![Commission](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/commission-light.png)
+![Commission](docs/commission-light.png)
 *Commission: name, picture, team, colour and the accounts it may use.*
 
-**+ Recruit** lists pre-trained Recruits (Personal Assistant, FOI Officer, Concept and Design, Software Developer,
-Senior Engineer, Architect, Security Expert, Researcher and Data Analyst, Document Writer). Pick one, then
+**+ Recruit** lists 21 pre-trained Recruits, from a Personal Assistant, Software Developer or Security Expert to a
+Tax and Accounts helper or a CAD Rendering artist. Pick one, then
 **Commission** it: a name (checked free), model and effort, a picture, a team and a colour, and the accounts it may
 use. Accounts are connected by you in Claude Code; the panel never stores them. Commission writes the agent file, a
 seed brain and any missing skills, never over a file; **Undo** removes exactly what it wrote. **Make your own** sends
@@ -81,7 +81,7 @@ a request to your leader instead.
 
 ## Botify
 
-![Botify](https://raw.githubusercontent.com/simonjamesfowler-ux/rebel-bot-swarm/main/docs/botify-light.png)
+![Botify](docs/botify-light.png)
 *Botify: a cartoon avatar from a photo, made on your computer.*
 
 In a member's avatar list choose **Create…**: paste, drop or choose a photo, drag the circle onto the face and press
@@ -128,4 +128,4 @@ is saved.
 
 ## Licence
 
-See [LICENCE.md](LICENCE.md).
+MIT-style licence: see the LICENCE file in the extension.

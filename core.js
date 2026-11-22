@@ -206,7 +206,7 @@ function agentIndex(dir) {
     const field = k => ((new RegExp("^" + k + ":[ \\t]*(.+)$", "m").exec(f) || [])[1] || "").trim().replace(/^["']|["']$/g, "");
     const base = fn.slice(0, -3), nm = field("name"), desc = field("description");
     const lead = (/^([A-Z0-9][\w'-]*(?: [A-Z0-9][\w'-]*){0,3})(?:,| -| \(| is )/.exec(desc) || [])[1] || "";
-    const a = { file: p, base, name: nm || base, lead, desc: desc.slice(0, JOB_MAX), memory: field("memory").toLowerCase(), model: field("model"), effort: field("effort"),
+    const a = { file: p, base, name: nm || base, lead, desc: desc.slice(0, JOB_MAX), memory: field("memory").toLowerCase(), model: field("model"), effort: field("effort"), maxTurns: Number(field("maxTurns")) || 0,
                 keys: [...new Set([slug(base), slug(nm), slug(lead)].filter(Boolean))] };
     agentCache.set(p, { m: st.mtimeMs, a });
     out.push(a);
@@ -566,7 +566,7 @@ function buildState(cfg, picUri) {
   const slFile = cfg.skillLevelsFile ? expandHome(cfg.skillLevelsFile) : (cfg.membersFile ? path.join(path.dirname(expandHome(cfg.membersFile)), "..", "REPORTS", "skill_levels.csv") : "");
   for (const m of members) { let bs = null; try { bs = m.id ? brainStatus(m.id, { agentsDir: cfg.agentsDir, workspaceFolders: folders, brainsFolder: cfg.brainsFolder, skillLevelsFile: slFile }) : null; } catch (e) { bs = null; } m.brain = bs; }
   // 0.5.7 hover card: model and effort from the agent file, and a one-line brief (agent description, else the job)
-  for (const m of members) { const a = matchAgent(m.name, idx, wantedOf(m.name)); m.agentModel = a ? a.model || "" : ""; m.agentEffort = a ? a.effort || "" : "";
+  for (const m of members) { const a = matchAgent(m.name, idx, wantedOf(m.name)); m.agentModel = a ? a.model || "" : ""; m.agentEffort = a ? a.effort || "" : ""; m.agentMaxTurns = a ? a.maxTurns || 0 : 0;
     m.brief = briefOf(a && a.desc ? a.desc : m.job || ""); }
   // 0.5.1 saved settings whose key matches no card: kept in members.json and listed, never dropped
   const cardIds = new Set(members.map(m => m.id)), orphans = Object.entries(settings).filter(([k]) => !cardIds.has(k)).map(([k, v]) => ({ key: k,

@@ -1,0 +1,52 @@
+{
+  "id": "travel-events",
+  "number": 13,
+  "title": "Travel and Events Planner",
+  "version": "1.0.1",
+  "date": "2026-11-22",
+  "job": "Plans trips and events: options with costs and times, what to book and by when, and a day plan.",
+  "model": "sonnet",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "trip-planning",
+    "source-and-cite"
+  ],
+  "default_avatar": "_avatars/recruit-13.svg",
+  "default_colour": "#06B6D4",
+  "accounts": [
+    {
+      "id": "email",
+      "label": "Email account",
+      "why": "to find booking confirmations",
+      "without": "it works from confirmations you save"
+    },
+    {
+      "id": "calendar",
+      "label": "Calendar",
+      "why": "to propose travel and event times",
+      "without": "it lists times for you to add yourself"
+    }
+  ],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "A price is the total with fees, from a named seller, on a date.",
+    "Check times and disruption close to the date, not only when planning.",
+    "Never delete, spend, send, book or change a system setting without the user's yes for that one action. Never touch other people's data or accounts."
+  ],
+  "checks": [
+    "Each option has a total cost, a source page and the date checked.",
+    "Opening times and tickets were checked on the official site.",
+    "Nothing was booked or paid."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}

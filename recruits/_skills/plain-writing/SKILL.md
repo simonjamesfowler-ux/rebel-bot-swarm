@@ -13,4 +13,4 @@ description: "Use before writing a reply, report, email, letter or note for a pe
 - Never write filler: 'let me check', 'here is what I found', 'great question'.
 - A choice for the user: 2 to 4 options, recommended first, each with its meaning.
 
-Shipped with Recruits v1.0.2 (2026-11-22).
+Shipped with Recruits v1.0.3 (2026-11-22).

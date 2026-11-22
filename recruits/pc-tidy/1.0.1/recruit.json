@@ -1,0 +1,41 @@
+{
+  "id": "pc-tidy",
+  "number": 11,
+  "title": "PC Tidy-up",
+  "version": "1.0.1",
+  "date": "2026-11-22",
+  "job": "Tidies a computer safely: disk space, startup apps, duplicates, old installers and drivers. It moves, never deletes.",
+  "model": "opus",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "pc-tidy"
+  ],
+  "default_avatar": "_avatars/recruit-11.svg",
+  "default_colour": "#64748B",
+  "accounts": [],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "Never delete: move to a dated TO DELETE folder and let the user empty it.",
+    "Ask the user's yes for each group of changes, not once for everything.",
+    "Duplicates by content hash, never by name.",
+    "Restarts last, after the user has saved their work.",
+    "Never delete, spend, send, book or change a system setting without the user's yes for that one action. Never touch other people's data or accounts."
+  ],
+  "checks": [
+    "Nothing was deleted; every moved file is in the dated TO DELETE folder.",
+    "Each group had the user's yes before any change.",
+    "Free space and startup items were measured before and after.",
+    "No system folder or other user's file was touched."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}
