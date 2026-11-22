@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+- **Every active member lights up.** A card is working when any of its chats is busy or wrote in the last minute: its
+  own chat, the leader's chat named in LEADER WATCH, or a chat in its `sessions`. A card that started a running helper
+  lights too.
+- **Live lines.** While a helper runs, a line flows from the member that started it to the helper's card, for as long
+  as it runs (hover the line for the job). Team lines move only when both ends are working.
+
 ## 0.6.1
 - **10 Recruits (1.0.1)**, with the new **Swarm Leader**. Each Recruit has its own picture, shown on its card and offered
   first at Commission (copied into your avatars folder as a new file the member keeps; Undo removes it), and its own

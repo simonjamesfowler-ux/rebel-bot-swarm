@@ -463,7 +463,19 @@ function buildState(cfg, picUri) {
   const byName = n => { const f = firstWord(n); return members.find(m => m.name === n || m.display === n) || members.find(m => f && firstWord(m.name) === f) || null; };
   const msgs = [];   // {ts, from, to, text, kind, fromId?, toId?}
   // helpers (subagents): who works now, their steps, the brief from the coordinator and the hand-back
-  const working = [], steps = [], helperIds = {}, busyParents = new Set();
+  const working = [], steps = [], helperIds = {}, busyParents = new Set(), liveLinks = [];
+  // 0.6.2 a card's own chats light it: busy, or written in the last 60 s (leader chat, members.json "sessions")
+  const CHAT_RECENT = 60000, chatFile = sid => { for (const d of dirs) { const f = path.join(d, sid + ".jsonl"); if (fs.existsSync(f)) return f; }
+    try { for (const d of fs.readdirSync(PROJECTS)) { const f = path.join(PROJECTS, d, sid + ".jsonl"); if (fs.existsSync(f)) return f; } } catch (e) { /* none */ } return ""; };
+  const chatBusy = sid => { const d = live[sid]; if (!d) return 0; if (d.status === "busy") return Date.now();
+    try { const t = fs.statSync(chatFile(sid)).mtimeMs; return Date.now() - t < CHAT_RECENT ? t : 0; } catch (e) { return 0; } };
+  const ownChats = [];
+  if (lsid && lcard) ownChats.push([lsid, lcard]);
+  for (const [sid, m] of chatIds) ownChats.push([sid, m]);
+  for (const [sid, m] of ownChats) {
+    const t = chatBusy(sid);
+    if (t && (m.status === "ready" || m.status === "idle")) { m.status = "working"; m.since = fmt(new Date(t)); m.extra = m.extra || "its chat is working"; }
+  }
   const tokHelpers = [];   // 0.5.1 token use: each helper transcript and the card it belongs to ("" = no card)
   for (const { p, st, parent, elsewhere } of [...helperFiles(dirs), ...runningElsewhere(inScope)]) {
     const h = helperInfo(p, st);
@@ -482,6 +494,8 @@ function buildState(cfg, picUri) {
       busyParents.add(parent);
       working.push({ who, id: m ? m.id : "", task: hide ? "(private)" : h.task, step: hide ? "" : (last ? last.text : "starting"),
                      time: last ? fmt(new Date(last.ts)) : fmt(new Date(st.mtimeMs)), ts: last ? last.ts : new Date(st.mtimeMs).toISOString() });
+      if (pm && m && pm !== m && !liveLinks.some(l => l.from === pm.id && l.to === m.id)) liveLinks.push({ from: pm.id, to: m.id, task: hide ? "" : oneLine(h.task || "", 120) });   // 0.6.2 live line, starter -> helper
+      if (pm && (pm.status === "ready" || pm.status === "idle")) { pm.status = "working"; pm.since = fmt(new Date(st.mtimeMs)); pm.extra = pm.extra || "a helper it started is working"; }
       if (m && (m.status === "ready" || m.status === "idle")) {
         // 0.5.3: the task from .meta.json (description) first, then the latest step
         m.status = "working"; m.since = fmt(new Date(st.mtimeMs));
@@ -534,7 +548,7 @@ function buildState(cfg, picUri) {
   const shownWorking = keepIds ? working.filter(w => w.id && keepIds.has(w.id)) : working;
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
-           board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
+           board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), liveLinks: keepIds ? liveLinks.filter(l => keepIds.has(l.from) && keepIds.has(l.to)) : liveLinks, working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
            recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
