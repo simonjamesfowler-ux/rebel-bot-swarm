@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "updated": "2026-11-22",
+  "skills_path": "_skills",
+  "recruits": [
+    {
+      "id": "personal-assistant",
+      "number": 1,
+      "title": "Personal Assistant",
+      "version": "1.0.0",
+      "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "email-and-bargains",
+        "source-and-cite"
+      ],
+      "default_colour": "#3B82F6",
+      "default_avatar": "recruit-1.svg",
+      "path": "personal-assistant/1.0.0"
+    },
+    {
+      "id": "foi-officer",
+      "number": 2,
+      "title": "FOI Officer",
+      "version": "1.0.0",
+      "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "foi-requests",
+        "source-and-cite"
+      ],
+      "default_colour": "#0EA5E9",
+      "default_avatar": "recruit-2.svg",
+      "path": "foi-officer/1.0.0"
+    },
+    {
+      "id": "concept-design",
+      "number": 3,
+      "title": "Concept and Design",
+      "version": "1.0.0",
+      "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "html-to-pdf",
+        "design-check",
+        "source-and-cite"
+      ],
+      "default_colour": "#EF4444",
+      "default_avatar": "recruit-3.svg",
+      "path": "concept-design/1.0.0"
+    },
+    {
+      "id": "software-developer",
+      "number": 4,
+      "title": "Software Developer",
+      "version": "1.0.0",
+      "job": "Pages, templates, front end and their tests, in the project's own code.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "code-check",
+        "guard-discipline"
+      ],
+      "default_colour": "#F59E0B",
+      "default_avatar": "recruit-4.svg",
+      "path": "software-developer/1.0.0"
+    },
+    {
+      "id": "senior-engineer",
+      "number": 5,
+      "title": "Senior Engineer",
+      "version": "1.0.0",
+      "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "guard-discipline",
+        "review-checklist",
+        "code-check"
+      ],
+      "default_colour": "#D97706",
+      "default_avatar": "recruit-5.svg",
+      "path": "senior-engineer/1.0.0"
+    },
+    {
+      "id": "architect",
+      "number": 6,
+      "title": "Architect",
+      "version": "1.0.0",
+      "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "review-checklist",
+        "guard-discipline"
+      ],
+      "default_colour": "#8B5CF6",
+      "default_avatar": "recruit-6.svg",
+      "path": "architect/1.0.0"
+    },
+    {
+      "id": "security-expert",
+      "number": 7,
+      "title": "Security Expert",
+      "version": "1.0.0",
+      "job": "Access, secrets, accounts, backups and security audits.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "security-audit",
+        "review-checklist",
+        "guard-discipline"
+      ],
+      "default_colour": "#10B981",
+      "default_avatar": "recruit-7.svg",
+      "path": "security-expert/1.0.0"
+    },
+    {
+      "id": "researcher-analyst",
+      "number": 8,
+      "title": "Researcher and Data Analyst",
+      "version": "1.0.0",
+      "job": "Published data, sources, figures and findings with citations.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "source-and-cite",
+        "guard-discipline"
+      ],
+      "default_colour": "#14B8A6",
+      "default_avatar": "recruit-8.svg",
+      "path": "researcher-analyst/1.0.0"
+    },
+    {
+      "id": "document-writer",
+      "number": 9,
+      "title": "Document Writer",
+      "version": "1.0.0",
+      "job": "Reports, papers, letters and guides in plain English, built and checked.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "doc-build-check",
+        "html-to-pdf",
+        "source-and-cite"
+      ],
+      "default_colour": "#6366F1",
+      "default_avatar": "recruit-9.svg",
+      "path": "document-writer/1.0.0"
+    }
+  ]
+}

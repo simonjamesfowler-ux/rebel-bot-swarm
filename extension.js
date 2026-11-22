@@ -55,7 +55,7 @@ function cfg() {
     teams: c.get("teams", []), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
     condenseTokens: Math.max(10000, Number(c.get("condenseTokens", 250000)) || 250000),
     refresh: Math.min(60, Math.max(2, Number(c.get("refreshSeconds", 5)) || 5)),
-    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath) };
+    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || "") };
 }
 
 function roots(c) {
@@ -95,6 +95,7 @@ function push() {
 
 // ---- status counts (same rules as the dashboard tiles) and the small side view in the activity bar
 let lastCounts = null, lastCountsAt = 0, side = null, sideTimer = null, lastOpenName = "";
+const lastUndo = new Map();   // 0.6.0 commission undo records, this VS Code session only
 /** 0.5.1 the name on the OPEN button: the name shown on the leader's card (its edit-panel name), so a renamed leader shows at once.
  * Label only: who the button starts and the starter prompt are unchanged (sparkTarget). */
 function openName(s) {
@@ -176,7 +177,7 @@ function openRequests() {
 }
 
 async function uploadPic(id) {
-  if (!panel || !lastIds.includes(id)) return;
+  if (!panel || !(lastIds.includes(id) || id === "__new__")) return;   // 0.6.0 "__new__" = a member being commissioned
   const pick = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: "Use this picture",
     filters: { "Pictures (PNG, JPEG, WebP; max 2 MB)": ["png", "jpg", "jpeg", "webp"] } });
   if (!panel) return;
@@ -752,6 +753,29 @@ function show() {
     else if (m.type === "startOpen") { if (gstate) gstate.update(START_KEY, !!m.open); }
     else if (m.type === "setLeader") saveLeader(m.name).then(r => { if (panel) panel.webview.postMessage({ type: "leaderResult", ...r }); });
     else if (m.type === "restoreTeam") restoreTeam();
+    else if (m.type === "recruitName") {   // 0.6.0 RECRUITS
+      const c = cfg();
+      panel.webview.postMessage({ type: "recruitName", name: String(m.name || ""), ...core.recruitNameCheck(m.name, { membersFile: c.membersFile, known: lastIds }) });
+    }
+    else if (m.type === "recruitCommission") {
+      const c = cfg(), r = core.recruitCommission(m.data, { recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, leaderName: lastOpenName || c.leaderName, known: lastIds });
+      if (r.ok) { lastUndo.set(r.id, r.undo); log(`Recruit commissioned: ${r.id} (${r.msg})`); }
+      push();
+      panel.webview.postMessage({ type: "recruitResult", ok: r.ok, msg: r.msg, id: r.id || "" });
+    }
+    else if (m.type === "recruitUndo") {
+      const id = String(m.id || ""), u = lastUndo.get(id), r = u ? core.recruitUndo(u, { membersFile: cfg().membersFile }) : { ok: false, msg: "Nothing to undo for this member (undo lasts until VS Code is reloaded)." };
+      if (r.ok) lastUndo.delete(id);
+      push();
+      panel.webview.postMessage({ type: "recruitUndone", ok: r.ok, msg: r.msg, id });
+    }
+    else if (m.type === "accountsDone") {
+      const id = String(m.id || ""), r = lastIds.includes(id) ? core.accountsDone(id, { membersFile: cfg().membersFile }) : { ok: false, msg: "Unknown member." };
+      push(); panel.webview.postMessage({ type: "accountsResult", ...r, id });
+    }
+    else if (m.type === "accountConnect") {   // accounts are connected in Claude Code by the user; the panel never sees or stores them
+      vscode.window.showInformationMessage(`Connect ${String(m.label || "the account").slice(0, 40)} in Claude Code yourself: open the member's chat and use /mcp, or add a connector in your Claude settings. Rebel Bot Swarm never sees or stores it. When it works, press "It's connected" on the member's card.`);
+    }
     else if (m.type === "adoptSettings") {   // 0.5.1 saved settings with no card -> the card the user chose
       const r = core.moveSettings(String(m.from || ""), String(m.to || ""), lastIds, { membersFile: cfg().membersFile });
       push();
@@ -759,7 +783,7 @@ function show() {
     }
     else if (m.type === "botifySave") {   // 0.5.1 Botify: the page sends the drawing only, never the photo
       const id = String(m.member || ""), mm = lastCondense.get(id);
-      const r = lastIds.includes(id) ? core.saveBotify(m.svg, mm ? (mm.display || mm.name) : id, cfg().avatarsFolder) : { ok: false, msg: "Not saved: unknown member." };
+      const r = lastIds.includes(id) || id === "__new__" ? core.saveBotify(m.svg, mm ? (mm.display || mm.name) : id === "__new__" ? String(m.name || "new member").slice(0, 40) : id, cfg().avatarsFolder) : { ok: false, msg: "Not saved: unknown member." };
       push();
       panel.webview.postMessage({ type: "botifyResult", member: id, ...r });
     }

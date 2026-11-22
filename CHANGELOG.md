@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+- **Recruits.** "+ Recruit" opens a wide pop-out with pre-trained Recruits (9 to start: Personal Assistant, FOI Officer,
+  Concept and Design, Software Developer, Senior Engineer, Architect, Security Expert, Researcher and Data Analyst,
+  Document Writer). Pick one, then Commission it: a name (checked free), model and effort, an avatar (your pictures,
+  a drawing, Botify or Upload), a team and a colour, and the accounts it may use (each optional; connected by you in
+  Claude Code and never stored by the panel). It writes the agent file, the seed brain and any skills this computer
+  lacks, never over a file; the new card glows, and Undo removes exactly what was written. "Make your own" opens Add
+  team member.
+- **Brain and skill on every card.** The hover card and the full view show when the brain last changed, the last
+  lesson, the skill level from the weekly skill levels file (Recruit, Trained, Skilled, Expert, Master; "not measured"
+  until the member has a row) with a weekly line once there are 2 weeks, and "+1 lesson" when a lesson arrives.
+  Setting `rebelBotSwarm.skillLevelsFile`.
+
 ## 0.5.9
 - **A member's own chats draw its lines.** In the members file, `sessions` (chat session ids) and `sessionTitles`
   (the start of the chat's tab title) on a member make that chat speak for its card, so its messages and briefs draw

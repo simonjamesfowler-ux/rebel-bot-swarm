@@ -286,6 +286,10 @@ function cleanMembers(buf) {
     const a = v.added, txt = (x, n) => typeof x === "string" && x.length <= n && !/[\u0000-\u001f]/.test(x);
     if (a && typeof a === "object" && !Array.isArray(a) && txt(a.name, 60) && a.name.trim() && txt(a.job || "", 200) && txt(a.time || "", 40))
       e.added = { name: a.name, job: a.job || "", time: a.time || "" };
+    // 0.6.0 commissioned members: colour, the Recruit it came from, accounts still to connect (labels only)
+    if (typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour)) e.colour = v.colour;
+    if (typeof v.recruit === "string" && /^[a-z0-9-]{2,41}@\d{1,4}$/.test(v.recruit)) e.recruit = v.recruit;
+    if (Array.isArray(v.accountsPending)) { const s = v.accountsPending.filter(x => txt(x, 40)).slice(0, 6); if (s.length) e.accountsPending = s; }
     // 0.5.9 the member's own chats: session ids and tab-title starts
     if (Array.isArray(v.sessions)) { const s = v.sessions.filter(x => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 20); if (s.length) e.sessions = s; }
     if (Array.isArray(v.sessionTitles)) { const s = v.sessionTitles.filter(x => txt(x, 120) && x.trim()).slice(0, 20); if (s.length) e.sessionTitles = s; }

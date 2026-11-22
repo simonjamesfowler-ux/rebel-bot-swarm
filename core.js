@@ -416,6 +416,8 @@ function buildState(cfg, picUri) {
   for (const m of members) {
     const mid = memberId(m.name), st = settings[mid] || {};
     m.id = mid; m.style = ""; m.display = (typeof st.name === "string" && st.name.length > 0 && st.name.length <= NAME_MAX) ? st.name : "";
+    if (/^#[0-9a-f]{6}$/i.test(String(st.colour || ""))) m.colour = st.colour;   // 0.6.0 colour chosen at commissioning
+    m.recruit = typeof st.recruit === "string" ? st.recruit : ""; m.accountsPending = Array.isArray(st.accountsPending) ? st.accountsPending.filter(x => typeof x === "string").slice(0, 6) : [];
     const tm = typeof st.team === "string" ? teamDefs.find(t => t.name.toLowerCase() === st.team.toLowerCase()) : null;
     m.team = tm ? tm.name : ""; m.role = typeof st.role === "string" && roleDefs.includes(st.role) ? st.role : ""; m.teamLead = false;
     m.rev = memberRev(settings[mid]);
@@ -509,6 +511,9 @@ function buildState(cfg, picUri) {
     if (fm && tm && fm !== tm && !isNaN(d)) links.push({ from: fm.id, to: tm.id, ts: d.getTime(), kind: x.kind });
   }
   condenseInfo(members, dirs, b.waiting, cfg.condenseTokens, busyParents);
+  // 0.6.0 brain status per card (real data only; the skill level only when measured)
+  const slFile = cfg.skillLevelsFile ? expandHome(cfg.skillLevelsFile) : (cfg.membersFile ? path.join(path.dirname(expandHome(cfg.membersFile)), "..", "REPORTS", "skill_levels.csv") : "");
+  for (const m of members) { let bs = null; try { bs = m.id ? brainStatus(m.id, { agentsDir: cfg.agentsDir, workspaceFolders: folders, brainsFolder: cfg.brainsFolder, skillLevelsFile: slFile }) : null; } catch (e) { bs = null; } m.brain = bs; }
   // 0.5.7 hover card: model and effort from the agent file, and a one-line brief (agent description, else the job)
   for (const m of members) { const a = matchAgent(m.name, idx, wantedOf(m.name)); m.agentModel = a ? a.model || "" : ""; m.agentEffort = a ? a.effort || "" : "";
     m.brief = briefOf(a && a.desc ? a.desc : m.job || ""); }
@@ -530,7 +535,7 @@ function buildState(cfg, picUri) {
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
            board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
-           orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
+           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
 // ---- edit panel: name and avatar (members.json), task and role instructions (a request file for the coordinator)
@@ -655,6 +660,196 @@ function createBrain(mid, opts) {
   return { ok: true, msg: "Empty brain file made." };
 }
 
+
+// ---- 0.6.0 RECRUITS: pre-trained member packages in <extension>/recruits/<id>/<version>/ (see recruits/README.md)
+const RECRUIT_ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
+/** The newest version of each Recruit: [{ id, version, title, job, model, effort, modelNote, skills, checks,
+ * starterLessons, avatar, colour, accounts }]. A package without a readable recruit.json is skipped. */
+function recruitList(dir) {
+  const out = [];
+  let idx = null;
+  try { idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")); } catch (e) { idx = null; }
+  const entries = idx && Array.isArray(idx.recruits) ? idx.recruits : [];
+  for (const e of entries) {
+    if (!e || !RECRUIT_ID.test(String(e.id || "")) || typeof e.path !== "string" || /\.\.|^[\\/]|:/.test(e.path)) continue;
+    let r;
+    try { r = JSON.parse(fs.readFileSync(path.join(dir, e.path, "recruit.json"), "utf8")); } catch (x) { continue; }
+    if (!r || r.id !== e.id) continue;
+    const av = String(r.default_avatar || ""), avFile = av && fs.existsSync(path.join(dir, e.path, av)) ? av : "";
+    out.push({ id: r.id, number: r.number || e.number || 0, title: r.title || r.id, version: String(r.version || e.version || ""), path: e.path,
+      job: String(r.job || "").replace(/\.$/, ""), model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
+      skills: Array.isArray(r.skills) ? r.skills : [], checks: Array.isArray(r.checks) ? r.checks : [], starterLessons: Array.isArray(r.starter_lessons) ? r.starter_lessons.length : 0,
+      colour: /^#[0-9a-f]{6}$/i.test(r.default_colour || "") ? r.default_colour.toLowerCase() : "", avatar: avFile ? "" : "style:" + (RECRUIT_STYLE[r.id] || "crew"),
+      accounts: Array.isArray(r.accounts) ? r.accounts : (RECRUIT_ACCOUNTS[r.id] || []) });
+  }
+  return out.sort((a, b) => a.number - b.number);
+}
+// a drawing per Recruit (until a package ships its own picture) and the accounts each can use (from the concept, until
+// recruit.json carries "accounts"); every account is optional and only its label is ever kept
+const RECRUIT_STYLE = { "personal-assistant": "family", "foi-officer": "books", "concept-design": "draught", "software-developer": "tablet",
+  "senior-engineer": "cad", "architect": "coord", "security-expert": "cleanbot", "researcher-analyst": "research", "document-writer": "teacher" };
+const ACC = (id, label, why, without) => ({ id, label, why, without });
+const RECRUIT_ACCOUNTS = {
+  "personal-assistant": [ACC("email", "Email account", "read and draft replies; nothing is sent without your yes", "it cannot draft replies"), ACC("calendar", "Calendar", "read your diary and suggest times", "it cannot suggest times")],
+  "foi-officer": [ACC("email", "Email account", "draft requests and file responses; nothing is sent without your yes", "it drafts requests for you to send")],
+  "software-developer": [ACC("codehost", "Code host", "read issues and open pull requests", "it works on your local copy only")],
+  "senior-engineer": [ACC("codehost", "Code host", "review pull requests and read checks", "it reviews your local changes only")],
+  "security-expert": [ACC("codehost", "Code host", "read access settings and scan results", "it audits your local copy only")] };
+const recruitSlug = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+/** Is this name free for a new member? It must make a new agent file name and a new card id. */
+function recruitNameCheck(name, opts) {
+  opts = opts || {};
+  const n = String(name || "").replace(/\s+/g, " ").trim(), slugN = recruitSlug(n);
+  if (!n || n.length > NAME_MAX || /[\u0000-\u001f<>"|?*]/.test(n)) return { ok: false, msg: "Type a name (max " + NAME_MAX + " characters, letters, numbers, spaces and -)." };
+  if (!slugN || RESERVED.test(slugN)) return { ok: false, msg: "Choose another name." };
+  const agentsDir = opts.agentsDir === undefined ? AGENTS : opts.agentsDir;
+  if (fs.existsSync(path.join(agentsDir, slugN + ".md"))) return { ok: false, slug: slugN, msg: `"${n}" is taken: an agent file ${slugN}.md exists.` };
+  const settings = loadSettings(opts.membersFile), id = memberId(n);
+  if (settings[id] || (opts.known || []).includes(id)) return { ok: false, slug: slugN, msg: `"${n}" is taken: a card "${id}" exists (cards use the first word of the name).` };
+  return { ok: true, slug: slugN, id, msg: "Name is free." };
+}
+/** Commission a Recruit: writes the agent file, the seed brain and the card's settings, and nothing else. Never over a
+ * file. Accounts are only noted as "needed" on the card: no account detail is ever written. Returns { ok, msg, undo }. */
+function recruitCommission(data, opts) {
+  opts = opts || {};
+  const d = data && typeof data === "object" ? data : {}, dir = opts.recruitsDir;
+  const rec = recruitList(dir).find(r => r.id === d.recruit);
+  if (!rec) return { ok: false, msg: "Not commissioned: unknown Recruit." };
+  const chk = recruitNameCheck(d.name, opts);
+  if (!chk.ok) return { ok: false, msg: "Not commissioned: " + chk.msg };
+  const name = String(d.name).replace(/\s+/g, " ").trim(), slugN = chk.slug, id = chk.id;
+  const team = typeof d.team === "string" && teamList(opts.teams).some(t => t.name === d.team) ? d.team : "";
+  const colour = /^#[0-9a-f]{6}$/i.test(String(d.colour || "")) ? String(d.colour) : (/^#[0-9a-f]{6}$/i.test(rec.colour || "") ? rec.colour : "");
+  const av = String(d.avatar || rec.avatar || "auto"), avDir = expandHome(opts.avatarsFolder);
+  const avOk = av === "auto" || (av.startsWith("style:") && STYLES.includes(av.slice(6))) || (av.startsWith("pic:") && !!picFiles(avDir)[av.slice(4)]);
+  const model = ["opus", "sonnet", "haiku", "fable"].includes(String(d.model || "").toLowerCase()) ? String(d.model).toLowerCase() : rec.model;
+  const effort = ["low", "medium", "high", "xhigh", "max"].includes(String(d.effort || "").toLowerCase()) ? String(d.effort).toLowerCase() : rec.effort;
+  const src = path.join(dir, rec.path), agentsDir = opts.agentsDir === undefined ? AGENTS : opts.agentsDir;
+  const memDir = path.join(opts.claudeDir || CLAUDE, "agent-memory", slugN), agentFile = path.join(agentsDir, slugN + ".md");
+  if (fs.existsSync(memDir)) return { ok: false, msg: `Not commissioned: a brain folder for "${slugN}" exists already.` };
+  const acc = Array.isArray(d.accounts) ? d.accounts : [], pending = (rec.accounts || []).filter(a => acc.includes(a.id)).map(a => a.label);
+  // {{NAME}} is the agent's name in the frontmatter and the memory path (a file name), and the display name elsewhere
+  const fill = t => t.replace(/^name: \{\{NAME\}\}$/m, "name: " + slugN).split("agent-memory/{{NAME}}/").join("agent-memory/" + slugN + "/")
+    .split("{{NAME}}").join(name).split("{{SLUG}}").join(slugN).split("{{TEAM}}").join(team || "the")
+    .split("{{LEADER}}").join(String(opts.leaderName || "your team leader")).split("{{COLOUR}}").join(colour || "").split("{{AVATAR}}").join(av)
+    .split("{{ACCOUNTS}}").join(pending.length ? pending.join(", ") : "none").split("{{DATE}}").join(stamp().iso.slice(0, 10));
+  const written = [];
+  try {
+    let agent = fill(fs.readFileSync(path.join(src, "agent.template.md"), "utf8"));
+    agent = agent.replace(/^model: .*$/m, "model: " + model).replace(/^effort: .*$/m, "effort: " + effort);
+    const own = `Commissioned ${stamp().iso.slice(0, 10)} from Recruit ${rec.id} ${rec.version} as ${name}${team ? ", team " + team : ""}.\n` +
+      (pending.length ? `Accounts the user chose to connect (in Claude Code, never stored here): ${pending.join(", ")}.\n` : "");
+    agent = agent.includes("<!-- END OWN PART -->") ? agent.replace("<!-- END OWN PART -->", own + "<!-- END OWN PART -->") : agent + "\n" + own;
+    if (!/^recruit: /m.test(agent)) agent = agent.replace(/^---\r?\n([\s\S]*?)\r?\n---/, (m0, fm) => "---\n" + fm + "\nrecruit: " + rec.id + "@" + rec.version + "\n---");
+    fs.mkdirSync(agentsDir, { recursive: true });
+    fs.writeFileSync(agentFile, agent, { encoding: "utf8", flag: "wx" }); written.push(agentFile);
+    fs.mkdirSync(memDir, { recursive: true });
+    for (const f of fs.readdirSync(path.join(src, "seed"))) {
+      const to = path.join(memDir, f);
+      fs.writeFileSync(to, fill(fs.readFileSync(path.join(src, "seed", f), "utf8")), { encoding: "utf8", flag: "wx" }); written.push(to);
+    }
+    // the skills it uses, only when this computer does not have them yet (never over a skill)
+    const skillsDir = path.join(opts.claudeDir || CLAUDE, "skills");
+    for (const sk of rec.skills || []) {
+      if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(sk)) continue;
+      const from = path.join(dir, "_skills", sk), to = path.join(skillsDir, sk);
+      if (!fs.existsSync(from) || fs.existsSync(to)) continue;
+      fs.mkdirSync(to, { recursive: true }); written.push({ dir: to });
+      for (const f of fs.readdirSync(from)) { const p = path.join(from, f); if (fs.statSync(p).isFile()) { fs.copyFileSync(p, path.join(to, f), fs.constants.COPYFILE_EXCL); written.push(path.join(to, f)); } }
+    }
+    const settings = loadSettings(opts.membersFile);
+    const entry = { name, recruit: rec.id + "@" + rec.version, added: { name, job: rec.title + ": " + String(rec.job || "").slice(0, 150), time: stamp().iso } };
+    if (avOk && av !== "auto") entry.avatar = av;
+    if (team) entry.team = team;
+    entry.role = "Specialist";
+    if (colour) entry.colour = colour;
+    if (pending.length) entry.accountsPending = pending;
+    settings[id] = entry;
+    writeMembers(settings, opts.membersFile);
+  } catch (e) {
+    for (const f of written.reverse()) try { if (typeof f === "string") fs.unlinkSync(f); else fs.rmdirSync(f.dir); } catch (x) { /* gone */ }
+    try { fs.rmdirSync(memDir); } catch (x) { /* not empty or gone */ }
+    return { ok: false, msg: "Not commissioned: " + (e.code || e.message || "write error") + ". Nothing was left behind." };
+  }
+  const hashes = written.filter(f => typeof f === "string").map(f => ({ f, h: crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") }));
+  return { ok: true, id, slug: slugN, msg: `${name} is on the ${team || "swarm"} team (${rec.title} ${rec.version}).`, undo: { id, memDir, dirs: written.filter(f => typeof f !== "string").map(f => f.dir), files: hashes, time: Date.now() } };
+}
+/** Undo a commission: removes exactly the files it wrote (only if unchanged since) and the card's settings. */
+function recruitUndo(u, opts) {
+  if (!u || !Array.isArray(u.files)) return { ok: false, msg: "Nothing to undo." };
+  const kept = [];
+  for (const { f, h } of u.files) {
+    try { const now = crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex"); if (now === h) fs.unlinkSync(f); else kept.push(path.basename(f)); }
+    catch (e) { /* gone already */ }
+  }
+  try { fs.rmdirSync(u.memDir); } catch (e) { /* not empty: something new was written there */ }
+  for (const d of u.dirs || []) try { fs.rmdirSync(d); } catch (e) { /* kept: not empty */ }
+  try { const s = loadSettings(opts.membersFile); if (s[u.id]) { delete s[u.id]; writeMembers(s, opts.membersFile); } } catch (e) { return { ok: false, msg: "Undo: members file not written: " + (e.code || "error") }; }
+  return { ok: true, msg: kept.length ? `Undone, except ${kept.join(", ")} (changed since, so kept).` : "Undone: the new member's files are removed." };
+}
+/** Clears the "needs account" note of a card (the user says the account is connected). */
+function accountsDone(mid, opts) {
+  const s = loadSettings(opts.membersFile);
+  if (!s[mid] || !s[mid].accountsPending) return { ok: false, msg: "No account note on this card." };
+  delete s[mid].accountsPending; writeMembers(s, opts.membersFile);
+  return { ok: true, msg: "Noted: account connected." };
+}
+// ---- 0.6.0 brain status for the cards: when the brain last changed, the last lesson, how many lessons, and the skill
+// level only when measured (<brain>/skill-history.json: { "history": [ { "week": "2026-W47", "level": 3 } ] }).
+const brainCache = new Map();
+function brainStatus(mid, opts) {
+  const b = brainFor(mid, opts);
+  if (!b || !b.file) return null;
+  const dir = path.dirname(b.file);
+  let names = [];
+  try { names = fs.readdirSync(dir); } catch (e) { return { when: 0, lastLesson: "", lessons: 0, level: null, history: [] }; }
+  const files = [];
+  for (const n of names) { const p = path.join(dir, n); try { const st = fs.statSync(p); if (st.isFile()) files.push({ p, n, m: st.mtimeMs, s: st.size }); else if (st.isDirectory() && n === "notes") for (const k of fs.readdirSync(p)) { const q = path.join(p, k); const t = fs.statSync(q); if (t.isFile()) files.push({ p: q, n: "notes/" + k, m: t.mtimeMs, s: t.size }); } } catch (e) { /* skip */ } }
+  let slm = 0; try { slm = fs.statSync(opts.skillLevelsFile || "").mtimeMs; } catch (e) { slm = 0; }
+  const key = files.map(f => f.n + ":" + f.m + ":" + f.s).join("|") + "|sl:" + slm, c = brainCache.get(dir);
+  if (c && c.key === key) return c.v;
+  let lessons = 0, lastLesson = "", lastAt = -1, level = null, reason = "", history = [];
+  for (const f of files) {
+    if (!/\.md$/i.test(f.n) || f.s > 2000000) continue;
+    let t = ""; try { t = fs.readFileSync(f.p, "utf8"); } catch (e) { continue; }
+    const ls = t.split(/\r?\n/).filter(l => /LESSON:/.test(l));
+    lessons += ls.length;
+    // the last lesson: the newest line of log.md if it has one, else of the newest file
+    const rank = (f.n === "log.md" ? 1e15 : 0) + f.m;
+    if (ls.length && rank > lastAt) { lastAt = rank; lastLesson = ls[ls.length - 1].replace(/^.*?LESSON:\s*/, "").replace(/\s*\|.*$/, "").trim().slice(0, 160); }
+  }
+  const sl = skillLevels(opts.skillLevelsFile), a = agentOf(mid, opts.agentsDir), rows = sl[a ? a.base : mid] || sl[mid] || [];
+  if (rows.length) { history = rows.map(r => ({ week: r.week, level: r.level })); level = rows[rows.length - 1].level; reason = rows[rows.length - 1].reason; }
+  const v = { when: files.length ? Math.max(...files.map(f => f.m)) : 0, lastLesson, lessons, level, reason, history };
+  brainCache.set(dir, { key, v });
+  return v;
+}
+
+/** 0.6.0 measured skill levels: REPORTS\skill_levels.csv, one row per member per week (Monday); never estimated.
+ * { "<agent name>": [ { week, level: "Recruit"|"Trained"|"Skilled"|"Expert"|"Master", reason } ] } oldest first. */
+const LEVELS = ["Recruit", "Trained", "Skilled", "Expert", "Master"];
+let slCache = { file: "", m: -1, v: {} };
+function skillLevels(file) {
+  if (!file) return {};
+  let st; try { st = fs.statSync(file); } catch (e) { return {}; }
+  if (slCache.file === file && slCache.m === st.mtimeMs) return slCache.v;
+  const v = {};
+  try {
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean), head = csvRow(lines.shift() || "");
+    const ix = k => head.indexOf(k), iw = ix("week"), im = ix("member"), il = ix("level"), ir = ix("reason");
+    for (const l of lines) {
+      const c = csvRow(l), lv = c[il];
+      if (!c[im] || !LEVELS.includes(lv) || !/^\d{4}-\d{2}-\d{2}$/.test(c[iw] || "")) continue;
+      (v[c[im]] = v[c[im]] || []).push({ week: c[iw], level: lv, reason: ir >= 0 ? String(c[ir] || "").slice(0, 300) : "" });
+    }
+    for (const k of Object.keys(v)) { v[k].sort((a, b) => (a.week < b.week ? -1 : 1)); const seen = new Map(); for (const r of v[k]) seen.set(r.week, r); v[k] = [...seen.values()].slice(-26); }
+  } catch (e) { /* unreadable: nothing measured */ }
+  slCache = { file, m: st.mtimeMs, v };
+  return v;
+}
+function csvRow(l) { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i];
+  if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+  else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; }
 // ---- safe file names for copied files: letters, digits, space, _ and - only; never over a file
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 function safeName(src, fallback) {
@@ -803,6 +998,7 @@ function editMember(data, known, opts) {
   if (typeof old.agent === "string" && old.agent) entry.agent = old.agent;   // the agent-file link stays
   if (old.added && typeof old.added === "object") entry.added = old.added;   // an Add team member card stays
   if (Array.isArray(old.sessions)) entry.sessions = old.sessions;   // 0.5.9 the member's own chats stay
+  for (const k of ["colour", "recruit", "accountsPending"]) if (old[k] !== undefined) entry[k] = old[k];   // 0.6.0
   if (Array.isArray(old.sessionTitles)) entry.sessionTitles = old.sessionTitles;
   const team = d.team === undefined ? (typeof old.team === "string" ? old.team : "") : String(d.team || "");
   const rl = d.role === undefined ? (typeof old.role === "string" ? old.role : "") : String(d.role || "");
@@ -1315,5 +1511,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

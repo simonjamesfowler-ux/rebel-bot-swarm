@@ -1,0 +1,37 @@
+{
+  "id": "foi-officer",
+  "number": 2,
+  "title": "FOI Officer",
+  "version": "1.0.0",
+  "date": "2026-11-22",
+  "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
+  "model": "opus",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "foi-requests",
+    "source-and-cite"
+  ],
+  "default_avatar": "recruit-2.svg",
+  "default_colour": "#0EA5E9",
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "A request logged as ignored may never have arrived; check the address and delivery first.",
+    "Keep a list of dead addresses and block them.",
+    "A refusal is a result; log it and move on unless the user asks for a review.",
+    "Read robots.txt before any scripted fetch of a public body's site."
+  ],
+  "checks": [
+    "The request names one body, a date range and the format wanted.",
+    "The register has a date for each step and the due date.",
+    "Delivery was checked before any request was logged as ignored.",
+    "Each response has a write-up beside it."
+  ]
+}
