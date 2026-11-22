@@ -60,7 +60,9 @@ function cfg() {
 
 function roots(c) {
   const a = core.expandHome(c.avatarsFolder);
-  return a ? [vscode.Uri.file(a)] : [];   // the webview may load pictures from the avatars folder only
+  const out = a ? [vscode.Uri.file(a)] : [];   // the webview may load pictures from the avatars folder
+  if (c.recruitsDir) out.push(vscode.Uri.file(path.join(c.recruitsDir, "_avatars")));   // 0.6.1 and the Recruits' own pictures
+  return out;
 }
 
 function html(webview) {

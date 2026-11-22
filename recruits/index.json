@@ -2,12 +2,13 @@
   "format": 1,
   "updated": "2026-11-22",
   "skills_path": "_skills",
+  "avatars_path": "_avatars",
   "recruits": [
     {
       "id": "personal-assistant",
       "number": 1,
       "title": "Personal Assistant",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
       "model": "opus",
       "effort": "medium",
@@ -17,14 +18,28 @@
         "source-and-cite"
       ],
       "default_colour": "#3B82F6",
-      "default_avatar": "recruit-1.svg",
-      "path": "personal-assistant/1.0.0"
+      "default_avatar": "_avatars/recruit-1.svg",
+      "accounts": [
+        {
+          "id": "email",
+          "label": "Email account",
+          "why": "to read, sort and draft email, and to send only on your yes",
+          "without": "it drafts text for you to paste and send yourself"
+        },
+        {
+          "id": "calendar",
+          "label": "Calendar",
+          "why": "to read and propose events",
+          "without": "it lists dates and times for you to add yourself"
+        }
+      ],
+      "path": "personal-assistant/1.0.1"
     },
     {
       "id": "foi-officer",
       "number": 2,
       "title": "FOI Officer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
       "model": "opus",
       "effort": "medium",
@@ -34,14 +49,22 @@
         "source-and-cite"
       ],
       "default_colour": "#0EA5E9",
-      "default_avatar": "recruit-2.svg",
-      "path": "foi-officer/1.0.0"
+      "default_avatar": "_avatars/recruit-2.svg",
+      "accounts": [
+        {
+          "id": "email",
+          "label": "Email account",
+          "why": "to read, sort and draft email, and to send only on your yes",
+          "without": "it drafts text for you to paste and send yourself"
+        }
+      ],
+      "path": "foi-officer/1.0.1"
     },
     {
       "id": "concept-design",
       "number": 3,
       "title": "Concept and Design",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
       "model": "opus",
       "effort": "medium",
@@ -52,14 +75,15 @@
         "source-and-cite"
       ],
       "default_colour": "#EF4444",
-      "default_avatar": "recruit-3.svg",
-      "path": "concept-design/1.0.0"
+      "default_avatar": "_avatars/recruit-3.svg",
+      "accounts": [],
+      "path": "concept-design/1.0.1"
     },
     {
       "id": "software-developer",
       "number": 4,
       "title": "Software Developer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -69,14 +93,22 @@
         "guard-discipline"
       ],
       "default_colour": "#F59E0B",
-      "default_avatar": "recruit-4.svg",
-      "path": "software-developer/1.0.0"
+      "default_avatar": "_avatars/recruit-4.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read the project's repository, branches and pull requests",
+          "without": "it works only on the local copy and cannot see the remote"
+        }
+      ],
+      "path": "software-developer/1.0.1"
     },
     {
       "id": "senior-engineer",
       "number": 5,
       "title": "Senior Engineer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
       "model": "opus",
       "effort": "medium",
@@ -87,14 +119,22 @@
         "code-check"
       ],
       "default_colour": "#D97706",
-      "default_avatar": "recruit-5.svg",
-      "path": "senior-engineer/1.0.0"
+      "default_avatar": "_avatars/recruit-5.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read the project's repository, branches and pull requests",
+          "without": "it works only on the local copy and cannot see the remote"
+        }
+      ],
+      "path": "senior-engineer/1.0.1"
     },
     {
       "id": "architect",
       "number": 6,
       "title": "Architect",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -104,14 +144,15 @@
         "guard-discipline"
       ],
       "default_colour": "#8B5CF6",
-      "default_avatar": "recruit-6.svg",
-      "path": "architect/1.0.0"
+      "default_avatar": "_avatars/recruit-6.svg",
+      "accounts": [],
+      "path": "architect/1.0.1"
     },
     {
       "id": "security-expert",
       "number": 7,
       "title": "Security Expert",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Access, secrets, accounts, backups and security audits.",
       "model": "opus",
       "effort": "high",
@@ -122,14 +163,22 @@
         "guard-discipline"
       ],
       "default_colour": "#10B981",
-      "default_avatar": "recruit-7.svg",
-      "path": "security-expert/1.0.0"
+      "default_avatar": "_avatars/recruit-7.svg",
+      "accounts": [
+        {
+          "id": "code-host",
+          "label": "Code host (for example a Git server)",
+          "why": "to read the project's repository, branches and pull requests",
+          "without": "it works only on the local copy and cannot see the remote"
+        }
+      ],
+      "path": "security-expert/1.0.1"
     },
     {
       "id": "researcher-analyst",
       "number": 8,
       "title": "Researcher and Data Analyst",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -139,14 +188,15 @@
         "guard-discipline"
       ],
       "default_colour": "#14B8A6",
-      "default_avatar": "recruit-8.svg",
-      "path": "researcher-analyst/1.0.0"
+      "default_avatar": "_avatars/recruit-8.svg",
+      "accounts": [],
+      "path": "researcher-analyst/1.0.1"
     },
     {
       "id": "document-writer",
       "number": 9,
       "title": "Document Writer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Reports, papers, letters and guides in plain English, built and checked.",
       "model": "opus",
       "effort": "medium",
@@ -157,8 +207,29 @@
         "source-and-cite"
       ],
       "default_colour": "#6366F1",
-      "default_avatar": "recruit-9.svg",
-      "path": "document-writer/1.0.0"
+      "default_avatar": "_avatars/recruit-9.svg",
+      "accounts": [],
+      "path": "document-writer/1.0.1"
+    },
+    {
+      "id": "swarm-leader",
+      "number": 10,
+      "title": "Swarm Leader",
+      "version": "1.0.1",
+      "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "organising",
+        "how-ai-works",
+        "self-improvement",
+        "plain-writing",
+        "review-checklist"
+      ],
+      "default_colour": "#FACC15",
+      "default_avatar": "_avatars/recruit-10.svg",
+      "accounts": [],
+      "path": "swarm-leader/1.0.1"
     }
   ]
 }

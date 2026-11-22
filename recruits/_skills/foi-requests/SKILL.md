@@ -12,4 +12,4 @@ description: Use when drafting, sending, tracking or filing Freedom of Informati
 - A refusal is a result: log it with its reason. Ask for a review only if the user wants one.
 - File each response with a short write-up beside it: what it says, the figures, the gaps.
 
-Shipped with Recruits v1.0.0 (2026-11-22).
+Shipped with Recruits v1.0.1 (2026-11-22).

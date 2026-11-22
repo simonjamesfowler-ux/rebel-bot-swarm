@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+- **10 Recruits (1.0.1)**, with the new **Swarm Leader**. Each Recruit has its own picture, shown on its card and offered
+  first at Commission (copied into your avatars folder as a new file the member keeps; Undo removes it), and its own
+  list of accounts it can use.
+- Fixed: the "last lesson" could show an instruction line that only names the LESSON tag (shown as "."); only real
+  lesson lines are counted and shown now.
+
 ## 0.6.0
 - **Recruits.** "+ Recruit" opens a wide pop-out with pre-trained Recruits (9 to start: Personal Assistant, FOI Officer,
   Concept and Design, Software Developer, Senior Engineer, Architect, Security Expert, Researcher and Data Analyst,

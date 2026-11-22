@@ -535,7 +535,7 @@ function buildState(cfg, picUri) {
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
            board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
-           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
+           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
 // ---- edit panel: name and avatar (members.json), task and role instructions (a request file for the coordinator)
@@ -675,11 +675,13 @@ function recruitList(dir) {
     let r;
     try { r = JSON.parse(fs.readFileSync(path.join(dir, e.path, "recruit.json"), "utf8")); } catch (x) { continue; }
     if (!r || r.id !== e.id) continue;
-    const av = String(r.default_avatar || ""), avFile = av && fs.existsSync(path.join(dir, e.path, av)) ? av : "";
+    // the Recruit's picture: index/recruit.json "default_avatar" (relative to the recruits folder, e.g. "_avatars/recruit-1.svg")
+    const av = String(r.default_avatar || e.default_avatar || ""), avPath = av && !/\.\.|^[\\/]|:/.test(av) && /\.(svg|png)$/i.test(av) ? path.join(dir, av) : "";
+    const avFile = avPath && fs.existsSync(avPath) ? avPath : "";
     out.push({ id: r.id, number: r.number || e.number || 0, title: r.title || r.id, version: String(r.version || e.version || ""), path: e.path,
       job: String(r.job || "").replace(/\.$/, ""), model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
       skills: Array.isArray(r.skills) ? r.skills : [], checks: Array.isArray(r.checks) ? r.checks : [], starterLessons: Array.isArray(r.starter_lessons) ? r.starter_lessons.length : 0,
-      colour: /^#[0-9a-f]{6}$/i.test(r.default_colour || "") ? r.default_colour.toLowerCase() : "", avatar: avFile ? "" : "style:" + (RECRUIT_STYLE[r.id] || "crew"),
+      colour: /^#[0-9a-f]{6}$/i.test(r.default_colour || "") ? r.default_colour.toLowerCase() : "", avatar: avFile ? "recruit" : "style:" + (RECRUIT_STYLE[r.id] || "crew"), avatarFile: avFile,
       accounts: Array.isArray(r.accounts) ? r.accounts : (RECRUIT_ACCOUNTS[r.id] || []) });
   }
   return out.sort((a, b) => a.number - b.number);
@@ -720,8 +722,9 @@ function recruitCommission(data, opts) {
   const name = String(d.name).replace(/\s+/g, " ").trim(), slugN = chk.slug, id = chk.id;
   const team = typeof d.team === "string" && teamList(opts.teams).some(t => t.name === d.team) ? d.team : "";
   const colour = /^#[0-9a-f]{6}$/i.test(String(d.colour || "")) ? String(d.colour) : (/^#[0-9a-f]{6}$/i.test(rec.colour || "") ? rec.colour : "");
-  const av = String(d.avatar || rec.avatar || "auto"), avDir = expandHome(opts.avatarsFolder);
-  const avOk = av === "auto" || (av.startsWith("style:") && STYLES.includes(av.slice(6))) || (av.startsWith("pic:") && !!picFiles(avDir)[av.slice(4)]);
+  let av = String(d.avatar || rec.avatar || "auto");
+  const avDir = expandHome(opts.avatarsFolder);
+  const avOk = av === "recruit" ? !!(rec.avatarFile && avDir) : av === "auto" || (av.startsWith("style:") && STYLES.includes(av.slice(6))) || (av.startsWith("pic:") && !!picFiles(avDir)[av.slice(4)]);
   const model = ["opus", "sonnet", "haiku", "fable"].includes(String(d.model || "").toLowerCase()) ? String(d.model).toLowerCase() : rec.model;
   const effort = ["low", "medium", "high", "xhigh", "max"].includes(String(d.effort || "").toLowerCase()) ? String(d.effort).toLowerCase() : rec.effort;
   const src = path.join(dir, rec.path), agentsDir = opts.agentsDir === undefined ? AGENTS : opts.agentsDir;
@@ -743,6 +746,11 @@ function recruitCommission(data, opts) {
     if (!/^recruit: /m.test(agent)) agent = agent.replace(/^---\r?\n([\s\S]*?)\r?\n---/, (m0, fm) => "---\n" + fm + "\nrecruit: " + rec.id + "@" + rec.version + "\n---");
     fs.mkdirSync(agentsDir, { recursive: true });
     fs.writeFileSync(agentFile, agent, { encoding: "utf8", flag: "wx" }); written.push(agentFile);
+    if (av === "recruit") {   // the Recruit's picture, copied into the avatars folder as a new file the member keeps
+      if (!avOk) av = "auto";
+      else { fs.mkdirSync(avDir, { recursive: true }); const ext = path.extname(rec.avatarFile).toLowerCase(), fn = freeName(avDir, safeName("RECRUIT " + name + ext, "RECRUIT avatar"), ext);
+        fs.copyFileSync(rec.avatarFile, path.join(avDir, fn), fs.constants.COPYFILE_EXCL); written.push(path.join(avDir, fn)); av = "pic:" + fn; }
+    }
     fs.mkdirSync(memDir, { recursive: true });
     for (const f of fs.readdirSync(path.join(src, "seed"))) {
       const to = path.join(memDir, f);
@@ -759,7 +767,7 @@ function recruitCommission(data, opts) {
     }
     const settings = loadSettings(opts.membersFile);
     const entry = { name, recruit: rec.id + "@" + rec.version, added: { name, job: rec.title + ": " + String(rec.job || "").slice(0, 150), time: stamp().iso } };
-    if (avOk && av !== "auto") entry.avatar = av;
+    if (av !== "auto" && av !== "recruit" && (av.startsWith("style:") || av.startsWith("pic:"))) entry.avatar = av;
     if (team) entry.team = team;
     entry.role = "Specialist";
     if (colour) entry.colour = colour;
@@ -812,7 +820,8 @@ function brainStatus(mid, opts) {
   for (const f of files) {
     if (!/\.md$/i.test(f.n) || f.s > 2000000) continue;
     let t = ""; try { t = fs.readFileSync(f.p, "utf8"); } catch (e) { continue; }
-    const ls = t.split(/\r?\n/).filter(l => /LESSON:/.test(l));
+    // a real lesson line: "LESSON: <a few words>", not an instruction that only names the tag (`LESSON:` in backticks, "<what works>")
+    const ls = t.split(/\r?\n/).filter(l => /LESSON:\s*[A-Za-z(\[]/.test(l) && !/`[^`]*LESSON:|LESSON:\s*<|LESSON:`/.test(l) && (l.split("LESSON:")[1] || "").trim().length >= 12);
     lessons += ls.length;
     // the last lesson: the newest line of log.md if it has one, else of the newest file
     const rank = (f.n === "log.md" ? 1e15 : 0) + f.m;

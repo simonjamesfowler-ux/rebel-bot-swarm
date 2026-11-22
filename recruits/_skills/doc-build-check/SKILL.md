@@ -12,4 +12,4 @@ description: Use after editing or rebuilding a document. Stops stale builds and 
 - Tell intentions from facts: 'we propose', not 'we will'.
 - Check that a copied file is whole: compare its hash with the source.
 
-Shipped with Recruits v1.0.0 (2026-11-22).
+Shipped with Recruits v1.0.1 (2026-11-22).
