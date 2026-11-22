@@ -716,11 +716,20 @@ function createBrain(mid, opts) {
 const RECRUIT_ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
 /** The newest version of each Recruit: [{ id, version, title, job, model, effort, modelNote, skills, checks,
  * starterLessons, avatar, colour, accounts }]. A package without a readable recruit.json is skipped. */
-function recruitList(dir) {
+const LEADER_RECRUIT = "swarm-leader";
+/** The Recruits a user can pick (+ Recruit). The Swarm Leader is never in it: it is preinstalled (recruitLeader). */
+function recruitList(dir, opts) {
+  const all = recruitAll(dir);
+  return opts && opts.all ? all : all.filter(r => !r.leader);
+}
+/** The Swarm Leader package: index format 2 "leader" entry, or format 1 entry swarm-leader. null when not shipped. */
+function recruitLeader(dir) { return recruitAll(dir).find(r => r.leader) || null; }
+function recruitAll(dir) {
   const out = [];
   let idx = null;
   try { idx = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")); } catch (e) { idx = null; }
-  const entries = idx && Array.isArray(idx.recruits) ? idx.recruits : [];
+  const lead = idx && idx.leader && typeof idx.leader === "object" ? [{ ...idx.leader, _leader: true }] : [];
+  const entries = (idx && Array.isArray(idx.recruits) ? idx.recruits : []).concat(lead);
   for (const e of entries) {
     if (!e || !RECRUIT_ID.test(String(e.id || "")) || typeof e.path !== "string" || /\.\.|^[\\/]|:/.test(e.path)) continue;
     let r;
@@ -733,9 +742,23 @@ function recruitList(dir) {
       job: String(r.job || "").replace(/\.$/, ""), model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
       skills: Array.isArray(r.skills) ? r.skills : [], checks: Array.isArray(r.checks) ? r.checks : [], starterLessons: Array.isArray(r.starter_lessons) ? r.starter_lessons.length : 0,
       colour: /^#[0-9a-f]{6}$/i.test(r.default_colour || "") ? r.default_colour.toLowerCase() : "", avatar: avFile ? "recruit" : "style:" + (RECRUIT_STYLE[r.id] || "crew"), avatarFile: avFile,
-      accounts: Array.isArray(r.accounts) ? r.accounts : (RECRUIT_ACCOUNTS[r.id] || []) });
+      accounts: Array.isArray(r.accounts) ? r.accounts : (RECRUIT_ACCOUNTS[r.id] || []),
+      leader: !!e._leader || r.id === LEADER_RECRUIT || r.pickable === false });
   }
   return out.sort((a, b) => a.number - b.number);
+}
+/** 0.6.5 first run: when nobody is the leader yet (no leader name set) and there is no Swarm Leader agent file or brain,
+ * commission the Swarm Leader from the shipped package. Never over a file. Returns { made, name, msg } or { made: false, why }. */
+function ensureLeader(opts) {
+  opts = opts || {};
+  const rec = recruitLeader(opts.recruitsDir);
+  if (!rec) return { made: false, why: "no Swarm Leader package" };
+  const agentsDir = opts.agentsDir === undefined ? AGENTS : opts.agentsDir, claudeDir = opts.claudeDir || CLAUDE;
+  if (fs.existsSync(path.join(agentsDir, rec.id + ".md"))) return { made: false, why: "a swarm-leader agent file exists" };
+  if (fs.existsSync(path.join(claudeDir, "agent-memory", rec.id))) return { made: false, why: "a swarm-leader brain exists" };
+  const name = opts.name || "Swarm Leader";
+  const r = recruitCommission({ recruit: rec.id, name, avatar: rec.avatar === "recruit" ? "recruit" : "auto" }, { ...opts, leaderName: "the user" });
+  return r.ok ? { made: true, name, id: r.id, msg: r.msg, undo: r.undo } : { made: false, why: r.msg };
 }
 // a drawing per Recruit (until a package ships its own picture) and the accounts each can use (from the concept, until
 // recruit.json carries "accounts"); every account is optional and only its label is ever kept
@@ -771,7 +794,7 @@ function recruitNameCheck(name, opts) {
 function recruitCommission(data, opts) {
   opts = opts || {};
   const d = data && typeof data === "object" ? data : {}, dir = opts.recruitsDir;
-  const rec = recruitList(dir).find(r => r.id === d.recruit);
+  const rec = recruitList(dir, { all: true }).find(r => r.id === d.recruit);
   if (!rec) return { ok: false, msg: "Not commissioned: unknown Recruit." };
   const chk = recruitNameCheck(d.name, opts);
   if (!chk.ok) return { ok: false, msg: "Not commissioned: " + chk.msg };
@@ -905,7 +928,8 @@ function skillLevels(file) {
     for (const l of lines) {
       const c = csvRow(l), lv = c[il];
       if (!c[im] || !LEVELS.includes(lv) || !/^\d{4}-\d{2}-\d{2}$/.test(c[iw] || "")) continue;
-      (v[c[im]] = v[c[im]] || []).push({ week: c[iw], level: lv, reason: ir >= 0 ? String(c[ir] || "").slice(0, 300) : "" });
+      const tj = ix("tokens_per_job_4w"), tp = ix("tokens_per_job_prev4w");
+      (v[c[im]] = v[c[im]] || []).push({ week: c[iw], level: lv, reason: ir >= 0 ? String(c[ir] || "").slice(0, 300) : "", tokensPerJob: tj >= 0 ? c[tj] || "" : "", tokensPerJobPrev: tp >= 0 ? c[tp] || "" : "" });
     }
     for (const k of Object.keys(v)) { v[k].sort((a, b) => (a.week < b.week ? -1 : 1)); const seen = new Map(); for (const r of v[k]) seen.set(r.week, r); v[k] = [...seen.values()].slice(-26); }
   } catch (e) { /* unreadable: nothing measured */ }
@@ -915,6 +939,46 @@ function skillLevels(file) {
 function csvRow(l) { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i];
   if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
   else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; }
+// ---- 0.6.5 TOKEN SUGGESTIONS: the token-efficiency rules, each with its own numbers; the user decides (Decide).
+const SUGGEST = { CTX: 100000, RUN_REPLIES: 80, REREAD_SHARE: 0.8, REREAD_MIN: 20e6, PER_JOB_RISE: 1.2, LIMIT_PCT: 80 };
+const kTok = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
+/** tok: tokenUse(); members: the cards; levels: skillLevels rows by agent name (newest last); limits: planLimits(). */
+function tokenSuggestions(tok, members, levels, limits) {
+  const out = [], byId = new Map((members || []).map(m => [m.id, m])), nm = id => { const m = byId.get(id); return m ? (m.display || m.name) : id; };
+  for (const m of members || []) if (m.ctx >= SUGGEST.CTX) out.push({ kind: "context", id: m.id, text: `${nm(m.id)}'s chat is at ${kTok(m.ctx)} context (over ${kTok(SUGGEST.CTX)}, half the window): compact it or hand back so a fresh run starts small?` });
+  for (const r of (tok && tok.rows) || []) {
+    if (!r.known) continue;
+    if ((r.longestRun || 0) > SUGGEST.RUN_REPLIES) out.push({ kind: "long run", id: r.id, text: `${nm(r.id)} had a run of ${r.longestRun} replies today (over ${SUGGEST.RUN_REPLIES}): hand back sooner, one job per run?` });
+    if (r.total >= SUGGEST.REREAD_MIN && r.cacheRead / r.total >= SUGGEST.REREAD_SHARE) out.push({ kind: "re-read", id: r.id, text: `${nm(r.id)}: ${Math.round(100 * r.cacheRead / r.total)}% of today's ${kTok(r.total)} tokens were re-read context: shorter runs or compact at a break?` });
+  }
+  for (const m of members || []) {
+    const rows = levels && levels[m.agent || m.id], last = rows && rows[rows.length - 1];
+    const a = last && Number(last.tokensPerJob), b = last && Number(last.tokensPerJobPrev);
+    if (a > 0 && b > 0 && a >= b * SUGGEST.PER_JOB_RISE) out.push({ kind: "per job", id: m.id, text: `${nm(m.id)}: tokens per finished job rose from ${kTok(b)} to ${kTok(a)} (4 weeks to ${last.week}): look at its runs?` });
+  }
+  for (const k of ["five_hour", "seven_day"]) {
+    const l = limits && limits[k];
+    if (l && l.pct >= SUGGEST.LIMIT_PCT) out.push({ kind: "limit", id: "", text: `The ${k === "five_hour" ? "five-hour" : "weekly"} limit is at ${Math.round(l.pct)}%${l.resets ? ", resets " + fmt(new Date(l.resets)) : ""}: pause the runs that can wait? If your plan offers a free reset, check your usage page.` });
+  }
+  return out;
+}
+/** 0.6.5 plan limits ONLY from the file a status line script writes (REPORTS\plan_limits.json:
+ * { "rate_limits": { "five_hour": { "used_percentage": n, "resets_at": unixSeconds }, "seven_day": {...} }, "time": ... }).
+ * null when there is no file: never estimated. */
+function planLimits(file) {
+  if (!file) return null;
+  let d; try { d = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { return null; }
+  const rl = d && (d.rate_limits || d), out = {};
+  for (const k of ["five_hour", "seven_day"]) {
+    const v = rl && rl[k], p = v && Number(v.used_percentage);
+    if (Number.isFinite(p) && p >= 0 && p <= 100) out[k] = { pct: p, resets: Number(v.resets_at) > 0 ? Number(v.resets_at) * 1000 : 0 };
+  }
+  // "updated": when the status line last wrote it (ISO text or Unix seconds/ms), else the file's own time
+  const u = d && d.updated, un = Number(u);
+  let at = typeof u === "string" && !Number.isFinite(un) ? Date.parse(u) : Number.isFinite(un) && un > 0 ? (un < 1e12 ? un * 1000 : un) : NaN;
+  if (!Number.isFinite(at)) { try { at = fs.statSync(file).mtimeMs; } catch (e) { at = 0; } }
+  return Object.keys(out).length ? { ...out, at } : null;
+}
 // ---- safe file names for copied files: letters, digits, space, _ and - only; never over a file
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 function safeName(src, fallback) {
@@ -1534,7 +1598,7 @@ function fileTokens(p, since) {
         if (e.type !== "assistant" || !e.message || !e.message.usage || !(Date.parse(e.timestamp) >= since)) continue;
         const id = e.message.id || e.requestId || e.uuid;
         if (!id || c.ids.has(id)) continue;
-        c.ids.add(id);
+        c.ids.add(id); c.replies = (c.replies || 0) + 1;
         const u = e.message.usage;
         c.s.input += u.input_tokens || 0; c.s.output += u.output_tokens || 0;
         c.s.cacheWrite += u.cache_creation_input_tokens || 0; c.s.cacheRead += u.cache_read_input_tokens || 0;
@@ -1556,7 +1620,7 @@ function fileTokens(p, since) {
  * no transcript of that card was found (no open chat, no helper today). other = helpers that match no card. */
 function tokenUse() {
   const since = midnight(), zero = () => ({ input: 0, output: 0, cacheWrite: 0, cacheRead: 0, total: 0, chats: 0 });
-  const add = (r, c) => { if (!c) return; for (const k of ["input", "output", "cacheWrite", "cacheRead"]) r[k] += c.s[k]; r.chats++;
+  const add = (r, c) => { if (!c) return; for (const k of ["input", "output", "cacheWrite", "cacheRead"]) r[k] += c.s[k]; r.chats++; r.longestRun = Math.max(r.longestRun || 0, c.replies || 0);
     r.models = r.models || {};
     for (const [m, v] of Object.entries(c.models || {})) { const t = r.models[m] || (r.models[m] = { tokens: 0, effort: {} }); t.tokens += v.tokens; for (const [e, n] of Object.entries(v.effort)) t.effort[e] = (t.effort[e] || 0) + n; } };
   if (!lastTok) return { since: new Date(since).toISOString(), rows: [], other: zero(), total: zero(), ready: false };
@@ -1576,5 +1640,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

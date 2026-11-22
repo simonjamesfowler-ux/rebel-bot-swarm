@@ -1,6 +1,6 @@
 ---
 name: code-check
-description: Use before calling a code change done. The discipline that stops silent failures.
+description: "Use before calling a code change done. The discipline that stops silent failures."
 ---
 
 # code-check
@@ -13,4 +13,4 @@ description: Use before calling a code change done. The discipline that stops si
 - Commit by name after a status check. Never add every file when others share the folder.
 - Committing is not deploying. Never assume a commit is on the server.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

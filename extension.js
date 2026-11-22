@@ -55,9 +55,24 @@ function cfg() {
     teams: c.get("teams", []), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
     condenseTokens: Math.max(10000, Number(c.get("condenseTokens", 250000)) || 250000),
     refresh: Math.min(60, Math.max(2, Number(c.get("refreshSeconds", 5)) || 5)),
-    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || "") };
+    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || "") };
 }
 
+/** 0.6.5 the reports folder beside the members file's folder (where the skill levels and plan limits files live), or "". */
+function reportsDir(c) { return c.membersFile ? path.join(path.dirname(core.expandHome(c.membersFile)), "..", "REPORTS") : ""; }
+/** 0.6.5 SWARM LEADER ALWAYS ON: on first run, when no leader name is set and there is no Swarm Leader agent file or brain,
+ * commission the Swarm Leader from the package and make it the leader. Never over a file; runs once per install. */
+async function ensureLeaderOnce() {
+  const conf = vscode.workspace.getConfiguration("rebelBotSwarm"), ins = conf.inspect ? conf.inspect("leaderName") : null;
+  const set = ins ? (ins.globalValue || ins.workspaceValue || ins.workspaceFolderValue) : conf.get("leaderName", "");   // no inspect: any value counts as set
+  if (set || (gstate && gstate.get(LEADER_KEY))) return null;
+  const c = cfg(), r = core.ensureLeader({ recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, known: [] });
+  if (gstate) await gstate.update(LEADER_KEY, true);
+  if (r.made) { await conf.update("leaderName", r.name, vscode.ConfigurationTarget.Global); log(`Swarm Leader commissioned on first run: ${r.id}`);
+    vscode.window.showInformationMessage(`Your Swarm Leader "${r.name}" is ready: it leads your team. Click its card to rename it or pick its picture.`); }
+  else log("Swarm Leader not commissioned: " + r.why);
+  return r;
+}
 function roots(c) {
   const a = core.expandHome(c.avatarsFolder);
   const out = a ? [vscode.Uri.file(a)] : [];   // the webview may load pictures from the avatars folder
@@ -97,7 +112,7 @@ function push() {
 
 // ---- status counts (same rules as the dashboard tiles) and the small side view in the activity bar
 let lastCounts = null, lastCountsAt = 0, side = null, sideTimer = null, lastOpenName = "";
-const lastUndo = new Map();   // 0.6.0 commission undo records, this VS Code session only
+const lastUndo = new Map(), LEADER_KEY = "rbs.leaderEnsured";   // 0.6.0 commission undo records, this VS Code session only
 /** 0.5.1 the name on the OPEN button: the name shown on the leader's card (its edit-panel name), so a renamed leader shows at once.
  * Label only: who the button starts and the starter prompt are unchanged (sparkTarget). */
 function openName(s) {
@@ -789,7 +804,16 @@ function show() {
       push();
       panel.webview.postMessage({ type: "botifyResult", member: id, ...r });
     }
-    else if (m.type === "tokens") { let d; try { d = core.tokenUse(); } catch (e) { d = { error: String((e && e.message) || e) }; } if (panel) panel.webview.postMessage({ type: "tokens", data: d }); }
+    else if (m.type === "tokens") { let d; try { d = core.tokenUse(); } catch (e) { d = { error: String((e && e.message) || e) }; }
+      try { const c = cfg(), rep = reportsDir(c); d.limits = core.planLimits(c.planLimitsFile || (rep && path.join(rep, "plan_limits.json")));   // 0.6.5 only what the status line wrote
+        d.suggestions = d.ready ? core.tokenSuggestions(d, [...lastCondense.values()], core.skillLevels(c.skillLevelsFile || (rep && path.join(rep, "skill_levels.csv"))), d.limits) : []; } catch (e) { d.suggestions = []; log("Suggestions failed: " + ((e && e.stack) || e)); }
+      if (panel) panel.webview.postMessage({ type: "tokens", data: d }); }
+    else if (m.type === "suggestDecide") {   // 0.6.5 a suggestion goes to the leader's chat like the board's Decide (a DECIDE file)
+      const c = cfg(), text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 600);
+      const r = text ? core.decideRequest("Token suggestion: " + text, c.requestsFolder, { members: [...lastCondense.values()] }) : { ok: false, msg: "Nothing to send." };
+      const who = lastOpenName || c.leaderName;
+      panel.webview.postMessage({ type: "suggestResult", ok: r.ok, k: m.k, msg: r.ok ? `Sent to ${who}: ${r.file}` : String(r.msg || "Not sent.") });
+    }
     else if (m.type === "createTeam") addTeam();
     else if (m.type === "switchTeam") showTeam();
     else if (m.type === "digest") {
@@ -840,6 +864,7 @@ function activate(context) {
     }),
     { dispose() { clearInterval(timer); clearInterval(sideTimer); if (panel) panel.dispose(); } });
   storageTip(context).catch(() => { /* tip only */ });
+  ensureLeaderOnce().catch(e => log("Swarm Leader first run failed: " + ((e && e.stack) || e)));
 }
 
 function deactivate() { clearInterval(timer); clearInterval(sideTimer); }

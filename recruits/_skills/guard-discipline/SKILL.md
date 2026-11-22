@@ -1,6 +1,6 @@
 ---
 name: guard-discipline
-description: Use when writing or reviewing a test, guard or check. Makes sure the check can fail.
+description: "Use when writing or reviewing a test, guard or check. Makes sure the check can fail."
 ---
 
 # guard-discipline
@@ -12,4 +12,4 @@ description: Use when writing or reviewing a test, guard or check. Makes sure th
 - Compare names, not row counts.
 - Check line endings by counting bytes, not with a search count.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

@@ -1,6 +1,6 @@
 ---
 name: design-check
-description: Use before calling any page or PDF design done. Measures typesetting and layout faults instead of reading the CSS.
+description: "Use before calling any page or PDF design done. Measures typesetting and layout faults instead of reading the CSS."
 ---
 
 # design-check
@@ -13,4 +13,4 @@ description: Use before calling any page or PDF design done. Measures typesettin
 - One type scale. Start from the project's own stylesheet, never a fresh look.
 - A new CSS feature is UNKNOWN until printed in the real printer and looked at.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

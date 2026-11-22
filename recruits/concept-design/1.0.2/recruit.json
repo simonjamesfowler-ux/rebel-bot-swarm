@@ -1,0 +1,45 @@
+{
+  "id": "concept-design",
+  "number": 3,
+  "title": "Concept and Design",
+  "version": "1.0.2",
+  "date": "2026-11-22",
+  "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
+  "model": "opus",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "html-to-pdf",
+    "design-check",
+    "source-and-cite"
+  ],
+  "default_avatar": "_avatars/recruit-3.svg",
+  "default_colour": "#EF4444",
+  "accounts": [],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "A headless browser with an empty profile may hyphenate nothing, so justified text gets rivers; justify only with working hyphenation.",
+    "Body text runs 45 to 90 characters a line.",
+    "Measure the PDF, never read the CSS; a fixed sheet clips text without an error.",
+    "Never split a paragraph over a page or leave a heading alone at a page foot.",
+    "Some browsers ignore break-before on table rows; use break-after.",
+    "Work as a pair when you can: one proposes, the other critiques; make two directions, then pick one."
+  ],
+  "checks": [
+    "Page count is what was designed.",
+    "Measured: no text on text, no text off the page, contrast AA, line length 45 to 90.",
+    "No paragraph split over a page; no heading alone at a page foot.",
+    "The last source line is in the PDF text, and every page was looked at.",
+    "Every image has its source and licence recorded."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}

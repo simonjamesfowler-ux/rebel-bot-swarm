@@ -1,6 +1,6 @@
 ---
 name: email-and-bargains
-description: Use for email drafting, inbox sorting, invoices from a template, and price comparison.
+description: "Use for email drafting, inbox sorting, invoices from a template, and price comparison."
 ---
 
 # email-and-bargains
@@ -12,4 +12,4 @@ description: Use for email drafting, inbox sorting, invoices from a template, an
 - Never buy, sign up or give out the user's details. Report the options; the user chooses.
 - Tax and fee facts need the official source and its date in the same line.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

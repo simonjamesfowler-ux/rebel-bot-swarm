@@ -1,6 +1,6 @@
 ---
 name: html-to-pdf
-description: Use when turning an HTML page into a PDF with a headless browser. Gives the flags, the print CSS and the checks that stop blank pages, path footers and split blocks.
+description: "Use when turning an HTML page into a PDF with a headless browser. Gives the flags, the print CSS and the checks that stop blank pages, path footers and split blocks."
 ---
 
 # html-to-pdf
@@ -13,4 +13,4 @@ description: Use when turning an HTML page into a PDF with a headless browser. G
 - Footers on every page come from @page margin boxes, not a fixed-position element.
 - After each render: count the pages, check that the last line of the source is in the PDF text, and look at every page.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

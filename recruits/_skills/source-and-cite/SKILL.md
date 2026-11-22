@@ -1,6 +1,6 @@
 ---
 name: source-and-cite
-description: Use when finding, extracting or quoting data or facts. Keeps every figure honest.
+description: "Use when finding, extracting or quoting data or facts. Keeps every figure honest."
 ---
 
 # source-and-cite
@@ -13,4 +13,4 @@ description: Use when finding, extracting or quoting data or facts. Keeps every 
 - Read robots.txt before any scripted fetch, and honour it.
 - Images: record source, licence, date and the credit line the licence asks for before use.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).

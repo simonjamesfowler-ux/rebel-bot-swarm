@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -144,6 +144,11 @@
           "default": "",
           "markdownDescription": "The skill levels file (one row per member per week: `week,member,...,level,reason`), measured outside the panel. Empty = `REPORTS/skill_levels.csv` beside the folder of your members file. With no file, cards say \"not measured\"."
         },
+        "rebelBotSwarm.planLimitsFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The plan limits file a status line script writes (`five_hour` and `seven_day` with `used_percentage` and `resets_at`). Empty = `REPORTS/plan_limits.json` beside the folder of your members file. With no file, the Tokens pop-out shows no limits: they are never estimated."
+        },
         "rebelBotSwarm.condenseTokens": {
           "type": "number",
           "default": 250000,
@@ -274,7 +279,7 @@
           {
             "id": "spark",
             "title": "2. Press OPEN to start work",
-            "description": "**OPEN** (it shows your leader's name) opens a new Claude Code chat with a starter prompt in the chat box. Press Enter, then say what you want to do. The chat hands the task to the right member.\n[Spark a new chat](command:rebelBotSwarm.spark)",
+            "description": "**OPEN** (it shows your leader's name) opens your leader's chat. Your **Swarm Leader** is ready on first run: say what you want done and it routes the job to the right member. **+ Recruit** adds a pre-trained member; hover a card for its model, skill and brain; **Tokens** shows use, plan limits and suggestions.",
             "media": {
               "image": "media/icon.png",
               "altText": "Rebel Bot Swarm logo"

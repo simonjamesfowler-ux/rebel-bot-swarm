@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.5
+- **Swarm Leader ready on first run.** When nobody leads yet, the extension commissions the Swarm Leader from its
+  package and makes it the leader card. It never replaces a leader, agent file or brain you already have. It is no
+  longer in the + Recruit list.
+- **Plan limits in Tokens.** Your five-hour and weekly limits, with their reset times, when a status line script
+  saves them (setting `rebelBotSwarm.planLimitsFile`); never estimated, greyed when over 15 minutes old.
+- **Suggestions in Tokens.** A large chat, a long run, much re-read context, rising tokens per job or a limit near
+  full each give a suggestion with its numbers, and a Decide button that sends it to your leader's chat.
+- **Recruits 1.0.2.**
+- The guide is shorter, with new screenshots from a demo team.
+
 ## 0.6.4
 - **Chain of command in Network view.** Each live run draws a line from whoever really started it: a team lead's run
   that starts its members' runs draws leader -> lead, then lead -> member. The starter lights, and a team lead lights

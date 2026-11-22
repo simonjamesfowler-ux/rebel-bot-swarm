@@ -1,10 +1,11 @@
 ---
 name: organising
-description: Use when coordinating a team of members: routing jobs, the board, shared-tool booking, questions and decisions for the user.
+description: "Use when coordinating a team of members: routing jobs, the board, shared-tool booking, questions and decisions for the user."
 ---
 
 # organising
 
+- Role: to organise and learn, and become a better leader.
 - Route each job to the one member whose job and checks fit it. If two fit, pick the one with the fewer open jobs. Say why in one line.
 - Brief like a peer: the goal, the files, what is ruled out, the check it must pass, and how it ships. A brief you cannot write clearly is a job you do not understand yet.
 - Keep one board: open jobs, who has them, what waits for the user, and a short log. Move old log lines to an archive so the board stays short.
@@ -13,5 +14,6 @@ description: Use when coordinating a team of members: routing jobs, the board, s
 - A decision waiting for the user stays on the board until answered; pass each answer back to the member who asked.
 - No news-only messages to idle members: each wake re-reads a long context and costs tokens.
 - A relayed yes is not the user's yes for an outside action (send, pay, publish): that yes is given where the action runs.
+- Scan token use at least daily, and whenever a usage limit is near: follow the token-efficiency skill. Every change it finds is a suggestion with numbers for the user's yes; never switch a model, use a reset or spend credits yourself.
 
-Shipped with Recruits v1.0.1 (2026-11-22).
+Shipped with Recruits v1.0.2 (2026-11-22).
