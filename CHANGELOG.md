@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.6
+- **One leader tab.** Decide never opens a tab or pre-fills a prompt while "LEADER WATCH.json" in the requests
+  folder names the leader's chat: it only writes the DECIDE file, and the leader picks it up in its own tab. If that
+  chat is not running (for example after a window reload, until its tab is clicked), Decide says so instead of
+  opening another tab. **OPEN** shows the leader's own tab when the note names it; with no note it opens a new chat
+  and records it as the leader's tab. A new chat for Decide only when there is no note and no leader chat running.
+
 ## 0.5.5
 - **A helper that is given more work lights up again.** A helper woken with a new message after its report used to
   stay "finished" for good, because its old report was still in its record. Now a report counts only when it is

@@ -1100,6 +1100,47 @@ function leaderLive(names, ids, requestsFolder) {
   for (const [sid, d] of Object.entries(live)) { const n = String(d.name || "").toLowerCase(); if (n && want.some(w => n.startsWith(w))) return { id: sid, name: d.name || "" }; }
   return null;
 }
+/** 0.5.6 the leader tab note "<requests>/LEADER WATCH.json" {"sessionId": "..."}: null when absent or not a session id. */
+function leaderWatch(requestsFolder) {
+  const dir = expandHome(requestsFolder || "");
+  if (!dir) return null;
+  try { const w = JSON.parse(fs.readFileSync(path.join(dir, "LEADER WATCH.json"), "utf8"));
+    return w && /^[0-9a-f-]{36}$/i.test(String(w.sessionId || "")) ? w : null; } catch (e) { return null; }
+}
+/** 0.5.6 writes the leader tab note (OPEN records the chat it opened). Other fields of an existing note are kept. */
+function writeLeaderWatch(requestsFolder, sessionId, extra) {
+  const dir = expandHome(requestsFolder || "");
+  if (!dir || !/^[0-9a-f-]{36}$/i.test(String(sessionId || ""))) return false;
+  const old = leaderWatch(requestsFolder) || {};
+  try { fs.mkdirSync(dir, { recursive: true });
+    const tmp = path.join(dir, "LEADER WATCH.json." + process.pid + ".tmp");
+    fs.writeFileSync(tmp, JSON.stringify({ ...old, ...(extra || {}), sessionId }, null, 2), "utf8");
+    fs.renameSync(tmp, path.join(dir, "LEADER WATCH.json")); return true; } catch (e) { return false; }
+}
+/** 0.5.6 the tab title of a chat (its transcript's customTitle), "" when not known. */
+function sessionTitle(sid) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(sid || ""))) return "";
+  let dirs = [];
+  try { dirs = fs.readdirSync(PROJECTS); } catch (e) { return ""; }
+  for (const d of dirs) {
+    const f = path.join(PROJECTS, d, sid + ".jsonl");
+    if (!fs.existsSync(f)) continue;
+    const own = tailTitle(f);   // a title the user gave wins over Claude Code's own ("aiTitle")
+    if (own) return own;
+    try { const st = fs.statSync(f), len = Math.min(st.size, 2000000), t = readPart(f, st.size - len, len), m = [...t.matchAll(/"aiTitle":"((?:[^"\\]|\\.)*)"/g)].pop();
+      return m ? jsonString(m[1]) : ""; } catch (e) { return ""; }
+  }
+  return "";
+}
+/** 0.5.6 the newest live Claude Code chat started at or after time t (ms): { id, name } or null. */
+function newSessionSince(t) {
+  let best = null;
+  for (const [sid, d] of Object.entries(liveSessions())) {
+    const st = Number(d.startedAt) || 0;
+    if (st >= t - 2000 && (!best || st > best.st)) best = { id: sid, name: d.name || "", st };
+  }
+  return best ? { id: best.id, name: best.name } : null;
+}
 /** Text for comparing board items: no CR, markdown marks, list bullets or extra spaces; NFC; no trailing full stop. */
 function normItem(s) {
   return String(s == null ? "" : s).normalize("NFC").replace(/\r/g, "").replace(/^\s*[-*+]\s+/, "").replace(/[*_`]/g, "")
@@ -1240,5 +1281,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

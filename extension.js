@@ -143,7 +143,7 @@ const sideProvider = {
       if (!m || typeof m !== "object") return;
       if (m.type === "ready") sidePush();
       else if (m.type === "toggle") toggle();
-      else if (m.type === "spark") spark();
+      else if (m.type === "spark") openLeader();
       else if (m.type === "saveTeam") saveTeam();
     });
     view.onDidChangeVisibility(() => { sideRestart(); sidePush(); });
@@ -509,10 +509,11 @@ async function decide(k, item) {
     const lc = members.find(x => x.leader), setId = String(vscode.workspace.getConfiguration("rebelBotSwarm").get("leaderSessionId", "") || "").trim();
     let live = null;
     try { live = core.leaderLive([lead, lc && lc.display, lc && String(lc.name || "").split(" - ")[0]], [setId, lc && lc.sid], folder); } catch (e) { log("Decide: live check failed: " + ((e && e.stack) || e)); }
-    const shown = lastOpenName || lead;
-    if (live) {
-      const msg = `Sent to ${shown}: ${req.file} (raised by ${req.raised_by}). ${shown}'s chat picks it up from the requests folder.`;
-      log(msg + ` Live session ${live.id} (${live.name}).`);
+    const shown = lastOpenName || lead, watch = core.leaderWatch(folder);
+    if (live || watch) {   // 0.5.6: the leader's tab is known: file only, never a tab or a pre-filled prompt
+      const msg = live ? `Sent to ${shown}: ${req.file} (raised by ${req.raised_by}). ${shown}'s chat picks it up from the requests folder.`
+        : `Sent to ${shown}: ${req.file} (raised by ${req.raised_by}). ${shown}'s chat is not running right now: click its tab (or OPEN) and it picks the request up.`;
+      log(msg + (live ? ` Live session ${live.id} (${live.name}).` : ` Leader tab ${watch.sessionId} (not running).`));
       vscode.window.setStatusBarMessage("Decide: sent to " + shown, 4000);
       push();   // the item shows "Sent to ..." at once
       return reply({ ok: true, msg, file: req.file, how: "queued", to: shown });
@@ -537,6 +538,20 @@ async function decide(k, item) {
     log("Decide ERROR (exception): " + ((e && e.stack) || e));
     return fail("Decide: error: " + String((e && e.message) || e));
   }
+}
+/** 0.5.6 brings an open tab with this exact title to the front (no new tab). false = no such tab. */
+function focusTab(label) {
+  if (!label || !vscode.window.tabGroups) return false;
+  const N = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"];
+  for (const g of vscode.window.tabGroups.all) {
+    const i = g.tabs.findIndex(t => t.label === label);
+    if (i < 0) continue;
+    const grp = N[(g.viewColumn || 1) - 1];
+    Promise.resolve(grp ? vscode.commands.executeCommand(`workbench.action.focus${grp}EditorGroup`) : null)
+      .then(() => vscode.commands.executeCommand("workbench.action.openEditorAtIndex", i)).catch(e => log("OPEN: focus failed: " + ((e && e.message) || e)));
+    return true;
+  }
+  return false;
 }
 function leaderSession() {
   const set = String(vscode.workspace.getConfiguration("rebelBotSwarm").get("leaderSessionId", "") || "").trim();
@@ -574,6 +589,28 @@ async function openClaudeChat(sid, prompt) {
     catch (e) { log("Chat beside the dashboard failed, default place used: " + ((e && e.message) || e)); }
   }
   await vscode.commands.executeCommand("claude-vscode.primaryEditor.open", sid, prompt);
+}
+/** 0.5.6 OPEN: the swarm leader always lives in ONE tab. With a LEADER WATCH note that tab is shown (no new chat);
+ * without one a new chat opens with the starter prompt and is recorded as the leader's tab. A team window's OPEN starts
+ * that team's leader as before (not recorded). */
+async function openLeader() {
+  const t = sparkTarget(), folder = cfg().requestsFolder;
+  if (t.team) return spark();
+  const w = core.leaderWatch(folder);
+  if (w && focusTab(core.sessionTitle(w.sessionId))) { log(`OPEN: focused the leader's open tab ${w.sessionId}`); return "leader"; }
+  if (w && vscode.extensions.getExtension(CLAUDE_EXT)) {
+    try { await openClaudeChat(w.sessionId, undefined); log(`OPEN: showed the leader's tab ${w.sessionId}`); return "leader"; }
+    catch (e) { log("OPEN: the leader's tab could not be shown: " + ((e && e.message) || e)); }
+  }
+  const t0 = Date.now(), how = await spark();
+  if (how === "command" || how === "link") {
+    for (let i = 0; i < 40; i++) {   // the new chat's session file appears within a few seconds
+      await new Promise(r => setTimeout(r, 500));
+      const s = core.newSessionSince(t0);
+      if (s) { core.writeLeaderWatch(folder, s.id, { name: t.name, by: "OPEN", time: new Date().toISOString() }); log(`OPEN: leader tab recorded ${s.id} (${s.name})`); break; }
+    }
+  }
+  return how;
 }
 async function spark(given, doneMsg, quiet) {
   const prompt = typeof given === "string" && given ? given : sparkPrompt();
@@ -705,7 +742,7 @@ function show() {
     } else if (m.type === "uploadPic") uploadPic(String(m.member || ""));
     else if (m.type === "attachDigest") attachFile(String(m.id || ""));
     else if (m.type === "saveTeam") saveTeam();
-    else if (m.type === "spark") spark();
+    else if (m.type === "spark") openLeader();
     else if (m.type === "condense") condense(String(m.id || "")).catch(e => log("Condense ERROR (outer): " + ((e && e.stack) || e)));
     else if (m.type === "decide") decide(m.k, String(m.item || "")).catch(e => log("Decide ERROR (outer): " + ((e && e.stack) || e)));
     else if (m.type === "dismissWelcome") { if (gstate) { gstate.update(WELCOME_KEY, true); gstate.update(START_KEY, false); } }
@@ -753,7 +790,7 @@ function activate(context) {
     vscode.window.registerWebviewViewProvider("rebelBotSwarm.side", sideProvider),
     vscode.commands.registerCommand("rebelBotSwarm.openRequests", openRequests),
     vscode.commands.registerCommand("rebelBotSwarm.saveTeam", saveTeam),
-    vscode.commands.registerCommand("rebelBotSwarm.spark", spark),
+    vscode.commands.registerCommand("rebelBotSwarm.spark", openLeader),
     vscode.commands.registerCommand("rebelBotSwarm.setLeader", setLeader),
     vscode.commands.registerCommand("rebelBotSwarm.addTeam", addTeam),
     vscode.commands.registerCommand("rebelBotSwarm.showTeam", showTeam),
