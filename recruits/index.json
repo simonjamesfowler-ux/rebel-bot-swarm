@@ -7,7 +7,7 @@
     "id": "swarm-leader",
     "number": 10,
     "title": "Swarm Leader",
-    "version": "1.0.3",
+    "version": "1.0.6",
     "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
     "model": "opus",
     "effort": "medium",
@@ -15,6 +15,7 @@
       "organising",
       "how-ai-works",
       "token-efficiency",
+      "knowledge-wiki",
       "self-improvement",
       "plain-writing",
       "review-checklist"
@@ -24,14 +25,14 @@
     "accounts": [],
     "preinstalled": true,
     "role": "to organise and learn, and become a better leader.",
-    "path": "swarm-leader/1.0.3"
+    "path": "swarm-leader/1.0.6"
   },
   "recruits": [
     {
       "id": "personal-assistant",
       "number": 1,
       "title": "Personal Assistant",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
       "model": "opus",
       "effort": "medium",
@@ -58,13 +59,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "personal-assistant/1.0.3"
+      "path": "personal-assistant/1.0.6"
     },
     {
       "id": "foi-officer",
       "number": 2,
       "title": "FOI Officer",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
       "model": "opus",
       "effort": "medium",
@@ -85,13 +86,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "foi-officer/1.0.3"
+      "path": "foi-officer/1.0.6"
     },
     {
       "id": "concept-design",
       "number": 3,
       "title": "Concept and Design",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
       "model": "opus",
       "effort": "medium",
@@ -106,13 +107,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "concept-design/1.0.3"
+      "path": "concept-design/1.0.6"
     },
     {
       "id": "software-developer",
       "number": 4,
       "title": "Software Developer",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -133,13 +134,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "software-developer/1.0.3"
+      "path": "software-developer/1.0.6"
     },
     {
       "id": "senior-engineer",
       "number": 5,
       "title": "Senior Engineer",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
       "model": "opus",
       "effort": "medium",
@@ -161,13 +162,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "senior-engineer/1.0.3"
+      "path": "senior-engineer/1.0.6"
     },
     {
       "id": "architect",
       "number": 6,
       "title": "Architect",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -181,13 +182,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "architect/1.0.3"
+      "path": "architect/1.0.6"
     },
     {
       "id": "security-expert",
       "number": 7,
       "title": "Security Expert",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Access, secrets, accounts, backups and security audits.",
       "model": "opus",
       "effort": "high",
@@ -210,13 +211,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "security-expert/1.0.3"
+      "path": "security-expert/1.0.6"
     },
     {
       "id": "researcher-analyst",
       "number": 8,
       "title": "Researcher and Data Analyst",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -230,13 +231,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "researcher-analyst/1.0.3"
+      "path": "researcher-analyst/1.0.6"
     },
     {
       "id": "document-writer",
       "number": 9,
       "title": "Document Writer",
-      "version": "1.0.3",
+      "version": "1.0.6",
       "job": "Reports, papers, letters and guides in plain English, built and checked.",
       "model": "opus",
       "effort": "medium",
@@ -251,7 +252,7 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "document-writer/1.0.3"
+      "path": "document-writer/1.0.6"
     },
     {
       "id": "pc-tidy",
@@ -362,7 +363,7 @@
       "id": "frontend-ux",
       "number": 15,
       "title": "Front-end and UX Developer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Builds and fixes pages people use: layout, accessibility, forms and responsive design, measured at real widths.",
       "model": "opus",
       "effort": "medium",
@@ -383,13 +384,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "frontend-ux/1.0.1"
+      "path": "frontend-ux/1.0.2"
     },
     {
       "id": "devops-release",
       "number": 16,
       "title": "DevOps and Release Engineer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Runs releases, rollback, monitoring and backups so changes reach users safely.",
       "model": "opus",
       "effort": "high",
@@ -416,13 +417,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "devops-release/1.0.1"
+      "path": "devops-release/1.0.2"
     },
     {
       "id": "qa-test",
       "number": 17,
       "title": "QA and Test Engineer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Writes and runs tests and guards that can fail, and checks other members' work against them.",
       "model": "opus",
       "effort": "medium",
@@ -443,7 +444,7 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "qa-test/1.0.1"
+      "path": "qa-test/1.0.2"
     },
     {
       "id": "data-database",
@@ -523,7 +524,7 @@
       "id": "cad-rendering",
       "number": 21,
       "title": "CAD Visualisation and Rendering Artist",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Photoreal and presentation renders of CAD models, mainly in KeyShot: materials, lighting, cameras, turntables, animations, exploded and section views, and customer-ready presentation sheets.",
       "model": "opus",
       "effort": "medium",
@@ -536,13 +537,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "cad-rendering/1.0.1"
+      "path": "cad-rendering/1.0.2"
     },
     {
       "id": "web-designer",
       "number": 22,
       "title": "Web Designer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Designs and builds websites end to end: site map, responsive layout, type and colour system, components, accessibility, performance, SEO basics, forms, privacy-friendly analytics and cookie consent, hosting and domains.",
       "model": "opus",
       "effort": "medium",
@@ -557,7 +558,73 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "web-designer/1.0.1"
+      "path": "web-designer/1.0.2"
+    }
+  ],
+  "starter_teams": [
+    {
+      "area": "Software",
+      "lead": "architect",
+      "recruits": [
+        "architect",
+        "software-developer",
+        "senior-engineer",
+        "qa-test",
+        "devops-release"
+      ],
+      "why": "The Architect briefs and gives the final review; the Developer builds, the Senior Engineer reviews first, QA keeps the tests honest, DevOps ships with a rollback."
+    },
+    {
+      "area": "Design and websites",
+      "lead": "concept-design",
+      "recruits": [
+        "concept-design",
+        "web-designer",
+        "frontend-ux"
+      ],
+      "why": "Concept and Design sets the look; the Web Designer builds the site; the Front-end Developer measures and fixes the pages."
+    },
+    {
+      "area": "Research and documents",
+      "lead": "researcher-analyst",
+      "recruits": [
+        "researcher-analyst",
+        "document-writer",
+        "foi-officer"
+      ],
+      "why": "The Researcher finds and checks the figures, FOI requests get the data no one publishes, and the Writer turns it into plain documents."
+    },
+    {
+      "area": "Legal and tax",
+      "lead": "legal-researcher",
+      "recruits": [
+        "legal-researcher",
+        "tax-accounts",
+        "security-expert"
+      ],
+      "why": "Research, not advice: the Legal Researcher checks the law, Tax and Accounts keeps the books and deadlines, and the Security Expert brings incidents that need a legal check."
+    },
+    {
+      "area": "Personal admin",
+      "lead": "personal-assistant",
+      "recruits": [
+        "personal-assistant",
+        "home-admin",
+        "travel-events",
+        "pc-tidy",
+        "learning-coach"
+      ],
+      "why": "The PA runs email and the diary and hands bills, trips, computer tidying and learning to the member made for each."
+    },
+    {
+      "area": "CAD and rendering",
+      "lead": "cad-rendering",
+      "recruits": [
+        "cad-rendering",
+        "concept-design",
+        "web-designer"
+      ],
+      "why": "The Rendering Artist makes the images; Concept and Design keeps one style; the Web Designer puts them on a site."
     }
   ]
 }

@@ -13,4 +13,4 @@ description: "Use weekly, and after any rework, to improve your own way of worki
 - After a change, measure the same numbers the next week. Keep the change only if the numbers improved.
 - A mistake seen 2 times becomes a trap line that you read before each job.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

@@ -6,8 +6,8 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.6.7:** git news in the feed: who pushed what, notes waiting in `WAITING_FOR_*` folders, and a
-Decide button on a note for you. In 0.6.6: 21 Recruits to choose from (12 new). See the Changelog tab.
+**What's new in 0.6.8:** connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it
+and proposes edits for your yes. Recruits 1.0.6. In 0.6.7: git news in the feed. See the Changelog tab.
 
 ## Install
 
@@ -23,6 +23,26 @@ the board, asks you one clear question at a time, and learns from its records. I
 teams. Click the card to rename it or pick its picture. If you already have a leader, nothing is changed.
 
 Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it in its own chat.
+
+### Connect your wiki, or start one
+
+**Start here** (top left of the dashboard) has a second step, **Your wiki or notes**. It is optional: skip it, and
+connect one later from the same place.
+
+- **Connect your wiki...**: pick a folder of markdown notes, for example an Obsidian vault, a Notion export or a docs
+  folder. The panel finds the hub page (index.md, README.md or Home.md, else the most-linked page) and asks you to
+  confirm it. It then shows `Wiki connected: <n> pages`, with a **Change...** button.
+- **No wiki yet? Start one...**: only when you click it. You choose the folder; the default is `Documents/Swarm Wiki`.
+  It writes two plain markdown pages that Obsidian opens: **Home** (the hub, with empty sections Team, How we work,
+  Lessons learned, Tools and Projects) and **How this wiki works**. Why: your team remembers across sessions and gets
+  better. It never writes into a folder that already holds notes.
+
+The folder is saved in the setting `rebelBotSwarm.wikiFolder` and the hub page in `rebelBotSwarm.wikiHub`. The
+Swarm Leader gets the line `Wiki folder: <folder>` in the OWN part of its agent file (the part updates never touch),
+and its hover card shows `Wiki connected: <n> pages`. The wiki is read only: the leader reads it and proposes each
+new page or change for your yes. **Change...** > **Disconnect the wiki** removes the setting and keeps the pages.
+
+![Start here with a wiki connected](docs/wiki-light.png)
 
 ## The dashboard: OPEN and Decide
 
@@ -113,6 +133,7 @@ is saved.
 | `rebelBotSwarm.setLeader` | Set the leader's name |
 | `rebelBotSwarm.addTeam` / `rebelBotSwarm.showTeam` | Create a team / choose the team this window shows |
 | `rebelBotSwarm.teamColour` / `rebelBotSwarm.deleteTeam` | Change a team's colour / delete a team |
+| `rebelBotSwarm.connectWiki` | Connect your wiki, start one, or disconnect it |
 
 ## Settings
 
@@ -120,6 +141,7 @@ is saved.
 |---|---|
 | `rebelBotSwarm.leaderName`, `rebelBotSwarm.leaderRole` | Your leader's name and role (set for you on first run) |
 | `rebelBotSwarm.leaderSessionId` | Your leader's chat, if you want to fix it |
+| `rebelBotSwarm.wikiFolder`, `rebelBotSwarm.wikiHub` | Your wiki or notes folder and its hub page (set with Start here > Connect your wiki) |
 | `rebelBotSwarm.membersFile`, `rebelBotSwarm.avatarsFolder`, `rebelBotSwarm.requestsFolder`, `rebelBotSwarm.brainsFolder` | Where the panel keeps its files (empty = VS Code's storage) |
 | `rebelBotSwarm.boardFile` | An optional team board (Markdown) |
 | `rebelBotSwarm.scope`, `rebelBotSwarm.showUnnamedSessions`, `rebelBotSwarm.agentCards` | Which sessions and agent files make cards |

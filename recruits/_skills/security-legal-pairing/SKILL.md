@@ -11,4 +11,4 @@ description: "Use when a security finding may engage the law, for the Security E
 - The Security Expert's issue report carries a Legal check line, filled in by the Legal Researcher.
 - Each records the other's lessons only where they are generic.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

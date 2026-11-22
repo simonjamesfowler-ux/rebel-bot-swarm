@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.8
+- **Connect your wiki** in first set-up (Start here): pick a folder of markdown notes (an Obsidian vault, a Notion
+  export, a docs folder) and confirm its hub page (index.md, README.md or Home.md, else the most-linked page). The panel
+  shows `Wiki connected: <n> pages` with a Change button, and the leader's hover card shows the same line. Setting
+  `rebelBotSwarm.wikiFolder` (and `rebelBotSwarm.wikiHub`); command **Rebel Bot Swarm: Connect your wiki**.
+- **No wiki yet? Start one**: only on your click, in the folder you choose (default `Documents/Swarm Wiki`): a Home hub
+  page with empty sections and a "How this wiki works" page, in plain markdown. Never over a folder with notes.
+- The Swarm Leader gets its wiki as the line `Wiki folder: <folder>` in the OWN part of its agent file. The wiki is read
+  only: the leader proposes edits for your yes.
+- Recruits 1.0.6: the Swarm Leader and nine Recruits 1.0.6, five at 1.0.2, the others 1.0.1.
+
 ## 0.6.7
 - **Git news in the feed.** A git watch script can write `GITNEWS <time>.json` reports into the requests folder. The
   feed then shows each new commit (who pushed what), each note added or changed under `WAITING_FOR_*` folders, and

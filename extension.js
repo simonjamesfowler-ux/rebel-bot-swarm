@@ -5,9 +5,10 @@
 // Save digest request, Save team, Restore team): to VS Code's storage folder for this extension, or to the folders / file you set.
 // Save team writes one .zip where you choose; Restore team asks before it writes and keeps a dated copy of each replaced file.
 // Never writes agent files, brains (except a new empty one), the board or Claude Code's files, except when you tick and
-// confirm those groups in Restore team. Updates come from the Marketplace.
+// confirm those groups in Restore team. 0.6.8: Connect your wiki writes the "Wiki folder:" line in the leader's OWN part,
+// and Start one writes a starter wiki, both only on your click. Updates come from the Marketplace.
 "use strict";
-const vscode = require("vscode"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+const vscode = require("vscode"), fs = require("fs"), path = require("path"), crypto = require("crypto"), os = require("os");
 const core = require("./core.js"), backup = require("./backup.js");
 
 let lastCondense = new Map();
@@ -50,6 +51,7 @@ function cfg() {
     brainsFolder: brainsFolder || (store && path.join(store, "brains")),
     membersFile: membersFile || (store && path.join(store, "members.json")),
     requestsFolder: requestsFolder || (store && path.join(store, "requests")), requestsSet: !!requestsFolder,
+    wikiFolder: core.expandHome(String(c.get("wikiFolder", "") || "").trim()), wikiHub: String(c.get("wikiHub", "") || "").trim(),
     leaderName: leaderName(), leaderRole: String(c.get("leaderRole", "") || "").trim().slice(0, 120) || "the team leader and coordinator",
     showUnnamedSessions: c.get("showUnnamedSessions", false) === true,
     teams: c.get("teams", []), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
@@ -66,7 +68,7 @@ async function ensureLeaderOnce() {
   const conf = vscode.workspace.getConfiguration("rebelBotSwarm"), ins = conf.inspect ? conf.inspect("leaderName") : null;
   const set = ins ? (ins.globalValue || ins.workspaceValue || ins.workspaceFolderValue) : conf.get("leaderName", "");   // no inspect: any value counts as set
   if (set || (gstate && gstate.get(LEADER_KEY))) return null;
-  const c = cfg(), r = core.ensureLeader({ recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, known: [] });
+  const c = cfg(), r = core.ensureLeader({ recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, known: [], wikiFolder: c.wikiFolder });
   if (gstate) await gstate.update(LEADER_KEY, true);
   if (r.made) { await conf.update("leaderName", r.name, vscode.ConfigurationTarget.Global); log(`Swarm Leader commissioned on first run: ${r.id}`);
     vscode.window.showInformationMessage(`Your Swarm Leader "${r.name}" is ready: it leads your team. Click its card to rename it or pick its picture.`); }
@@ -102,12 +104,69 @@ function push() {
     return [r.id, { total: r.known ? r.total : null, model: ms.length ? ms[0][0] : "", effort: ms.length ? Object.keys(ms[0][1].effort || {})[0] || "" : "" }]; })); } catch (e) { state.today = {}; }
   lastTeams = Array.isArray(state.teams) ? state.teams : []; state.sparkName = sparkTarget().name; lastOpenName = state.openName = openName(state);
   lastIds = (state.members || []).map(x => x.id).filter(Boolean);
+  try { state.wiki = core.wikiInfo(c.wikiFolder, { hub: c.wikiHub }); } catch (e) { state.wiki = { set: false, ok: false, msg: "Wiki not read: " + ((e && e.message) || e) }; }   // 0.6.8
+  { const lm = (state.members || []).find(x => x.leader); lastLeaderAgent = lm && lm.agent ? lm.agent : ""; }
   lastWaiting = Array.isArray(state.waiting) ? state.waiting.slice() : [];
   lastCondense = new Map((state.members || []).filter(x => x.id).map(x => [x.id, x]));
   lastPriv = new Set((state.members || []).filter(x => x.private).map(x => x.id));
   lastPrivNames = (state.members || []).filter(x => x.private).map(x => x.name).filter(Boolean);
   panel.webview.postMessage({ type: "state", state });
   lastCounts = counts(state); lastCountsAt = Date.now(); sidePush();
+}
+
+// ---- 0.6.8 WIKI: Connect your wiki (a folder of markdown notes), or Start one. Only on the user's click.
+let lastLeaderAgent = "";
+const wikiDefault = () => path.join(os.homedir(), "Documents", "Swarm Wiki");
+/** Save the setting and write the "Wiki folder:" line into the leader's OWN part (never the shipped package). */
+async function wikiSave(folder, hub) {
+  const conf = vscode.workspace.getConfiguration("rebelBotSwarm");
+  try { await conf.update("wikiFolder", folder || undefined, vscode.ConfigurationTarget.Global); await conf.update("wikiHub", folder && hub ? hub : undefined, vscode.ConfigurationTarget.Global); }
+  catch (e) { return { ok: false, msg: "Not saved: " + ((e && e.message) || e) }; }
+  const f = path.join(core.agentsFolder(), (lastLeaderAgent || "swarm-leader") + ".md");
+  const r = fs.existsSync(f) ? core.wikiLeaderLine(f, folder, hub) : { ok: false, msg: "No leader agent file yet: the leader gets the wiki when it is commissioned." };
+  log(`Wiki ${folder ? "connected: " + folder + " (hub " + (hub || "none") + ")" : "disconnected"}; leader file: ${r.msg}`);
+  return { ok: true, msg: (folder ? "Wiki connected." : "Wiki disconnected.") + " " + r.msg };
+}
+function wikiResult(r) { if (panel) { panel.webview.postMessage({ type: "wikiResult", ok: !!r.ok, msg: String(r.msg || "") }); push(); } return r; }
+async function wikiConnect() {
+  const pick = await vscode.window.showOpenDialog({ canSelectFiles: false, canSelectFolders: true, canSelectMany: false, openLabel: "Connect this wiki",
+    title: "Connect your wiki or notes: a folder of markdown pages (an Obsidian vault, a Notion export, a docs folder)" });
+  if (!pick || !pick.length) return wikiResult({ ok: false, msg: "Not connected: no folder chosen." });
+  const folder = pick[0].fsPath, info = core.wikiInfo(folder, { fresh: true });
+  if (!info.ok) return wikiResult({ ok: false, msg: info.msg });
+  if (!info.pages) {
+    const go = await vscode.window.showWarningMessage(`There are no markdown pages in "${folder}". Connect it anyway?`, { modal: true }, "Connect anyway");
+    return wikiResult(go === "Connect anyway" ? await wikiSave(folder, "") : { ok: false, msg: "Not connected." });
+  }
+  const items = info.candidates.map((p, i) => ({ label: p, description: i === 0 ? "suggested: " + info.why : "" }));
+  const hub = await vscode.window.showQuickPick(items, { title: `Wiki: ${info.pages} pages. Which page is the hub (the page to start from)?`, placeHolder: "Confirm the hub page", ignoreFocusOut: true });
+  if (!hub) return wikiResult({ ok: false, msg: "Not connected: no hub page confirmed." });
+  return wikiResult(await wikiSave(folder, hub.label));
+}
+async function wikiStart() {
+  const def = wikiDefault();
+  const a = await vscode.window.showInformationMessage(`Start a new wiki in "${def}"? It writes two plain markdown pages, Home and How this wiki works. Obsidian opens the folder.`,
+    { modal: true }, "Start it here", "Choose another folder...");
+  let folder = "";
+  if (a === "Start it here") folder = def;
+  else if (a === "Choose another folder...") {
+    const pick = await vscode.window.showOpenDialog({ canSelectFiles: false, canSelectFolders: true, canSelectMany: false, openLabel: "Start the wiki here", defaultUri: vscode.Uri.file(path.dirname(def)) });
+    if (pick && pick.length) folder = pick[0].fsPath;
+  }
+  if (!folder) return wikiResult({ ok: false, msg: "No wiki started." });
+  const r = core.wikiStarter(folder);
+  if (!r.ok) return wikiResult(r);
+  const s = await wikiSave(r.folder, r.hub);
+  return wikiResult({ ok: s.ok, msg: r.msg + ". " + s.msg });
+}
+async function wikiChange() {
+  const c = cfg(), items = [{ label: "Connect a folder of notes...", k: "connect" }, { label: "Start a new wiki...", k: "start" }];
+  if (c.wikiFolder) items.push({ label: "Disconnect the wiki", description: "the pages stay where they are", k: "off" });
+  const p = await vscode.window.showQuickPick(items, { title: c.wikiFolder ? "Wiki: " + c.wikiFolder : "Connect your wiki or notes" });
+  if (!p) return null;
+  if (p.k === "connect") return wikiConnect();
+  if (p.k === "start") return wikiStart();
+  return wikiResult(await wikiSave("", ""));
 }
 
 // ---- status counts (same rules as the dashboard tiles) and the small side view in the activity bar
@@ -770,6 +829,9 @@ function show() {
     else if (m.type === "startOpen") { if (gstate) gstate.update(START_KEY, !!m.open); }
     else if (m.type === "setLeader") saveLeader(m.name).then(r => { if (panel) panel.webview.postMessage({ type: "leaderResult", ...r }); });
     else if (m.type === "restoreTeam") restoreTeam();
+    else if (m.type === "wikiConnect") wikiConnect().catch(e => log("Wiki ERROR: " + ((e && e.stack) || e)));   // 0.6.8
+    else if (m.type === "wikiStart") wikiStart().catch(e => log("Wiki ERROR: " + ((e && e.stack) || e)));
+    else if (m.type === "wikiChange") wikiChange().catch(e => log("Wiki ERROR: " + ((e && e.stack) || e)));
     else if (m.type === "recruitName") {   // 0.6.0 RECRUITS
       const c = cfg();
       panel.webview.postMessage({ type: "recruitName", name: String(m.name || ""), ...core.recruitNameCheck(m.name, { membersFile: c.membersFile, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name) }) });
@@ -856,6 +918,7 @@ function activate(context) {
     vscode.commands.registerCommand("rebelBotSwarm.teamColour", teamColour),
     vscode.commands.registerCommand("rebelBotSwarm.deleteTeam", deleteTeam),
     vscode.commands.registerCommand("rebelBotSwarm.restoreTeam", restoreTeam),
+    vscode.commands.registerCommand("rebelBotSwarm.connectWiki", wikiChange),
     vscode.workspace.onDidChangeConfiguration(e => {
       if (!e.affectsConfiguration("rebelBotSwarm")) return;
       sidePush();

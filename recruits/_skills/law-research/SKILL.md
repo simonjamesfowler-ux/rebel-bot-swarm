@@ -14,4 +14,4 @@ description: "Use when checking what the law says. Research, not legal advice."
 - End with the questions to put to a solicitor.
 - Before anything is published: is every image licensed and credited; is every claim about a named person a sourced fact or clearly labelled opinion; could anything about a candidate's personal character be a false statement of fact? Flag the risk and its legal basis. Never say anything is safe to publish.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

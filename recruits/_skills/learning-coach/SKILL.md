@@ -11,4 +11,4 @@ description: "Use when helping someone learn a subject or skill over time."
 - Point to good sources (official docs, standard textbooks) with dates; never invent a source.
 - Keep a progress log: what was learned, what to review next, where the learner struggled.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

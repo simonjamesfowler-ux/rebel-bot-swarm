@@ -761,6 +761,111 @@ function ensureLeader(opts) {
   const r = recruitCommission({ recruit: rec.id, name, avatar: rec.avatar === "recruit" ? "recruit" : "auto" }, { ...opts, leaderName: "the user" });
   return r.ok ? { made: true, name, id: r.id, msg: r.msg, undo: r.undo } : { made: false, why: r.msg };
 }
+// ---- 0.6.8 WIKI: the user's own wiki or notes folder (setting rebelBotSwarm.wikiFolder). The panel only reads it; the
+// leader reads it and proposes edits for the user's yes. "Start one" writes a starter wiki only on the user's click.
+const WIKI_MAX_PAGES = 5000, WIKI_READ_PAGES = 2000, WIKI_READ_BYTES = 256 * 1024, WIKI_HUBS = ["index.md", "readme.md", "home.md"];
+const wikiCache = new Map();
+/** Every markdown page under dir (relative, "/" separated), skipping hidden folders (.obsidian, .git) and node_modules. */
+function wikiPages(dir) {
+  const out = [], stack = [""];
+  while (stack.length && out.length < WIKI_MAX_PAGES) {
+    const rel = stack.pop();
+    let ents; try { ents = fs.readdirSync(path.join(dir, rel), { withFileTypes: true }); } catch (e) { continue; }
+    for (const e of ents) {
+      if (e.name.startsWith(".") || e.name === "node_modules") continue;
+      const r = rel ? rel + "/" + e.name : e.name;
+      if (e.isDirectory()) stack.push(r);
+      else if (e.isFile() && /\.md$/i.test(e.name) && out.length < WIKI_MAX_PAGES) out.push(r);
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b));
+}
+/** The hub page: index.md, README.md or Home.md at the top, else the most-linked page ([[Page]] and [text](page.md) links). */
+function wikiHub(dir, pages) {
+  const top = pages.filter(p => !p.includes("/"));
+  const named = WIKI_HUBS.map(h => top.find(p => p.toLowerCase() === h)).filter(Boolean);
+  const key = p => path.posix.basename(p).replace(/\.md$/i, "").toLowerCase(), byKey = {};
+  for (const p of pages) if (!(key(p) in byKey)) byKey[key(p)] = p;
+  const links = {};
+  for (const p of pages.slice(0, WIKI_READ_PAGES)) {
+    let t = ""; try { const fd = fs.openSync(path.join(dir, p), "r"); const b = Buffer.alloc(WIKI_READ_BYTES); const n = fs.readSync(fd, b, 0, b.length, 0); fs.closeSync(fd); t = b.toString("utf8", 0, n); } catch (e) { continue; }
+    const seen = new Set();
+    for (const m of t.matchAll(/\[\[([^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]/g)) seen.add(path.posix.basename(m[1].trim().replace(/\\/g, "/")).replace(/\.md$/i, "").toLowerCase());
+    for (const m of t.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/gi)) { let x = m[1]; try { x = decodeURIComponent(x); } catch (e) { /* keep */ } seen.add(key(x)); }
+    for (const k of seen) { const to = byKey[k]; if (to && to !== p) links[to] = (links[to] || 0) + 1; }
+  }
+  const ranked = Object.entries(links).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length || a[0].localeCompare(b[0]));
+  let hub = "", why = "";
+  if (named.length) { hub = named[0]; why = "its name (" + path.posix.basename(hub) + ")"; }
+  else if (ranked.length) { hub = ranked[0][0]; why = "the most-linked page (" + ranked[0][1] + " page" + (ranked[0][1] === 1 ? "" : "s") + " link to it)"; }
+  else if (top.length) { hub = top[0]; why = "the first page at the top (no page links to another)"; }
+  else if (pages.length) { hub = pages[0]; why = "the first page (no page links to another)"; }
+  const candidates = [...new Set([hub, ...named, ...ranked.slice(0, 5).map(r => r[0]), ...top.slice(0, 5)].filter(Boolean))].slice(0, 8);
+  return { hub, why, candidates, links };
+}
+/** What the panel shows about the wiki: { set, ok, folder, pages, hub, why, candidates, msg }. Read only; cached 60 s. */
+function wikiInfo(folder, opts) {
+  opts = opts || {};
+  const f = expandHome(String(folder || "").trim());
+  if (!f) return { set: false, ok: false, folder: "", pages: 0, hub: "", msg: "No wiki connected." };
+  const hit = wikiCache.get(f), now = Date.now();
+  if (hit && !opts.fresh && now - hit.at < 60000 && hit.hubSet === (opts.hub || "")) return hit.info;
+  let info;
+  try {
+    if (!fs.statSync(f).isDirectory()) throw new Error("not a folder");
+    const pages = wikiPages(f), h = wikiHub(f, pages), want = String(opts.hub || "").replace(/\\/g, "/");
+    const hub = want && pages.includes(want) ? want : h.hub, why = want && pages.includes(want) ? "your choice" : h.why;
+    info = { set: true, ok: true, folder: f, pages: pages.length, more: pages.length >= WIKI_MAX_PAGES, hub, why, candidates: h.candidates,
+      msg: "Wiki connected: " + pages.length + (pages.length >= WIKI_MAX_PAGES ? "+" : "") + " page" + (pages.length === 1 ? "" : "s") };
+  } catch (e) { info = { set: true, ok: false, folder: f, pages: 0, hub: "", msg: "Wiki folder not found: " + f }; }
+  wikiCache.set(f, { at: now, hubSet: opts.hub || "", info });
+  return info;
+}
+/** The starter wiki's pages (plain markdown; Obsidian opens the folder as a vault). */
+const WIKI_STARTER = {
+  "Home.md": "# Home\n\nThis is your team's wiki: the hub page. Start here.\n\n" +
+    "Why: your team remembers across sessions and gets better. What one chat learns, the next chat can read.\n\n" +
+    "- [[How this wiki works]]\n\n## Team\n\n## How we work\n\n## Lessons learned\n\n## Tools\n\n## Projects\n",
+  "How this wiki works.md": "# How this wiki works\n\n" +
+    "- The wiki is plain markdown files in one folder. Obsidian, VS Code or any text editor opens them.\n" +
+    "- [[Home]] is the hub page. Every page links back to it. Link pages with [[Page name]].\n" +
+    "- Your Swarm Leader reads this wiki. It never changes it by itself: it proposes a new page or a change, and writes it only after your yes.\n" +
+    "- Write one fact per line, with its source: a file, a link, or who said it and when.\n" +
+    "- Put a lesson in Lessons learned when the team learns it, so the next session does not make the same mistake.\n" };
+/** Start a wiki in folder (made if missing). Refused when the folder already holds markdown pages. Never over a file. */
+function wikiStarter(folder) {
+  const f = expandHome(String(folder || "").trim());
+  if (!f) return { ok: false, msg: "Choose a folder first." };
+  try {
+    if (fs.existsSync(f)) {
+      if (!fs.statSync(f).isDirectory()) return { ok: false, msg: "Not a folder: " + f };
+      if (wikiPages(f).length) return { ok: false, msg: "This folder already has notes. Connect it instead: " + f };
+    }
+    fs.mkdirSync(f, { recursive: true });
+    const written = [];
+    for (const [n, t] of Object.entries(WIKI_STARTER)) { fs.writeFileSync(path.join(f, n), t, { encoding: "utf8", flag: "wx" }); written.push(n); }
+    wikiCache.delete(f);
+    return { ok: true, folder: f, hub: "Home.md", written, msg: "Wiki started: " + f };
+  } catch (e) { return { ok: false, msg: "Wiki not started: " + ((e && e.message) || e) }; }
+}
+/** Write the wiki into the leader's OWN part: the line "Wiki folder: <folder>" (and "Wiki hub page: <hub>"), replaced
+ * in place. Only inside an OWN PART that ends with <!-- END OWN PART -->; any other agent file is left alone. */
+function wikiLeaderLine(agentFile, folder, hub) {
+  let t; try { t = fs.readFileSync(agentFile, "utf8"); } catch (e) { return { ok: false, msg: "No leader agent file: " + agentFile }; }
+  const end = t.lastIndexOf("<!-- END OWN PART -->"), start = t.lastIndexOf("<!-- OWN PART", end);
+  if (end < 0 || start < 0) return { ok: false, msg: "The leader's agent file has no OWN PART, so it was not changed. Tell the leader the wiki folder in its chat." };
+  const nl = t.includes("\r\n") ? "\r\n" : "\n", head = t.slice(0, start), own = t.slice(start, end), tail = t.slice(end);
+  const lines = own.split(/\r?\n/).filter(l => !/^Wiki (folder|hub page): /.test(l));
+  const add = ["Wiki folder: " + (folder || "none")].concat(folder && hub ? ["Wiki hub page: " + hub] : []);
+  const idx = lines.length && lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
+  lines.splice(idx, 0, ...add);
+  let mid = lines.join(nl); if (!mid.endsWith(nl)) mid += nl;
+  const next = head + mid + tail;
+  if (next === t) return { ok: true, changed: false, msg: "The leader already has this wiki." };
+  const tmp = agentFile + ".tmp-" + process.pid;
+  try { fs.writeFileSync(tmp, next, "utf8"); fs.renameSync(tmp, agentFile); } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) { /* none */ } return { ok: false, msg: "Not written: " + ((e && e.message) || e) }; }
+  return { ok: true, changed: true, msg: folder ? "The leader reads the wiki from now on." : "The leader no longer has a wiki." };
+}
 // a drawing per Recruit (until a package ships its own picture) and the accounts each can use (from the concept, until
 // recruit.json carries "accounts"); every account is optional and only its label is ever kept
 const RECRUIT_STYLE = { "personal-assistant": "family", "foi-officer": "books", "concept-design": "draught", "software-developer": "tablet",
@@ -815,7 +920,8 @@ function recruitCommission(data, opts) {
   const fill = t => t.replace(/^name: \{\{NAME\}\}$/m, "name: " + slugN).split("agent-memory/{{NAME}}/").join("agent-memory/" + slugN + "/")
     .split("{{NAME}}").join(name).split("{{SLUG}}").join(slugN).split("{{TEAM}}").join(team || "the")
     .split("{{LEADER}}").join(String(opts.leaderName || "your team leader")).split("{{COLOUR}}").join(colour || "").split("{{AVATAR}}").join(av)
-    .split("{{ACCOUNTS}}").join(pending.length ? pending.join(", ") : "none").split("{{DATE}}").join(stamp().iso.slice(0, 10));
+    .split("{{ACCOUNTS}}").join(pending.length ? pending.join(", ") : "none").split("{{DATE}}").join(stamp().iso.slice(0, 10))
+    .replace(/\{\{+WIKI\}\}+/g, () => expandHome(String(opts.wikiFolder || "").trim()) || "none");   // 0.6.8 the leader's wiki (Recruits 1.0.5 ship it as {{{{WIKI}}}})
   const written = [];
   try {
     let agent = fill(fs.readFileSync(path.join(src, "agent.template.md"), "utf8"));
@@ -1685,5 +1791,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

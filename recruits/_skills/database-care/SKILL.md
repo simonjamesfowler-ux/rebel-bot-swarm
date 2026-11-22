@@ -12,4 +12,4 @@ description: "Use for schema changes, migrations, queries, backups and privacy o
 - A copy of personal data never goes into a cloud-synced folder; snapshots are kept only until the change has settled.
 - A record a seed list creates comes back at the next restart unless the seed is removed too.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

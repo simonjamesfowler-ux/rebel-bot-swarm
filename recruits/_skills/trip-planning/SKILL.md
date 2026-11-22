@@ -11,4 +11,4 @@ description: "Use when planning travel or events: options, times, costs, booking
 - Make a day plan with times, addresses and a fallback for each key step.
 - Note accessibility and safety points from official sources.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

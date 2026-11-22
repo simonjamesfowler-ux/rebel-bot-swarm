@@ -11,4 +11,4 @@ description: "Use for household admin: bills, renewals, warranties, insurance, d
 - Never switch, cancel, pay or sign up: list the options; the user acts.
 - Store copies of documents in one folder, named by date and provider.
 
-Shipped with Recruits v1.0.3 (2026-11-22).
+Shipped with Recruits v1.0.6 (2026-11-22).

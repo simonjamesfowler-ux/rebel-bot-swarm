@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -61,6 +61,10 @@
       {
         "command": "rebelBotSwarm.restoreTeam",
         "title": "Rebel Bot Swarm: Restore team"
+      },
+      {
+        "command": "rebelBotSwarm.connectWiki",
+        "title": "Rebel Bot Swarm: Connect your wiki"
       },
       {
         "command": "rebelBotSwarm.setLeader",
@@ -143,6 +147,16 @@
           "type": "string",
           "default": "",
           "markdownDescription": "The skill levels file (one row per member per week: `week,member,...,level,reason`), measured outside the panel. Empty = `REPORTS/skill_levels.csv` beside the folder of your members file. With no file, cards say \"not measured\"."
+        },
+        "rebelBotSwarm.wikiFolder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Your wiki or notes: a folder of markdown pages (an Obsidian vault, a Notion export, a docs folder). Your Swarm Leader reads it and proposes edits for your yes; it never changes it by itself. Set it with **Start here > Connect your wiki** (or **No wiki yet? Start one**), or the command **Rebel Bot Swarm: Connect your wiki**. Empty = no wiki."
+        },
+        "rebelBotSwarm.wikiHub": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The hub page of your wiki (the page to start from), relative to `#rebelBotSwarm.wikiFolder#`, for example `Home.md`. You confirm it when you connect the wiki. Empty = index.md, README.md or Home.md, else the most-linked page."
         },
         "rebelBotSwarm.planLimitsFile": {
           "type": "string",
