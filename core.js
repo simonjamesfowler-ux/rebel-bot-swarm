@@ -234,6 +234,21 @@ function matchAgent(name, idx, wanted) {
 
 // ---- working window: helper (subagent) transcripts <project>/<session>/subagents/agent-*.jsonl and their .meta.json
 // ({agentType, description, finished}). Read: the first 6000 bytes (the brief) and the last 256 KB (steps, hand-back).
+const BG_IDLE = 1800, BG_MAX = 6 * 3600, BG_QUIET = 60;   // 0.6.3 30 min of nothing with nothing open; 6 h cap with a call open; quiet = in background
+/** 0.6.3 what a transcript is still waiting for: tool calls with no result yet, and background tasks with no completion
+ * notice. tail = the last part of a .jsonl file. Returns { open, bg }. */
+function openWork(tail) {
+  const calls = new Set(), bgs = new Set();
+  for (const line of String(tail || "").split("\n")) {
+    if (line.includes('"tool_use"') && line.includes('"type":"assistant"')) { for (const m of line.matchAll(/"type":"tool_use","id":"([^"]+)"/g)) calls.add(m[1]); }
+    if (line.includes('"tool_result"')) {
+      for (const m of line.matchAll(/"tool_use_id":"([^"]+)"/g)) calls.delete(m[1]);
+      for (const m of line.matchAll(/running in background with ID: ([A-Za-z0-9_-]+)/g)) bgs.add(m[1]);
+    }
+    if (line.includes("task-id")) for (const m of line.matchAll(/<task-id>([A-Za-z0-9_-]+)<\/task-id>[\s\S]{0,400}?<status>(completed|failed|killed|cancelled|stopped)<\/status>/g)) bgs.delete(m[1]);
+  }
+  return { open: calls.size > 0, bg: bgs.size > 0 };
+}
 const HELPER_SECS = 120, RUN_SECS = 900, ACT_HOURS = 24, ACT_FILES = 60, ACT_TAIL = 262144, STEP_MAX = 160, LINE_MAX = 220;
 const actCache = new Map();
 const oneLine = (t, n) => { const l = String(t || "").split(/\r?\n/).map(x => x.trim()).find(Boolean) || ""; return l.length > n ? l.slice(0, n - 1) + "…" : l; };
@@ -286,7 +301,8 @@ function helperInfo(p, st) {
   // step and no later resume. A helper resumed with SendMessage keeps its old hand-backs in the tail and is working.
   const latest = x => !!x && x.ts >= lastTs && !(resumeTs && resumeTs > x.ts);
   const finished = latest(handback) || (m.finished === true && latest(lastText));
-  const i = { agentType: typeof m.agentType === "string" ? m.agentType : "", builtIn: m.isBuiltIn === true, hasMeta: !!meta,
+  const ow = openWork(tail);
+  const i = { open: ow.open, bg: ow.bg, agentType: typeof m.agentType === "string" ? m.agentType : "", builtIn: m.isBuiltIn === true, hasMeta: !!meta,
               task: typeof m.description === "string" ? oneLine(m.description, LINE_MAX) : "", finished,
               you, brief: oneLine(brief, LINE_MAX), briefTs: tm ? tm[1] : "", steps: steps.slice(-6), lastTs,
               handback: hb ? { ts: hb.ts, text: oneLine(hb.text, LINE_MAX) } : null };
@@ -331,7 +347,7 @@ function runningElsewhere(skip) {
       try { files = fs.readdirSync(sub); } catch (e) { continue; }
       for (const fn of files) {
         if (!fn.endsWith(".jsonl")) continue;
-        const p = path.join(sub, fn), secs = files.includes(fn.replace(/\.jsonl$/, ".meta.json")) ? RUN_SECS : HELPER_SECS;
+        const p = path.join(sub, fn), secs = files.includes(fn.replace(/\.jsonl$/, ".meta.json")) ? BG_MAX : HELPER_SECS;   // 0.6.3 a quiet run may still be open
         try { const st = fs.statSync(p); if (st.isFile() && st.mtimeMs >= now - secs * 1000) out.push({ p, st, parent: s, elsewhere: true }); } catch (e) { continue; }
       }
     }
@@ -468,13 +484,16 @@ function buildState(cfg, picUri) {
   const CHAT_RECENT = 60000, chatFile = sid => { for (const d of dirs) { const f = path.join(d, sid + ".jsonl"); if (fs.existsSync(f)) return f; }
     try { for (const d of fs.readdirSync(PROJECTS)) { const f = path.join(PROJECTS, d, sid + ".jsonl"); if (fs.existsSync(f)) return f; } } catch (e) { /* none */ } return ""; };
   const chatBusy = sid => { const d = live[sid]; if (!d) return 0; if (d.status === "busy") return Date.now();
-    try { const t = fs.statSync(chatFile(sid)).mtimeMs; return Date.now() - t < CHAT_RECENT ? t : 0; } catch (e) { return 0; } };
+    try { const f = chatFile(sid), st = fs.statSync(f), t = st.mtimeMs, age = Date.now() - t;
+      if (age < CHAT_RECENT) return t;
+      if (age < BG_MAX * 1000) { const ow = openWork(readPart(f, Math.max(0, st.size - ACT_TAIL), Math.min(ACT_TAIL, st.size))); if (ow.open || ow.bg) return -t; }   // waiting on its own background work
+      return 0; } catch (e) { return 0; } };
   const ownChats = [];
   if (lsid && lcard) ownChats.push([lsid, lcard]);
   for (const [sid, m] of chatIds) ownChats.push([sid, m]);
   for (const [sid, m] of ownChats) {
     const t = chatBusy(sid);
-    if (t && (m.status === "ready" || m.status === "idle")) { m.status = "working"; m.since = fmt(new Date(t)); m.extra = m.extra || "its chat is working"; }
+    if (t && (m.status === "ready" || m.status === "idle")) { m.status = "working"; m.since = fmt(new Date(Math.abs(t))); m.bg = t < 0; m.extra = m.extra || (t < 0 ? "its chat waits on background work" : "its chat is working"); }
   }
   const tokHelpers = [];   // 0.5.1 token use: each helper transcript and the card it belongs to ("" = no card)
   for (const { p, st, parent, elsewhere } of [...helperFiles(dirs), ...runningElsewhere(inScope)]) {
@@ -486,7 +505,8 @@ function buildState(cfg, picUri) {
     const who = m ? (m.display || m.name) : (h.you || (a ? a.name : h.agentType ? "helper (" + h.agentType + ")" : "helper"));
     const pm = members.find(x => x.sid === parent) || chatOwner(parent), boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
     const hide = (m && m.private) || isPriv(who) || isPriv(h.task) || isPriv(h.you) || isPriv(h.agentType);
-    const age = Date.now() - st.mtimeMs, running = !h.finished && age < (h.hasMeta ? RUN_SECS : HELPER_SECS) * 1000;
+    // 0.6.3 working until it hands back or ends: an open call or background task keeps it lit however quiet
+    const age = Date.now() - st.mtimeMs, running = !h.finished && age < ((h.open || h.bg) ? BG_MAX : h.hasMeta ? BG_IDLE : HELPER_SECS) * 1000, quiet = age > BG_QUIET * 1000;
     const last = h.steps[h.steps.length - 1];
     helperIds[path.basename(p, ".jsonl").replace(/^agent-/, "")] = { who, id: m ? m.id : "", hide };
     if (!elsewhere) tokHelpers.push({ p, id: m ? m.id : "" });
@@ -495,10 +515,10 @@ function buildState(cfg, picUri) {
       working.push({ who, id: m ? m.id : "", task: hide ? "(private)" : h.task, step: hide ? "" : (last ? last.text : "starting"),
                      time: last ? fmt(new Date(last.ts)) : fmt(new Date(st.mtimeMs)), ts: last ? last.ts : new Date(st.mtimeMs).toISOString() });
       if (pm && m && pm !== m && !liveLinks.some(l => l.from === pm.id && l.to === m.id)) liveLinks.push({ from: pm.id, to: m.id, task: hide ? "" : oneLine(h.task || "", 120) });   // 0.6.2 live line, starter -> helper
-      if (pm && (pm.status === "ready" || pm.status === "idle")) { pm.status = "working"; pm.since = fmt(new Date(st.mtimeMs)); pm.extra = pm.extra || "a helper it started is working"; }
+      if (pm && (pm.status === "ready" || pm.status === "idle")) { pm.status = "working"; pm.since = fmt(new Date(st.mtimeMs)); pm.bg = quiet; pm.extra = pm.extra || "a helper it started is working"; }
       if (m && (m.status === "ready" || m.status === "idle")) {
         // 0.5.3: the task from .meta.json (description) first, then the latest step
-        m.status = "working"; m.since = fmt(new Date(st.mtimeMs));
+        m.status = "working"; m.since = fmt(new Date(st.mtimeMs)); m.bg = quiet;
         m.extra = hide ? "helper running" : (h.task ? oneLine(h.task + (last ? " · " + last.text : ""), LINE_MAX) : (last ? last.text : "helper running"));
       }
     }

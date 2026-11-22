@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.3
+- **Working in background stays lit.** A member counts as working from the start of its run until it hands back or
+  the run ends: a tool call with no result yet, or a background task with no completion notice, keeps it lit however
+  quiet. Quiet for over a minute shows "working · in background" with a slower pulse, and the live line from whoever
+  gave the job stays. It goes dark when the run finishes, or after 30 minutes with nothing open (6 hours if a call is
+  still open).
+
 ## 0.6.2
 - **Every active member lights up.** A card is working when any of its chats is busy or wrote in the last minute: its
   own chat, the leader's chat named in LEADER WATCH, or a chat in its `sessions`. A card that started a running helper
