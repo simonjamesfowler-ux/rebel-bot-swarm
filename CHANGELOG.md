@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.9
+- **A member's own chats draw its lines.** In the members file, `sessions` (chat session ids) and `sessionTitles`
+  (the start of the chat's tab title) on a member make that chat speak for its card, so its messages and briefs draw
+  lines in Network view. The id survives a rename; the title is the fallback when the chat is restarted. Kept by the
+  edit panel's Save and by Save team / Restore team.
+
 ## 0.5.8
 - **Comms flow in Network view is back, with bursts.** Each message, brief or hand-back sends a glowing burst along
   its line from sender to receiver in the sender's team colour; the line then glows and flows and fades over 15

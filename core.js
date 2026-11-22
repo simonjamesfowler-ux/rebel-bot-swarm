@@ -441,6 +441,23 @@ function buildState(cfg, picUri) {
   // 0.5.8 the leader's own chat (LEADER WATCH) speaks for the leader's card, whatever its tab is called
   const lw = leaderWatch(cfg.requestsFolder), lsid = lw ? lw.sessionId : "", lcard = members.find(m => m.leader) || null;
   if (lsid && lcard) titleNames[lsid] = lcard.display || lcard.name;
+  // 0.5.9 a member's own chats (members.json "sessions" ids, "sessionTitles" title starts): they speak for its card
+  const chatIds = new Map(), chatTitles = [], titleCache = new Map();
+  for (const m of members) {
+    const st = settings[m.id] || {};
+    for (const sid of Array.isArray(st.sessions) ? st.sessions : []) if (/^[0-9a-f-]{36}$/i.test(String(sid))) chatIds.set(String(sid), m);
+    for (const t of Array.isArray(st.sessionTitles) ? st.sessionTitles : []) if (typeof t === "string" && t.trim()) chatTitles.push([t.trim().toLowerCase(), m]);
+  }
+  const chatOwner = sid => {
+    if (!sid) return null;
+    if (lsid && sid === lsid && lcard) return lcard;
+    if (chatIds.has(sid)) return chatIds.get(sid);
+    if (!chatTitles.length) return null;
+    if (!titleCache.has(sid)) titleCache.set(sid, String(titles.get(sid) || sessionTitle(sid) || "").toLowerCase());
+    const t = titleCache.get(sid), hit = t && chatTitles.find(([w]) => t.startsWith(w));
+    return hit ? hit[1] : null;
+  };
+  for (const f of feed.values()) { const o = chatOwner(f.from_sid); if (o) titleNames[f.from_sid] = o.display || o.name; }
   const byName = n => { const f = firstWord(n); return members.find(m => m.name === n || m.display === n) || members.find(m => f && firstWord(m.name) === f) || null; };
   const msgs = [];   // {ts, from, to, text, kind, fromId?, toId?}
   // helpers (subagents): who works now, their steps, the brief from the coordinator and the hand-back
@@ -453,7 +470,7 @@ function buildState(cfg, picUri) {
     const m = (a && members.find(x => matchAgent(x.name, idx, wantedOf(x.name)) === a))
       || (h.agentType && !h.builtIn ? cardForType(members, h.agentType) : null) || (h.you && byName(h.you)) || null;
     const who = m ? (m.display || m.name) : (h.you || (a ? a.name : h.agentType ? "helper (" + h.agentType + ")" : "helper"));
-    const pm = members.find(x => x.sid === parent) || (lsid && parent === lsid ? lcard : null), boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
+    const pm = members.find(x => x.sid === parent) || chatOwner(parent), boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
     const hide = (m && m.private) || isPriv(who) || isPriv(h.task) || isPriv(h.you) || isPriv(h.agentType);
     const age = Date.now() - st.mtimeMs, running = !h.finished && age < (h.hasMeta ? RUN_SECS : HELPER_SECS) * 1000;
     const last = h.steps[h.steps.length - 1];
@@ -785,6 +802,8 @@ function editMember(data, known, opts) {
     return { ok: false, msg: "Not saved: this member was changed in another window. Close and open the card again, then save." };
   if (typeof old.agent === "string" && old.agent) entry.agent = old.agent;   // the agent-file link stays
   if (old.added && typeof old.added === "object") entry.added = old.added;   // an Add team member card stays
+  if (Array.isArray(old.sessions)) entry.sessions = old.sessions;   // 0.5.9 the member's own chats stay
+  if (Array.isArray(old.sessionTitles)) entry.sessionTitles = old.sessionTitles;
   const team = d.team === undefined ? (typeof old.team === "string" ? old.team : "") : String(d.team || "");
   const rl = d.role === undefined ? (typeof old.role === "string" ? old.role : "") : String(d.role || "");
   if (team && !teamList(opts.teams).some(t => t.name === team)) return { ok: false, msg: "Not saved: unknown team." };

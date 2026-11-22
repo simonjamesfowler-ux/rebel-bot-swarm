@@ -286,6 +286,9 @@ function cleanMembers(buf) {
     const a = v.added, txt = (x, n) => typeof x === "string" && x.length <= n && !/[\u0000-\u001f]/.test(x);
     if (a && typeof a === "object" && !Array.isArray(a) && txt(a.name, 60) && a.name.trim() && txt(a.job || "", 200) && txt(a.time || "", 40))
       e.added = { name: a.name, job: a.job || "", time: a.time || "" };
+    // 0.5.9 the member's own chats: session ids and tab-title starts
+    if (Array.isArray(v.sessions)) { const s = v.sessions.filter(x => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 20); if (s.length) e.sessions = s; }
+    if (Array.isArray(v.sessionTitles)) { const s = v.sessionTitles.filter(x => txt(x, 120) && x.trim()).slice(0, 20); if (s.length) e.sessionTitles = s; }
     if (Object.keys(e).length) out[k] = e;
   }
   return Buffer.from(JSON.stringify(out, null, 2), "utf8");
