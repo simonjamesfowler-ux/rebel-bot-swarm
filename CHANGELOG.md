@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.8
+- **Comms flow in Network view is back, with bursts.** Each message, brief or hand-back sends a glowing burst along
+  its line from sender to receiver in the sender's team colour; the line then glows and flows and fades over 15
+  seconds, as before. Team lines to a member who is working carry a steady moving current; idle lines stay still and
+  dim. Paused while the dashboard is hidden; still with reduced motion.
+- Fixed: the lines had stopped because the leader's chat was not linked to the leader's card (its tab name is not
+  the leader's name). The chat named in LEADER WATCH now speaks for the leader's card.
+
 ## 0.5.7
 - **Hover card.** Rest the mouse on a card (or tab to it) and a larger card opens over it, with nothing moving:
   the model and effort from the agent file (and today's model if different), a one-line brief, the current job,

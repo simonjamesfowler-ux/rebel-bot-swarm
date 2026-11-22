@@ -79,6 +79,15 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14
 #links .pulse{fill:#fff;filter:drop-shadow(0 0 4px var(--link))}#links .node{fill:none;stroke:var(--link);stroke-width:2}
 #links .ln.dash{stroke-dasharray:6 10;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
 @media (prefers-reduced-motion:reduce){#links .ln.dash{animation:none;stroke-dasharray:none}#links .pulse{display:none}}
+/* 0.5.8 comms flow: a burst per message (sender's team colour), the line glows and flows then fades (15 s), steady current to a worker */
+#links .ln.on.dash{stroke:var(--lc,var(--link));filter:drop-shadow(0 0 3px var(--lc,var(--link)));animation:flow 1s linear infinite,lnfade 15s linear forwards}
+@keyframes lnfade{from{stroke-opacity:1}to{stroke-opacity:.15}}
+#links .burst{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:14 100;stroke-dashoffset:14;filter:drop-shadow(0 0 3px var(--lc,var(--link))) drop-shadow(0 0 7px var(--lc,var(--link)));animation:zap 1.3s linear 2,burstfade 2.6s ease-in forwards}
+@keyframes zap{from{stroke-dashoffset:14}to{stroke-dashoffset:-100}}@keyframes burstfade{0%,70%{opacity:1}to{opacity:0}}
+#links .node{stroke:var(--lc,var(--link));animation:ringfade 2.6s ease-out forwards}@keyframes ringfade{from{stroke-opacity:.9;stroke-width:3}to{stroke-opacity:0;stroke-width:1}}
+#links .tlink{stroke-opacity:.35}#links .tlink.cur{stroke-opacity:.95;stroke-width:2.2;stroke-dasharray:4 6;animation:flow2 .9s linear infinite;filter:drop-shadow(0 0 2px currentColor)}@keyframes flow2{to{stroke-dashoffset:-20}}
+#links.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#links .ln.on.dash,#links .tlink.cur,#links .node{animation:none}#links .burst{display:none}}
 .grid.net{display:block;height:var(--neth,520px)}.grid.net .card{position:absolute;width:96px;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:3px;transform:translate(-50%,-50%);background:transparent!important;border-color:transparent}.grid.net .card:hover{border-color:var(--line)}
 .grid.net .card .job,.grid.net .card .tag,.grid.net .card .hint{display:none}.grid.net .card.lead{border-color:transparent;box-shadow:none;padding-left:3px}.grid.net .card.lead::before{content:"";position:absolute;left:50%;top:3px;width:40px;height:40px;margin-left:-20px;border-radius:50%;box-shadow:0 0 0 3px var(--lead);pointer-events:none}.grid.net .card .tag.lead{display:inline-block}.grid.net .card>div{width:100%}
 .toggle{font-size:12px;font-weight:400;color:var(--muted);margin-left:10px;cursor:pointer}.toggle input{vertical-align:middle}
@@ -584,13 +593,13 @@ function drawLinks(){const s=last,now=Date.now(),box=teamwrap.getBoundingClientR
  if(netview.checked){const sw=(s.members||[]).find(m=>m.leader);   // team links: swarm leader -> team leaders -> members
   (s.teams||[]).forEach((t,k)=>{const pt=t.parent&&(s.teams||[]).find(x=>x.name===t.parent),up=pt&&pt.leaderId?pt.leaderId:sw&&sw.id,c=/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:tcol(k);
    const top=t.leaderId||up;if(t.leaderId&&up&&t.leaderId!==up){const d=route(up,t.leaderId,box,fs);if(d)h+=`<path class="tlink" stroke="${c}" stroke-width="2.4" d="${d}"/>`}
-   for(const id of t.ids){if(id===t.leaderId||!top||id===top)continue;const d=route(top,id,box,fs);if(d)h+=`<path class="tlink" stroke="${c}" d="${d}"/>`}})}
+   for(const id of t.ids){if(id===t.leaderId||!top||id===top)continue;const d=route(top,id,box,fs),wk=((s.members||[]).find(m=>m.id===id)||{}).status==="working";if(d)h+=`<path class="tlink${wk?" cur":""}" stroke="${c}" style="color:${c}" d="${d}"/>`}})}
  for(const [l,age] of faint.values()){const d=route(l.from,l.to,box,fs);if(!d)continue;
   h+=`<path class="ln" d="${d}" stroke-width="1.4" stroke-opacity="${(.12+.38*(1-age/FAINT_MS)).toFixed(2)}"/>`}
- for(const [l,t0] of active){const b=centre(l.to,box),d=route(l.from,l.to,box,fs);if(!b||!d)continue;const left=Math.max(1,(ACTIVE_MS-(now-t0))/1000);
-  h+=`<path class="ln on dash" d="${d}"><animate attributeName="stroke-opacity" from="1" to="0.15" dur="${left.toFixed(1)}s" fill="freeze"/></path>`+
-   `<circle class="node" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="23"><animate attributeName="r" values="21;26;21" dur="1.2s" repeatCount="${Math.ceil(left/1.2)}"/></circle>`+
-   `<circle class="pulse" r="3.5"><animateMotion dur="1.6s" repeatCount="${Math.ceil(left/1.6)}" path="${d}"/></circle>`}
+ const tcolOf=id=>{const m=(s.members||[]).find(x=>x.id===id),t=m&&m.team&&(s.teams||[]).find(x=>x.name===m.team);return t&&/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"var(--link)"};
+ for(const [l,t0] of active){const b=centre(l.to,box),d=route(l.from,l.to,box,fs);if(!b||!d)continue;const age=Math.max(0,(now-t0)/1000),lc=tcolOf(l.from),dl=`-${age.toFixed(2)}s`;
+  h+=`<path class="ln on dash" d="${d}" style="--lc:${lc};animation-delay:0s,${dl}"/>`;
+  if(age<2.6)h+=`<path class="burst" d="${d}" pathLength="100" style="--lc:${lc};animation-delay:${dl},${dl}"/><circle class="node" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="25" style="--lc:${lc};animation-delay:${dl}"/>`}
  if(h!==links._h){links.innerHTML=h;links._h=h}}
 // NETWORK VIEW: the cards as nodes on a ring (the busiest in the middle ring), lines between them
 function placeNet(ex){const on=netview.checked;cards.classList.toggle("net",on);const cs=[...cards.querySelectorAll(".card")];
@@ -632,6 +641,7 @@ netview.addEventListener("change",()=>{try{localStorage.setItem("rbs.net",netvie
 try{netview.checked=localStorage.getItem("rbs.net")==="1"}catch(e){}
 let rz=0;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(last.members){links._h="";layoutNet();drawLinks()}},150)}).observe(teamwrap);
 window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(last.members&&netview.checked){links._h="";layoutNet();drawLinks()}},150)});
+document.addEventListener("visibilitychange",()=>{links.classList.toggle("paused",document.hidden);try{document.hidden?links.pauseAnimations():links.unpauseAnimations()}catch(e){}});
 const welcomeEl=document.getElementById("welcome"),startchip=document.getElementById("startchip"),sparkbtn=document.getElementById("sparkbtn"),wspark=document.getElementById("wspark"),leadname=document.getElementById("leadname"),leadsave=document.getElementById("leadsave"),leadmsg=document.getElementById("leadmsg");
 // ADD TEAM MEMBER: one request file in the requests folder (your setting, or VS Code's storage folder for this extension)
 const spk=()=>{if(VS)VS.postMessage({type:"spark"})};document.getElementById("sparkbtn").addEventListener("click",spk);document.getElementById("wspark").addEventListener("click",spk);document.getElementById("wsave").addEventListener("click",()=>{if(VS)VS.postMessage({type:"saveTeam"})});document.getElementById("wdone").addEventListener("click",()=>{startShow(false);if(VS)VS.postMessage({type:"dismissWelcome"})});

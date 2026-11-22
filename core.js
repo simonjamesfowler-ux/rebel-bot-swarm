@@ -438,6 +438,9 @@ function buildState(cfg, picUri) {
   const titleNames = {};
   for (const sid of new Set([...titles.keys(), ...Object.keys(names)])) titleNames[sid] = names[sid] || titles.get(sid) || sid.slice(0, 8);
   for (const m of members) if (m.sid) titleNames[m.sid] = m.name;
+  // 0.5.8 the leader's own chat (LEADER WATCH) speaks for the leader's card, whatever its tab is called
+  const lw = leaderWatch(cfg.requestsFolder), lsid = lw ? lw.sessionId : "", lcard = members.find(m => m.leader) || null;
+  if (lsid && lcard) titleNames[lsid] = lcard.display || lcard.name;
   const byName = n => { const f = firstWord(n); return members.find(m => m.name === n || m.display === n) || members.find(m => f && firstWord(m.name) === f) || null; };
   const msgs = [];   // {ts, from, to, text, kind, fromId?, toId?}
   // helpers (subagents): who works now, their steps, the brief from the coordinator and the hand-back
@@ -450,7 +453,7 @@ function buildState(cfg, picUri) {
     const m = (a && members.find(x => matchAgent(x.name, idx, wantedOf(x.name)) === a))
       || (h.agentType && !h.builtIn ? cardForType(members, h.agentType) : null) || (h.you && byName(h.you)) || null;
     const who = m ? (m.display || m.name) : (h.you || (a ? a.name : h.agentType ? "helper (" + h.agentType + ")" : "helper"));
-    const pm = members.find(x => x.sid === parent) || null, boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
+    const pm = members.find(x => x.sid === parent) || (lsid && parent === lsid ? lcard : null), boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
     const hide = (m && m.private) || isPriv(who) || isPriv(h.task) || isPriv(h.you) || isPriv(h.agentType);
     const age = Date.now() - st.mtimeMs, running = !h.finished && age < (h.hasMeta ? RUN_SECS : HELPER_SECS) * 1000;
     const last = h.steps[h.steps.length - 1];
