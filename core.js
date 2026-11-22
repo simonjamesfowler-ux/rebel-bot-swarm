@@ -206,7 +206,7 @@ function agentIndex(dir) {
     const field = k => ((new RegExp("^" + k + ":[ \\t]*(.+)$", "m").exec(f) || [])[1] || "").trim().replace(/^["']|["']$/g, "");
     const base = fn.slice(0, -3), nm = field("name"), desc = field("description");
     const lead = (/^([A-Z0-9][\w'-]*(?: [A-Z0-9][\w'-]*){0,3})(?:,| -| \(| is )/.exec(desc) || [])[1] || "";
-    const a = { file: p, base, name: nm || base, lead, desc: desc.slice(0, JOB_MAX), memory: field("memory").toLowerCase(),
+    const a = { file: p, base, name: nm || base, lead, desc: desc.slice(0, JOB_MAX), memory: field("memory").toLowerCase(), model: field("model"), effort: field("effort"),
                 keys: [...new Set([slug(base), slug(nm), slug(lead)].filter(Boolean))] };
     agentCache.set(p, { m: st.mtimeMs, a });
     out.push(a);
@@ -489,6 +489,9 @@ function buildState(cfg, picUri) {
     if (fm && tm && fm !== tm && !isNaN(d)) links.push({ from: fm.id, to: tm.id, ts: d.getTime(), kind: x.kind });
   }
   condenseInfo(members, dirs, b.waiting, cfg.condenseTokens, busyParents);
+  // 0.5.7 hover card: model and effort from the agent file, and a one-line brief (agent description, else the job)
+  for (const m of members) { const a = matchAgent(m.name, idx, wantedOf(m.name)); m.agentModel = a ? a.model || "" : ""; m.agentEffort = a ? a.effort || "" : "";
+    m.brief = briefOf(a && a.desc ? a.desc : m.job || ""); }
   // 0.5.1 saved settings whose key matches no card: kept in members.json and listed, never dropped
   const cardIds = new Set(members.map(m => m.id)), orphans = Object.entries(settings).filter(([k]) => !cardIds.has(k)).map(([k, v]) => ({ key: k,
     name: typeof v.name === "string" ? v.name : (v.added && typeof v.added.name === "string" ? v.added.name : ""), team: typeof v.team === "string" ? v.team : "",
@@ -1140,6 +1143,15 @@ function newSessionSince(t) {
     if (st >= t - 2000 && (!best || st > best.st)) best = { id: sid, name: d.name || "", st };
   }
   return best ? { id: best.id, name: best.name } : null;
+}
+/** 0.5.7 one line about a member: the agent description without its leading name ("Babu Frik, the team's ..."),
+ * first sentence, max 90 characters at a word end. */
+function briefOf(t) {
+  let s = String(t || "").replace(/\s+/g, " ").trim();
+  s = s.replace(/^[A-Z0-9][\w'-]*(?: [A-Z0-9][\w'-]*){0,3}(?:,| -| is) +/, "").replace(/^(the|a|an) /i, m => m);
+  s = s.split(/(?<=[.!?])\s/)[0].replace(/[.;:,\s]+$/, "");
+  if (s.length > 90) s = s.slice(0, 90).replace(/\s+\S*$/, "") + "…";
+  return s ? s[0].toUpperCase() + s.slice(1) : "";
 }
 /** Text for comparing board items: no CR, markdown marks, list bullets or extra spaces; NFC; no trailing full stop. */
 function normItem(s) {

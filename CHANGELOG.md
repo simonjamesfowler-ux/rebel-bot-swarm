@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.7
+- **Hover card.** Rest the mouse on a card (or tab to it) and a larger card opens over it, with nothing moving:
+  the model and effort from the agent file (and today's model if different), a one-line brief, the current job,
+  today's tokens and the chat's context size. It stays inside the window. Click it for the full view.
+- **Compact** in the hover card (the Condense action) when a chat needs it: 150K+ context or the job is done, and
+  only when it is safe. Those cards also get a soft gold glow, with "Needs compacting: ...K context" as the tooltip.
+
 ## 0.5.6
 - **One leader tab.** Decide never opens a tab or pre-fills a prompt while "LEADER WATCH.json" in the requests
   folder names the leader's chat: it only writes the DECIDE file, and the leader picks it up in its own tab. If that

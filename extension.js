@@ -80,6 +80,9 @@ function push() {
   state.requestsSet = c.requestsSet;
   state.welcome = !!gstate && !gstate.get(WELCOME_KEY);
   state.startOpen = startOpen(); state.leaderName = c.leaderName;
+  // 0.5.7 today's tokens and model per card for the hover card (read only from the new bytes of each transcript)
+  try { const t = core.tokenUse(); state.today = Object.fromEntries((t.rows || []).map(r => { const ms = Object.entries(r.models || {}).sort((a, b) => b[1].tokens - a[1].tokens);
+    return [r.id, { total: r.known ? r.total : null, model: ms.length ? ms[0][0] : "", effort: ms.length ? Object.keys(ms[0][1].effort || {})[0] || "" : "" }]; })); } catch (e) { state.today = {}; }
   lastTeams = Array.isArray(state.teams) ? state.teams : []; state.sparkName = sparkTarget().name; lastOpenName = state.openName = openName(state);
   lastIds = (state.members || []).map(x => x.id).filter(Boolean);
   lastWaiting = Array.isArray(state.waiting) ? state.waiting.slice() : [];
