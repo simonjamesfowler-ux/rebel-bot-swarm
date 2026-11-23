@@ -72,7 +72,8 @@ The tidy layout puts your leader on the top row, each team leader on the row bel
 columns under its own leader. Click **Arrange** to move members yourself: drag a card (it snaps to a 10px grid and
 stays inside the panel) or use the arrow keys, and the lines follow. Click **Arrange** again to stop, so nothing moves
 by accident. Your places are saved for you (`layout.json` beside `members.json`, kept through upgrades), one set per
-team view. **Reset layout** goes back to the tidy layout.
+team view. **Reset layout** goes back to the tidy layout. **Save team** includes your places, and **Restore team**
+puts them back.
 
 ## Hover a card
 

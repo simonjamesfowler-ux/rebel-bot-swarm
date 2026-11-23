@@ -11,7 +11,8 @@
 - **Arrange** (Network view): one click turns it on, and you can drag members to new places. They snap to a 10px grid,
   stay inside the panel, and the lines follow. Arrow keys move the selected member one step. One click turns it off, so
   nothing moves by accident. Your places are saved per user (`layout.json` beside `members.json`, kept through
-  upgrades), one set per team view. **Reset layout** goes back to the tidy layout.
+  upgrades), one set per team view. **Reset layout** goes back to the tidy layout. **Save team** includes your places,
+  and **Restore team** puts them back.
 
 ## 0.7.0
 - Network view: every line and pulse stays inside the Team panel. A line that had to go round other members could

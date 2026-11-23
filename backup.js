@@ -114,6 +114,8 @@ function collect(o) {
     files.push({ group, name, data: buf });
   };
   if (o.membersFile && fs.existsSync(o.membersFile)) add("members", "members.json", o.membersFile, "file");
+  { const lf = o.membersFile ? path.join(path.dirname(o.membersFile), "layout.json") : "";   // 0.7.1 Arrange: the Network view places
+    if (lf && fs.existsSync(lf)) add("members", "layout.json", lf, "file"); }
   if (o.avatarsFolder) {
     const l = []; walk(o.avatarsFolder, "", DEPTH_MAX, l);   // top level only
     for (const f of l) add("avatars", "avatars/" + f.rel, f.file, "pic");
@@ -298,6 +300,20 @@ function cleanMembers(buf) {
   return Buffer.from(JSON.stringify(out, null, 2), "utf8");
 }
 /** schema: package.json contributes.configuration.properties. Returns only known keys with the right type. */
+/** 0.7.1 A Save team layout.json, kept only as {v:1, views:{<view>:{<id>:[x,y]}}} with x and y 0..1, or null. */
+function cleanLayout(buf) {
+  let d;
+  try { d = JSON.parse(buf.toString("utf8")); } catch (e) { return null; }
+  if (!d || typeof d !== "object" || !d.views || typeof d.views !== "object" || Array.isArray(d.views)) return null;
+  const views = {};
+  for (const [vk, pos] of Object.entries(d.views).slice(0, 100)) {
+    if (typeof vk !== "string" || vk.length > 120 || vk === "__proto__" || !pos || typeof pos !== "object" || Array.isArray(pos)) continue;
+    const o = {};
+    for (const [k, v] of Object.entries(pos).slice(0, 500)) if (k && k.length <= 120 && k !== "__proto__" && Array.isArray(v) && v.length === 2 && v.every(x => typeof x === "number" && isFinite(x) && x >= 0 && x <= 1)) o[k] = [v[0], v[1]];
+    if (Object.keys(o).length) views[vk] = o;
+  }
+  return Buffer.from(JSON.stringify({ v: 1, views }, null, 1), "utf8");
+}
 function cleanSettings(buf, schema) {
   let d;
   try { d = JSON.parse(buf.toString("utf8")); } catch (e) { return null; }
@@ -348,6 +364,10 @@ function planRestore(entries, t) {
       group = "members"; data = cleanMembers(data);
       if (!data) { bad.push({ name, why: "not a members file" }); continue; }
       target = t.membersFile; root = path.dirname(t.membersFile || "");
+    } else if (name === "layout.json") {   // 0.7.1 Arrange: the Network view places, beside members.json
+      group = "members"; data = cleanLayout(data);
+      if (!data) { bad.push({ name, why: "not a layout file" }); continue; }
+      target = t.membersFile ? path.join(path.dirname(t.membersFile), "layout.json") : ""; root = path.dirname(t.membersFile || "");
     } else if (name === "swarm-settings.json") {
       const v = cleanSettings(data, t.schema || {});
       if (!v) { bad.push({ name, why: "not a settings file" }); continue; }
@@ -399,5 +419,5 @@ function applyRestore(items, backupDir) {
   return { written, kept, failed };
 }
 
-module.exports = { GROUPS, collect, saveTeam, zipWrite, zipRead, folderRead, planRestore, applyRestore, cleanMembers, cleanSettings,
+module.exports = { GROUPS, collect, saveTeam, zipWrite, zipRead, folderRead, planRestore, applyRestore, cleanMembers, cleanSettings, cleanLayout,
   isPrivate, typeProblem, stamp, crc32 };
