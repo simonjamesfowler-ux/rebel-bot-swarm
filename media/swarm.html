@@ -74,7 +74,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14
 @media (prefers-reduced-motion:reduce){.cond.now{animation:none}}
 /* the team leader: violet border, left bar and LEAD badge; still clear when idle (grey) */
 .card.lead{border:2px solid var(--lead);box-shadow:inset 4px 0 0 var(--lead);padding-left:8px}.card.lead:hover{border-color:var(--lead)}.card.lead.grey{opacity:.85}.tag.lead{background:var(--lead);color:var(--leadink);font-weight:700;letter-spacing:.4px}.card.lead .name{color:var(--lead);font-weight:700}
-#teamwrap{position:relative}#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+#teamwrap{position:relative}#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
 #links .ln{fill:none;stroke:var(--link);stroke-linecap:round}#links .ln.on{stroke-width:2.6;filter:drop-shadow(0 0 3px var(--link))}
 #links .pulse{fill:#fff;filter:drop-shadow(0 0 4px var(--link))}#links .node{fill:none;stroke:var(--link);stroke-width:2}
 #links .ln.dash{stroke-dasharray:6 10;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
@@ -616,8 +616,11 @@ function faceHits(a,c1,c2,b,fs){let n=0;const H=Math.hypot,N=Math.max(40,Math.ce
 function route(from,to,box,fs){const A=barEnds(from,box),B=barEnds(to,box);if(!A||!B)return null;
  const ra=B.x>=A.x,ends=[[ra,!ra],[!ra,!ra],[ra,ra],[!ra,ra]];   // [line leaves A to the right?, arrives at B's right end?]: the natural pair first
  let best=null,bn=1e9;
- const tryRoute=(ar,br,k,o1,o2)=>{const a=ar?A.r:A.l,b=br?B.r:B.l,sa=ar?1:-1,sb=br?1:-1,kk=Math.max(18,Math.hypot(b[0]-a[0],b[1]-a[1])*k),
-   c1=[a[0]+sa*kk,a[1]+o1],c2=[b[0]+sb*kk,b[1]+o2],n=faceHits(a,c1,c2,b,fs)+(ar===ra&&br!==ra?0:1);if(n<bn){bn=n;best=[a,c1,c2,b]}};
+ // 0.7.0 keep every line inside the Team panel (23 Nov: a detour ran down over "Waiting for you"): a cubic curve stays
+ // inside the box of its four points, so the ends and both control points are held 4px inside the drawing area
+ const M=4,in_=v=>[cl(v[0],M,Math.max(M,box.width-M)),cl(v[1],M,Math.max(M,box.height-M))];
+ const tryRoute=(ar,br,k,o1,o2)=>{const a=in_(ar?A.r:A.l),b=in_(br?B.r:B.l),sa=ar?1:-1,sb=br?1:-1,kk=Math.max(18,Math.hypot(b[0]-a[0],b[1]-a[1])*k),
+   c1=in_([a[0]+sa*kk,a[1]+o1]),c2=in_([b[0]+sb*kk,b[1]+o2]),n=faceHits(a,c1,c2,b,fs)+(ar===ra&&br!==ra?0:1);if(n<bn){bn=n;best=[a,c1,c2,b]}};
  for(const [ar,br] of ends){for(const k of [.35,.2,.55,.8,1.1])for(const o of [0,-1,1,-2,2,-3,3,-4,4,-6,6]){tryRoute(ar,br,k,o*34,o*34);if(bn<100)break}if(bn<100)break}
  if(bn>=100)for(const [ar,br] of ends)for(const k of [.3,.6,1,1.5,2.2])for(let o1=-14;o1<=14&&bn>=100;o1+=2)for(let o2=-14;o2<=14&&bn>=100;o2+=2)tryRoute(ar,br,k,o1*30,o2*30);   // still over a face: bend each end on its own
  const f=v=>v[0].toFixed(1)+" "+v[1].toFixed(1);return `M${f(best[0])} C${f(best[1])} ${f(best[2])} ${f(best[3])}`}

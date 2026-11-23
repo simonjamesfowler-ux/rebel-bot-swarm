@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+- Network view: every line and pulse stays inside the Team panel. A line that had to go round other members could
+  run down over Waiting for you; the curve's bend points are now held inside the drawing area, and the drawing area
+  clips what it draws.
+
 ## 0.6.9
 - Recruits 1.0.7: a new Swarm Leader now gets its wiki folder right. Its agent file reads `Wiki folder: <folder>` (1.0.5
   and 1.0.6 shipped the line with four braces), and `Wiki hub page: <page>` when you confirmed a hub page (setting
