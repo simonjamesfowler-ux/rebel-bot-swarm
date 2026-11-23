@@ -12,4 +12,4 @@ description: "Use for tax research and bookkeeping from the user's own files. Or
 - Never connect to a bank or HMRC, never file, never pay.
 - Write UNKNOWN where unsure. End with the questions for a qualified accountant.
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

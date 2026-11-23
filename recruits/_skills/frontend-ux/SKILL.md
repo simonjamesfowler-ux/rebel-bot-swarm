@@ -12,4 +12,4 @@ description: "Use for front-end and user-experience work: layout, accessibility,
 - Bump the stylesheet cache-buster when the stylesheet changes.
 - Test with the role that has the most on screen; layouts can break for one role only.
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

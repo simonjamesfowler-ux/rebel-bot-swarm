@@ -1,0 +1,42 @@
+{
+  "id": "document-writer",
+  "number": 9,
+  "title": "Document Writer",
+  "version": "1.0.7",
+  "date": "2026-11-22",
+  "job": "Reports, papers, letters and guides in plain English, built and checked.",
+  "model": "opus",
+  "effort": "medium",
+  "skills": [
+    "plain-writing",
+    "doc-build-check",
+    "html-to-pdf",
+    "source-and-cite"
+  ],
+  "default_avatar": "_avatars/recruit-9.svg",
+  "default_colour": "#6366F1",
+  "accounts": [],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "A change has a tail; find every copy of the changed claim and fix them all.",
+    "A build can report success on a stale file; check the new words are in the output.",
+    "A version rename can move a document out from under its permission entry.",
+    "Tell intentions apart from facts: \"we propose\", not \"we will\"."
+  ],
+  "checks": [
+    "Plain English, with facts labelled and sourced.",
+    "The new wording is in the built PDF's text.",
+    "The page count was compared with the last version.",
+    "Every copy of a changed claim was found and fixed."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}

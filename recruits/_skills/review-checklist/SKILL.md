@@ -13,4 +13,4 @@ description: "Use when reviewing another member's change before it ships. Review
 - The help text and search terms changed in the same edit as the page.
 - A 'no' goes back with the line and the fix. The author makes the fix.
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

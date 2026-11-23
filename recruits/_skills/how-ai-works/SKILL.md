@@ -19,4 +19,4 @@ description: "Plain-words knowledge of how AI models and agents work, for choosi
 - What can be read about usage: each run's tokens and model are in its transcript; a status line script receives the session's context size, cost estimate, prompt-cache state and, on a subscription, rate_limits.five_hour and rate_limits.seven_day (used_percentage, resets_at). No per-model allowance field is documented, so a per-model percentage is UNKNOWN until checked (code.claude.com/docs/en/statusline, read 22 Nov 2026).
 - Caching: on a subscription within plan usage the main conversation gets a one-hour cache; subagents get five minutes unless a longer TTL is chosen. A switch of model, an MCP server or plugin change, or an upgrade rebuilds the cache (code.claude.com/docs/en/prompt-caching, read 22 Nov 2026).
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

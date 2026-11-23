@@ -22,4 +22,4 @@ description: "Use when choosing how to run a job, and when scanning the team's t
 - Always a suggestion with numbers, for the user's yes. Never switch a model, use a reset or spend credits by yourself.
 - Weekly measure: tokens per finished job by member (all tokens of the member's runs in the week, divided by the runs not sent back as redo). It is one of the numbers in the skill level; a falling number is the improvement to look for.
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

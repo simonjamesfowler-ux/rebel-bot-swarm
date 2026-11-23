@@ -15,4 +15,4 @@ description: "Use when designing or building a website: structure, layout, type 
 - Platforms: plain HTML, CSS and JS, or WordPress, Squarespace, Wix, Webflow or Shopify: find out which the user has first.
 - Hosting and domains: list the options and the steps; the user changes DNS and publishes.
 
-Shipped with Recruits v1.0.6 (2026-11-22).
+Shipped with Recruits v1.0.7 (2026-11-22).

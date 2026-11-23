@@ -68,7 +68,7 @@ async function ensureLeaderOnce() {
   const conf = vscode.workspace.getConfiguration("rebelBotSwarm"), ins = conf.inspect ? conf.inspect("leaderName") : null;
   const set = ins ? (ins.globalValue || ins.workspaceValue || ins.workspaceFolderValue) : conf.get("leaderName", "");   // no inspect: any value counts as set
   if (set || (gstate && gstate.get(LEADER_KEY))) return null;
-  const c = cfg(), r = core.ensureLeader({ recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, known: [], wikiFolder: c.wikiFolder });
+  const c = cfg(), r = core.ensureLeader({ recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, known: [], wikiFolder: c.wikiFolder, wikiHub: c.wikiHub });
   if (gstate) await gstate.update(LEADER_KEY, true);
   if (r.made) { await conf.update("leaderName", r.name, vscode.ConfigurationTarget.Global); log(`Swarm Leader commissioned on first run: ${r.id}`);
     vscode.window.showInformationMessage(`Your Swarm Leader "${r.name}" is ready: it leads your team. Click its card to rename it or pick its picture.`); }
@@ -837,7 +837,7 @@ function show() {
       panel.webview.postMessage({ type: "recruitName", name: String(m.name || ""), ...core.recruitNameCheck(m.name, { membersFile: c.membersFile, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name) }) });
     }
     else if (m.type === "recruitCommission") {
-      const c = cfg(), r = core.recruitCommission(m.data, { recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, leaderName: lastOpenName || c.leaderName, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name) });
+      const c = cfg(), r = core.recruitCommission(m.data, { recruitsDir: c.recruitsDir, membersFile: c.membersFile, avatarsFolder: c.avatarsFolder, teams: c.teams, leaderName: lastOpenName || c.leaderName, known: lastIds, knownNames: [...lastCondense.values()].map(x => x.display || x.name), wikiFolder: c.wikiFolder, wikiHub: c.wikiHub });
       if (r.ok) { lastUndo.set(r.id, r.undo); log(`Recruit commissioned: ${r.id} (${r.msg})`); }
       push();
       panel.webview.postMessage({ type: "recruitResult", ok: r.ok, msg: r.msg, id: r.id || "" });

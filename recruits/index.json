@@ -7,7 +7,7 @@
     "id": "swarm-leader",
     "number": 10,
     "title": "Swarm Leader",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
     "model": "opus",
     "effort": "medium",
@@ -25,14 +25,14 @@
     "accounts": [],
     "preinstalled": true,
     "role": "to organise and learn, and become a better leader.",
-    "path": "swarm-leader/1.0.6"
+    "path": "swarm-leader/1.0.7"
   },
   "recruits": [
     {
       "id": "personal-assistant",
       "number": 1,
       "title": "Personal Assistant",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
       "model": "opus",
       "effort": "medium",
@@ -59,13 +59,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "personal-assistant/1.0.6"
+      "path": "personal-assistant/1.0.7"
     },
     {
       "id": "foi-officer",
       "number": 2,
       "title": "FOI Officer",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
       "model": "opus",
       "effort": "medium",
@@ -86,13 +86,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "foi-officer/1.0.6"
+      "path": "foi-officer/1.0.7"
     },
     {
       "id": "concept-design",
       "number": 3,
       "title": "Concept and Design",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
       "model": "opus",
       "effort": "medium",
@@ -107,13 +107,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "concept-design/1.0.6"
+      "path": "concept-design/1.0.7"
     },
     {
       "id": "software-developer",
       "number": 4,
       "title": "Software Developer",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -134,13 +134,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "software-developer/1.0.6"
+      "path": "software-developer/1.0.7"
     },
     {
       "id": "senior-engineer",
       "number": 5,
       "title": "Senior Engineer",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
       "model": "opus",
       "effort": "medium",
@@ -162,13 +162,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "senior-engineer/1.0.6"
+      "path": "senior-engineer/1.0.7"
     },
     {
       "id": "architect",
       "number": 6,
       "title": "Architect",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -182,13 +182,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "architect/1.0.6"
+      "path": "architect/1.0.7"
     },
     {
       "id": "security-expert",
       "number": 7,
       "title": "Security Expert",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Access, secrets, accounts, backups and security audits.",
       "model": "opus",
       "effort": "high",
@@ -211,13 +211,13 @@
       ],
       "preinstalled": false,
       "role": "",
-      "path": "security-expert/1.0.6"
+      "path": "security-expert/1.0.7"
     },
     {
       "id": "researcher-analyst",
       "number": 8,
       "title": "Researcher and Data Analyst",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -231,13 +231,13 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "researcher-analyst/1.0.6"
+      "path": "researcher-analyst/1.0.7"
     },
     {
       "id": "document-writer",
       "number": 9,
       "title": "Document Writer",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "job": "Reports, papers, letters and guides in plain English, built and checked.",
       "model": "opus",
       "effort": "medium",
@@ -252,7 +252,7 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
-      "path": "document-writer/1.0.6"
+      "path": "document-writer/1.0.7"
     },
     {
       "id": "pc-tidy",

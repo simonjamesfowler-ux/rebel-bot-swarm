@@ -921,7 +921,9 @@ function recruitCommission(data, opts) {
     .split("{{NAME}}").join(name).split("{{SLUG}}").join(slugN).split("{{TEAM}}").join(team || "the")
     .split("{{LEADER}}").join(String(opts.leaderName || "your team leader")).split("{{COLOUR}}").join(colour || "").split("{{AVATAR}}").join(av)
     .split("{{ACCOUNTS}}").join(pending.length ? pending.join(", ") : "none").split("{{DATE}}").join(stamp().iso.slice(0, 10))
-    .replace(/\{\{+WIKI\}\}+/g, () => expandHome(String(opts.wikiFolder || "").trim()) || "none");   // 0.6.8 the leader's wiki (Recruits 1.0.5 ship it as {{{{WIKI}}}})
+    .replace(/\{\{+WIKI\}\}+/g, () => expandHome(String(opts.wikiFolder || "").trim()) || "none")   // 0.6.8 the leader's wiki (Recruits 1.0.5 ship it as {{{{WIKI}}}})
+    .replace(/^Wiki hub page: \{\{+WIKI_HUB\}\}+\r?\n/m, m0 => String(opts.wikiFolder || "").trim() && String(opts.wikiHub || "").trim() ? m0 : "")   // 0.6.9 Recruits 1.0.7: no hub line without a hub (as wikiLeaderLine)
+    .replace(/\{\{+WIKI_HUB\}\}+/g, () => String(opts.wikiFolder || "").trim() && String(opts.wikiHub || "").trim() || "none");
   const written = [];
   try {
     let agent = fill(fs.readFileSync(path.join(src, "agent.template.md"), "utf8"));

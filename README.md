@@ -6,8 +6,9 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.6.8:** connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it
-and proposes edits for your yes. Recruits 1.0.6. In 0.6.7: git news in the feed. See the Changelog tab.
+**What's new in 0.6.9:** Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
+yes. See the Changelog tab.
 
 ## Install
 

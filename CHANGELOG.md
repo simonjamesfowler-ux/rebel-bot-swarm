@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.9
+- Recruits 1.0.7: a new Swarm Leader now gets its wiki folder right. Its agent file reads `Wiki folder: <folder>` (1.0.5
+  and 1.0.6 shipped the line with four braces), and `Wiki hub page: <page>` when you confirmed a hub page (setting
+  `rebelBotSwarm.wikiHub`). The knowledge-wiki skill reads the named hub page first.
+- Recruits 1.0.7: the Swarm Leader and nine Recruits 1.0.7, five at 1.0.2, the others 1.0.1. No other change.
+
 ## 0.6.8
 - **Connect your wiki** in first set-up (Start here): pick a folder of markdown notes (an Obsidian vault, a Notion
   export, a docs folder) and confirm its hub page (index.md, README.md or Home.md, else the most-linked page). The panel
