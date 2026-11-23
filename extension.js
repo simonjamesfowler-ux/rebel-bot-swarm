@@ -882,6 +882,11 @@ function show() {
       const who = lastOpenName || c.leaderName;
       panel.webview.postMessage({ type: "gitDecideResult", ok: r.ok, k: m.k, msg: r.ok ? `Sent to ${who}: ${r.file}` : String(r.msg || "Not sent.") });
     }
+    else if (m.type === "saveLayout") {   // 0.7.1 Arrange: the Network view positions of this window's team view, per user
+      const c = cfg(), r = core.saveLayout(c.membersFile, String(m.view || ""), m.pos);
+      if (!r.ok) { log(r.msg); vscode.window.showWarningMessage(r.msg); }
+      push();
+    }
     else if (m.type === "createTeam") addTeam();
     else if (m.type === "switchTeam") showTeam();
     else if (m.type === "digest") {

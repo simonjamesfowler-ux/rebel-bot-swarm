@@ -587,7 +587,7 @@ function buildState(cfg, picUri) {
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
            board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), liveLinks: keepIds ? liveLinks.filter(l => keepIds.has(l.from) && keepIds.has(l.to)) : liveLinks, working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
-           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
+           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, layout: loadLayout(cfg.membersFile, vt ? vt.name : ""), allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
 // ---- edit panel: name and avatar (members.json), task and role instructions (a request file for the coordinator)
@@ -1198,6 +1198,40 @@ function moveSettings(from, to, known, opts) {
   try { writeMembers(settings, mf); } catch (e) { return { ok: false, msg: "Not moved: " + (e.code || "write error") + "." }; }
   return { ok: true, msg: `Saved settings "${from}" now belong to this card (members.json backed up first).` };
 }
+// ---- 0.7.1 ARRANGE: the Network view's own positions, per user, in layout.json beside members.json (never in the install
+// folder, so an upgrade keeps them). {"v":1,"views":{"<team view or empty>":{"<card id>":[x,y]}}}, x and y fractions 0..1.
+const layoutFile = mf => mf ? path.join(path.dirname(expandHome(mf)), "layout.json") : "";
+function cleanPos(pos) {
+  const out = {};
+  if (!pos || typeof pos !== "object" || Array.isArray(pos)) return out;
+  for (const [k, v] of Object.entries(pos).slice(0, 500)) {
+    if (typeof k !== "string" || !k || k.length > 120 || k === "__proto__") continue;
+    if (Array.isArray(v) && v.length === 2 && v.every(x => typeof x === "number" && isFinite(x) && x >= 0 && x <= 1)) out[k] = [+v[0].toFixed(4), +v[1].toFixed(4)];
+  }
+  return out;
+}
+/** The saved positions for one view ("" = the whole swarm), or {} (none, or the file is not readable). */
+function loadLayout(mf, view) {
+  const f = layoutFile(mf);
+  if (!f) return {};
+  try { const j = JSON.parse(fs.readFileSync(f, "utf8")); return cleanPos(j && j.views && Object.prototype.hasOwnProperty.call(j.views, view || "") ? j.views[view || ""] : null); } catch (e) { return {}; }
+}
+/** Saves the positions for one view; an empty set removes that view (Reset layout). Other views are kept. */
+function saveLayout(mf, view, pos) {
+  const f = layoutFile(mf);
+  if (!f) return { ok: false, msg: "Layout not saved: no members file folder." };
+  let j = { v: 1, views: {} };
+  try { const o = JSON.parse(fs.readFileSync(f, "utf8")); if (o && o.views && typeof o.views === "object") j.views = o.views; } catch (e) { /* none yet */ }
+  const p = cleanPos(pos), key = String(view || "").slice(0, 120);
+  if (Object.keys(p).length) j.views[key] = p; else delete j.views[key];
+  try {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    const tmp = `${f}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(j, null, 1), "utf8"); fs.renameSync(tmp, f);
+  } catch (e) { return { ok: false, msg: "Layout not saved: " + (e.code || e.message) }; }
+  return { ok: true, count: Object.keys(p).length };
+}
+
 function writeMembers(settings, file) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file)) {
@@ -1793,5 +1827,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

@@ -6,7 +6,7 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.0:** Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.7.1:** a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -67,6 +67,12 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
 Tick **Network view**. Each live job draws a flowing line from the member who started it to the member doing it
 (leader → team lead → member). A message sends a bright pulse along its line. Lines run under the cards and never
 cross a face.
+
+The tidy layout puts your leader on the top row, each team leader on the row below, and each team's members in even
+columns under its own leader. Click **Arrange** to move members yourself: drag a card (it snaps to a 10px grid and
+stays inside the panel) or use the arrow keys, and the lines follow. Click **Arrange** again to stop, so nothing moves
+by accident. Your places are saved for you (`layout.json` beside `members.json`, kept through upgrades), one set per
+team view. **Reset layout** goes back to the tidy layout.
 
 ## Hover a card
 

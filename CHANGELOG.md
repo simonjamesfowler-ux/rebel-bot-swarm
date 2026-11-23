@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.1
+- Top bar half the size: OPEN and the buttons beside it are 22px high (were 32px), their icons 11px (were 16px), and the
+  figure boxes below (Working, Waiting for you and the rest) 22px high (were 30px). No text is under 11px.
+- Network view fits smaller screens: pictures 28px (were 40px), names 12px (were 13px), narrower nodes, and narrower
+  still in a narrow panel. The whole team fits a 1280x720 or 1024x720 window.
+- Network view tidy layout: your leader on the top row, each team leader on the row below, and each team's members in
+  even columns under its own leader, so the chain of command reads from the top down. A team inside another team sits
+  beside it.
+- **Arrange** (Network view): one click turns it on, and you can drag members to new places. They snap to a 10px grid,
+  stay inside the panel, and the lines follow. Arrow keys move the selected member one step. One click turns it off, so
+  nothing moves by accident. Your places are saved per user (`layout.json` beside `members.json`, kept through
+  upgrades), one set per team view. **Reset layout** goes back to the tidy layout.
+
 ## 0.7.0
 - Network view: every line and pulse stays inside the Team panel. A line that had to go round other members could
   run down over Waiting for you; the curve's bend points are now held inside the drawing area, and the drawing area
