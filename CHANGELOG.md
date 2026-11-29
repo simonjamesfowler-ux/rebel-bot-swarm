@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+- Member cards at 80% of their size: cards 140px wide (were 176px), 44 to 51px high (were 54 to 64px), pictures 32px
+  (were 40px), smaller gaps, so more members fit on screen (all 26 of a real team in a 1280x720 window). Names, status
+  and tags stay at 10px so they read well. The card shown when the mouse is over a member keeps its size, and the
+  Network view is unchanged.
+
 ## 0.7.1
 - Top bar half the size: OPEN and the buttons beside it are 22px high (were 32px), their icons 11px (were 16px), and the
   figure boxes below (Working, Waiting for you and the rest) 22px high (were 30px). No text is under 11px.
