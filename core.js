@@ -740,7 +740,11 @@ function recruitAll(dir) {
     const av = String(r.default_avatar || e.default_avatar || ""), avPath = av && !/\.\.|^[\\/]|:/.test(av) && /\.(svg|png)$/i.test(av) ? path.join(dir, av) : "";
     const avFile = avPath && fs.existsSync(avPath) ? avPath : "";
     out.push({ id: r.id, number: r.number || e.number || 0, title: r.title || r.id, version: String(r.version || e.version || ""), path: e.path,
-      job: String(r.job || "").replace(/\.$/, ""), model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
+      job: String(r.job || "").replace(/\.$/, ""),
+      // 0.7.3 Recruits 1.0.8: a 2-3 word speciality shown in the + Recruit list; reports_to = the Recruit id this one works under
+      speciality: String(r.speciality || e.speciality || "").replace(/\s+/g, " ").trim().slice(0, 60),
+      reportsTo: RECRUIT_ID.test(String(r.reports_to || e.reports_to || "")) ? String(r.reports_to || e.reports_to) : "",
+      model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
       skills: Array.isArray(r.skills) ? r.skills : [], checks: Array.isArray(r.checks) ? r.checks : [], starterLessons: Array.isArray(r.starter_lessons) ? r.starter_lessons.length : 0,
       colour: /^#[0-9a-f]{6}$/i.test(r.default_colour || "") ? r.default_colour.toLowerCase() : "", avatar: avFile ? "recruit" : "style:" + (RECRUIT_STYLE[r.id] || "crew"), avatarFile: avFile,
       accounts: Array.isArray(r.accounts) ? r.accounts : (RECRUIT_ACCOUNTS[r.id] || []),

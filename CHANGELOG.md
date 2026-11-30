@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.3
+- **Fit** (Network view): a small button beside **Arrange**. One click makes the whole team, its cards and lines,
+  smaller so all of it shows in the Team panel without scrolling, centred, with a small margin. It only makes the
+  drawing smaller, never larger, and a team that already fits stays at full size. The card shown when the mouse is
+  over a member keeps its size. Fit stays on until you click it again, and it fits again when the window changes size.
+  **Arrange** still works while Fit is on.
+- Recruits 1.0.8: 10 new Recruits to choose from (Swarm Architect, Outside Attacks and Inside Breakages Specialists
+  under the Security Expert, Design Checker, Team Teacher, CAD Developer, CAD Drawings Drafter, Structural Calculations
+  Checker, Catalogue and Pricing Specialist, Trade Parts Buyer), none preinstalled. Every Recruit shows a short
+  speciality. Proven lessons added to the Security Expert, Senior Engineer, Architect and Concept and Design.
+- When a Recruit works under another Recruit you already have (the two Security Specialists under the Security
+  Expert), Commission puts it in that member's team to start with.
+
 ## 0.7.2
 - Member cards at 80% of their size: cards 140px wide (were 176px), 44 to 51px high (were 54 to 64px), pictures 32px
   (were 40px), smaller gaps, so more members fit on screen (all 26 of a real team in a 1280x720 window). Names, status

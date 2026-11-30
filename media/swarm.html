@@ -168,6 +168,8 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
 .netctl button{height:22px;padding:0 8px;font-size:11px;line-height:20px;border-radius:5px;background:transparent}.netctl button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .netctl .lnk{border:0;padding:0 2px;color:var(--accent);text-decoration:underline}.netctl .lnk[hidden]{display:none}
 #cards.grid.net.arr{background-image:radial-gradient(circle,color-mix(in srgb,var(--line) 80%,transparent) 1px,transparent 1.5px);background-size:10px 10px;outline:1px dashed var(--line);outline-offset:-1px}
+#teamwrap.fit{transform-origin:0 0}
+.mk-card h4 .spec{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap}   /* 0.7.3 Recruit speciality, small and quiet */   /* 0.7.3 Fit: the whole drawing scaled from its top left corner */
 #cards.grid.net.arr .card{cursor:grab;touch-action:none}#cards.grid.net.arr .card.drag{cursor:grabbing;z-index:5}
 /* 0.7.2 member cards at 80% (card view only; the hover card and Network view keep their sizes); text held at a 10px floor */
 #cards.grid:not(.net){grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px}
@@ -180,7 +182,7 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
 <div class="stats" id="stats" aria-label="Summary"></div>
 <main>
  <div>
-  <section class="panel"><h2>Team <label class="toggle"><input type="checkbox" id="netview"> Network view</label><span class="netctl" id="netctl" hidden><button type="button" id="arrbtn" aria-pressed="false" title="Arrange: drag the members to new places (they snap to a 10px grid). Click again to stop.">Arrange</button><button type="button" class="lnk" id="arrreset" title="Back to the tidy layout: the leader in the middle, each team around its lead" hidden>Reset layout</button></span></h2>
+  <section class="panel"><h2>Team <label class="toggle"><input type="checkbox" id="netview"> Network view</label><span class="netctl" id="netctl" hidden><button type="button" id="fitbtn" aria-pressed="false" title="Fit: make the whole team smaller so it all shows in the panel. Click again for full size.">Fit</button><button type="button" id="arrbtn" aria-pressed="false" title="Arrange: drag the members to new places (they snap to a 10px grid). Click again to stop.">Arrange</button><button type="button" class="lnk" id="arrreset" title="Back to the tidy layout: the leader in the middle, each team around its lead" hidden>Reset layout</button></span></h2>
    <div id="teamwrap"><div class="grid" id="cards"></div><svg id="links" aria-hidden="true"></svg></div></section>
   <section class="panel"><h2>Waiting for you</h2><ul class="wait" id="wait"></ul></section>
  </div>
@@ -674,7 +676,7 @@ function drawLinks(){const s=last,now=Date.now(),box=teamwrap.getBoundingClientR
 // NETWORK VIEW: the cards as nodes on a ring (the busiest in the middle ring), lines between them
 function placeNet(ex){const on=netview.checked;cards.classList.toggle("net",on);cards.classList.toggle("tight",on&&cards.clientWidth<640);const cs=[...cards.querySelectorAll(".card")];
  if(!on){for(const c of cs){c.style.left="";c.style.top=""}return}
- const w=cards.clientWidth||600,n=cs.length,top=cards.getBoundingClientRect().top+window.scrollY,fit=window.innerHeight-top-22;   // fill the height that is left
+ const w=cards.clientWidth||600,n=cs.length,top=cards.getBoundingClientRect().top+window.scrollY,fit=fitTight?0:window.innerHeight-top-22;   // fill the height that is left (0.7.3 Fit: no spare height)
  let H=Math.round(Math.max(300,Math.min(Math.max(fit,300),100+n*34))*(1+ex));cards.style.setProperty("--neth",H+"px");
  const ts=last.teams||[];
  if(ts.length){   // 0.7.1 TIDY LAYOUT (Simon, 23 Nov 2026: "no continuity to the layout"): rows, so the chain of command
@@ -707,7 +709,7 @@ function placeNet(ex){const on=netview.checked;cards.classList.toggle("net",on);
 // 0.5.1: push overlapping nodes apart (each measured: picture, name, underline, status); the swarm leader stays put.
 // Returns true when no two nodes overlap. If they cannot fit, layoutNet makes the area taller and tries again.
 function relaxNet(){const W=cards.clientWidth,H=cards.clientHeight,g=8;
- const b=[...cards.querySelectorAll(".card")].map(c=>{const r=c.getBoundingClientRect();return {c,x:parseFloat(c.style.left)||0,y:parseFloat(c.style.top)||0,w:r.width+g,h:r.height+g,rk:c.classList.contains("lead")?3:c.classList.contains("hold")?2:c.classList.contains("pinned")?1:0}}).filter(o=>o.w>g&&o.h>g);
+ const b=[...cards.querySelectorAll(".card")].map(c=>{const r=c.getBoundingClientRect();return {c,x:parseFloat(c.style.left)||0,y:parseFloat(c.style.top)||0,w:r.width/netS+g,h:r.height/netS+g,rk:c.classList.contains("lead")?3:c.classList.contains("hold")?2:c.classList.contains("pinned")?1:0}}).filter(o=>o.w>g&&o.h>g);
  let bad=1;
  for(let it=0;it<300&&bad;it++){bad=0;
   for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j],ox=(p.w+q.w)/2-Math.abs(p.x-q.x),oy=(p.h+q.h)/2-Math.abs(p.y-q.y);
@@ -717,7 +719,27 @@ function relaxNet(){const W=cards.clientWidth,H=cards.clientHeight,g=8;
   for(const o of b){o.x=cl(o.x,o.w/2,Math.max(o.w/2,W-o.w/2));o.y=cl(o.y,o.h/2,Math.max(o.h/2,H-o.h/2))}}
  for(const o of b){o.c.style.left=o.x+"px";o.c.style.top=o.y+"px"}
  return !bad}
-function layoutNet(){netCtl();if(dragC)return;for(let k=0;k<12;k++){placeNet(k*.2);applySaved();if(!netview.checked||relaxNet())return}}
+function layoutRun(){for(let k=0;k<12;k++){placeNet(k*.2);applySaved();if(!netview.checked||relaxNet())return}}
+// 0.7.3 FIT (Simon, 30 Nov 2026: "a fit option where the agents swarm fits into the panel visible on the screen"): when
+// the team is taller than the height left in the window, the team is laid out again in a wider area (width / s) with
+// no spare room between the rows, and the whole drawing (cards and lines) is drawn at scale s, so it fills the panel's
+// width and all of it shows. s is the largest that fits (a few trial layouts; kept until the size or the team changes).
+// Never larger than full size. Places set with Arrange are fractions of the area, so they keep their order. The hover
+// card is outside, so it keeps its size. Positions stay in full-size units: anything reading a screen rect divides by netS.
+let netS=1,fitAvail=0,fitTight=false,fitOn=false,fitKey="",fitLast=1;try{fitOn=localStorage.getItem("rbs.fit")==="1"}catch(e){}
+function fitClear(){netS=1;fitTight=false;teamwrap.classList.remove("fit");teamwrap.style.width=teamwrap.style.transform=teamwrap.style.marginLeft=teamwrap.style.marginBottom=""}
+function layoutNet(){netCtl();if(dragC)return;fitClear();
+ if(!fitOn||!netview.checked){layoutRun();return}
+ const W=teamwrap.clientWidth,top=teamwrap.getBoundingClientRect().top+window.scrollY;fitAvail=Math.max(120,window.innerHeight-top-22);   // the same bottom margin as the normal layout
+ const key=[W,fitAvail,[...cards.querySelectorAll(".card")].map(c=>c.dataset.id+":"+c.offsetWidth+"x"+c.offsetHeight).join(","),JSON.stringify(savedPos())].join("|");
+ const at=s=>{netS=s;teamwrap.classList.add("fit");teamwrap.style.width=((W-16)/s).toFixed(1)+"px";teamwrap.style.marginLeft="8px";teamwrap.style.transform=`scale(${s.toFixed(4)})`;layoutRun();return cards.clientHeight*s<=fitAvail+.5};
+ const done=()=>{teamwrap.style.marginBottom=(-(cards.clientHeight*(1-netS))).toFixed(1)+"px"};   // the panel ends where the drawing ends
+ if(key===fitKey){if(fitLast<1){at(fitLast);done()}else layoutRun();return}
+ fitKey=key;fitLast=1;layoutRun();if(cards.clientHeight<=fitAvail+.5)return;   // it fits already: full size, nothing changes
+ fitTight=true;let lo=Math.min(.99,fitAvail/cards.clientHeight),hi=1;
+ while(!at(lo)&&lo>.1){hi=lo;lo=Math.max(.1,lo*.8)}   // a size that fits ...
+ for(let k=0;k<6;k++){const m=(lo+hi)/2;if(at(m))lo=m;else hi=m}   // ... then the largest that fits
+ at(lo);fitLast=lo;done()}
 // 0.7.1 ARRANGE: one click turns it on (cards can be dragged, they snap to a 10px grid and stay inside the panel, the
 // lines follow), one click turns it off (nothing moves by accident). Positions are fractions of the drawing area, saved
 // per user by the extension (layout.json beside members.json, so an upgrade keeps them). Reset layout = the tidy layout.
@@ -735,13 +757,15 @@ function arrSave(){const W=cards.clientWidth||1,H=cards.clientHeight||1,pos={};
  for(const c of cards.querySelectorAll(".card"))if(c.dataset.id)pos[c.dataset.id]=[+(parseFloat(c.style.left)/W).toFixed(4),+(parseFloat(c.style.top)/H).toFixed(4)].map(x=>cl(x,0,1));
  layoutLocal=pos;if(VS)VS.postMessage({type:"saveLayout",view:last.view||"",pos});for(const c of cards.querySelectorAll(".card"))c.classList.toggle("pinned",!!pos[c.dataset.id]);netCtl()}
 arrbtn.addEventListener("click",()=>arrSet(!arrOn));
+const fitbtn=document.getElementById("fitbtn");fitbtn.setAttribute("aria-pressed",fitOn?"true":"false");
+fitbtn.addEventListener("click",()=>{fitOn=!fitOn;fitbtn.setAttribute("aria-pressed",fitOn?"true":"false");try{localStorage.setItem("rbs.fit",fitOn?"1":"0")}catch(e){}hovHide();links._h="";layoutNet();drawLinks()});
 arrreset.addEventListener("click",()=>{layoutLocal={};if(VS)VS.postMessage({type:"saveLayout",view:last.view||"",pos:{}});links._h="";layoutNet();drawLinks();toast("Tidy layout back.")});
 for(const ev of ["click","mouseover","focusin"])cards.addEventListener(ev,e=>{if(arrOn&&netview.checked&&e.target.closest(".card")){e.stopImmediatePropagation();if(ev==="click")e.preventDefault()}},true);   // arranging: no detail panel, no hover card
 cards.addEventListener("pointerdown",e=>{if(!arrOn||!netview.checked||e.button>0)return;const c=e.target.closest(".card");if(!c||e.target.closest("button"))return;
- e.preventDefault();hovHide();const r=cards.getBoundingClientRect();dragC=c;dragMoved=false;dragAt=[e.clientX,e.clientY];dragOff=[e.clientX-r.left-parseFloat(c.style.left),e.clientY-r.top-parseFloat(c.style.top)];
+ e.preventDefault();hovHide();const r=cards.getBoundingClientRect();dragC=c;dragMoved=false;dragAt=[e.clientX,e.clientY];dragOff=[(e.clientX-r.left)/netS-parseFloat(c.style.left),(e.clientY-r.top)/netS-parseFloat(c.style.top)];   // 0.7.3 /netS: full-size units in Fit
  try{c.setPointerCapture(e.pointerId)}catch(x){}c.classList.add("drag")});
 cards.addEventListener("pointermove",e=>{if(!dragC)return;if(Math.abs(e.clientX-dragAt[0])+Math.abs(e.clientY-dragAt[1])>3)dragMoved=true;if(!dragMoved)return;
- const r=cards.getBoundingClientRect();arrPlace(dragC,e.clientX-r.left-dragOff[0],e.clientY-r.top-dragOff[1])});
+ const r=cards.getBoundingClientRect();arrPlace(dragC,(e.clientX-r.left)/netS-dragOff[0],(e.clientY-r.top)/netS-dragOff[1])});
 const arrDrop=c=>{c.classList.add("hold");relaxNet();c.classList.remove("hold");links._h="";drawLinks();arrSave()};   // a card dropped on another pushes that one aside; what is saved is what shows
 const dragEnd=()=>{if(!dragC)return;const c=dragC;c.classList.remove("drag");dragC=null;if(dragMoved)arrDrop(c)};
 cards.addEventListener("pointerup",dragEnd);cards.addEventListener("pointercancel",dragEnd);
@@ -840,7 +864,7 @@ function recMsg(ok,t){const p=document.getElementById("recmsg");p.textContent=t;
 function recView(list){document.getElementById("reclist").hidden=!list;document.getElementById("reccomm").hidden=list;document.getElementById("recback").hidden=list;document.getElementById("recgo").hidden=list;
  document.getElementById("rectitle").textContent=list?"Recruit a team member":"Commission: "+(recSel?recSel.title:"")}
 function recOpen(){const rs=last.recruits||[];recSel=null;
- recgrid.innerHTML=rs.map((r,i)=>`<button type="button" class="mk-card" data-r="${i}"><div class="t">${avatar({name:r.title,job:r.job,colour:r.colour||"#5577aa",status:"ready",style:r.avatarUrl?"":String(r.avatar||"").replace(/^style:/,""),pic:r.avatarUrl||""})}<div><h4>${esc(r.title)}</h4><div class="m">${esc(cap(r.model))} · ${esc(r.effort)}${r.modelNote&&/helper/i.test(r.modelNote)?" · helpers":""}</div></div></div>`+
+ recgrid.innerHTML=rs.map((r,i)=>`<button type="button" class="mk-card" data-r="${i}"><div class="t">${avatar({name:r.title,job:r.job,colour:r.colour||"#5577aa",status:"ready",style:r.avatarUrl?"":String(r.avatar||"").replace(/^style:/,""),pic:r.avatarUrl||""})}<div><h4>${esc(r.title)}${r.speciality?` <span class="spec">${esc(r.speciality)}</span>`:""}</h4><div class="m">${esc(cap(r.model))} · ${esc(r.effort)}${r.modelNote&&/helper/i.test(r.modelNote)?" · helpers":""}</div></div></div>`+
   `<p>${esc(r.job)}.</p><div class="mk-chips">${(r.skills||[]).map(x=>`<span>${esc(x)}</span>`).join("")}<span>${r.starterLessons||0} starter lessons</span></div>${(r.accounts||[]).length?`<div class="mk-need">Can use: ${esc(r.accounts.map(a=>a.label).join(", "))}</div>`:""}</button>`).join("")+
   `<button type="button" class="mk-card own" id="recown"><h4>+ Make your own</h4><p>Describe the member and its job: your coordinator sets it up.</p></button>`;
  if(!rs.length)recgrid.insertAdjacentHTML("afterbegin",'<p class="mk-sub">No Recruits are packaged in this version.</p>');
@@ -855,6 +879,7 @@ function recPick(r){recSel=r;recAv=r.avatar||"auto";recCol=r.colour||REC_COLS[0]
  const nm=document.getElementById("recname");nm.value="";document.getElementById("recnamemsg").textContent="Type a name, for example Red-3.";
  document.getElementById("recmodel").value=r.model;document.getElementById("receffort").value=r.effort;document.getElementById("recmodelnote").textContent=r.modelNote||"";
  const ts=last.allTeams||[];document.getElementById("recteam").innerHTML=`<option value="">No team</option>`+ts.map(t=>`<option>${esc(t)}</option>`).join("");if(ts.length)document.getElementById("recteam").value=ts[0];
+ const up=r.reportsTo&&(last.members||[]).find(m=>String(m.recruit||"").split("@")[0]===r.reportsTo&&m.team&&ts.includes(m.team));if(up)document.getElementById("recteam").value=up.team;   // 0.7.3 reports_to: the team of the member it works under
  document.getElementById("recsw").innerHTML=[...new Set([r.colour].concat(REC_COLS))].filter(Boolean).map(c=>`<button type="button" role="radio" aria-checked="${c===recCol}" aria-label="Colour ${c}" class="${c===recCol?"sel":""}" style="background:${c}" data-c="${c}"></button>`).join("");
  document.getElementById("recacc").innerHTML=(r.accounts||[]).length?r.accounts.map(a=>`<div class="mk-acc"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600"><input type="checkbox" class="recacc" value="${esc(a.id)}" checked style="width:auto;height:auto"> ${esc(a.label)}</label><span>${esc(a.why)}</span><span class="s">without it: ${esc(a.without)}</span><button type="button" class="recconn" data-l="${esc(a.label)}">Connect…</button></div>`).join("")+
   `<p class="mk-sub">Ticked accounts show as "needs …" on the card until you connect them in Claude Code. Nothing about an account is stored in the agent file, its brain or the Recruit.</p>`:`<p class="mk-sub">This Recruit needs no account.</p>`;

@@ -6,7 +6,7 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.2:** member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.7.3:** **Fit** in the Network view makes the whole team smaller so all of it shows in the panel. Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -74,6 +74,10 @@ stays inside the panel) or use the arrow keys, and the lines follow. Click **Arr
 by accident. Your places are saved for you (`layout.json` beside `members.json`, kept through upgrades), one set per
 team view. **Reset layout** goes back to the tidy layout. **Save team** includes your places, and **Restore team**
 puts them back.
+
+Click **Fit** to make the whole team, cards and lines, smaller so all of it shows in the panel without scrolling. It
+never makes the drawing larger, and the card shown when the mouse is over a member keeps its size. Click **Fit** again
+for full size.
 
 ## Hover a card
 
