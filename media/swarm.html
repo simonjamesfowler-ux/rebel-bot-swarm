@@ -724,8 +724,8 @@ function layoutRun(){for(let k=0;k<12;k++){placeNet(k*.2);applySaved();if(!netvi
 // the team is taller than the height left in the window, the team is laid out again in a wider area (width / s) with
 // no spare room between the rows, and the whole drawing (cards and lines) is drawn at scale s, so it fills the panel's
 // width and all of it shows. s is the largest that fits (a few trial layouts; kept until the size or the team changes).
-// Never larger than full size. Places set with Arrange are fractions of the area, so they keep their order. The hover
-// card is outside, so it keeps its size. Positions stay in full-size units: anything reading a screen rect divides by netS.
+// A small team is drawn larger, up to 1.5 times (Simon, 30 Nov 2026: "Also bigger, up to 1.5x"). Places set with
+// Arrange are fractions of the area, so they keep their order. The hover card is outside, so it keeps its size. Positions stay in full-size units: anything reading a screen rect divides by netS.
 let netS=1,fitAvail=0,fitTight=false,fitOn=false,fitKey="",fitLast=1;try{fitOn=localStorage.getItem("rbs.fit")==="1"}catch(e){}
 function fitClear(){netS=1;fitTight=false;teamwrap.classList.remove("fit");teamwrap.style.width=teamwrap.style.transform=teamwrap.style.marginLeft=teamwrap.style.marginBottom=""}
 function layoutNet(){netCtl();if(dragC)return;fitClear();
@@ -734,11 +734,14 @@ function layoutNet(){netCtl();if(dragC)return;fitClear();
  const key=[W,fitAvail,[...cards.querySelectorAll(".card")].map(c=>c.dataset.id+":"+c.offsetWidth+"x"+c.offsetHeight).join(","),JSON.stringify(savedPos())].join("|");
  const at=s=>{netS=s;teamwrap.classList.add("fit");teamwrap.style.width=((W-16)/s).toFixed(1)+"px";teamwrap.style.marginLeft="8px";teamwrap.style.transform=`scale(${s.toFixed(4)})`;layoutRun();return cards.clientHeight*s<=fitAvail+.5};
  const done=()=>{teamwrap.style.marginBottom=(-(cards.clientHeight*(1-netS))).toFixed(1)+"px"};   // the panel ends where the drawing ends
- if(key===fitKey){if(fitLast<1){at(fitLast);done()}else layoutRun();return}
- fitKey=key;fitLast=1;layoutRun();if(cards.clientHeight<=fitAvail+.5)return;   // it fits already: full size, nothing changes
- fitTight=true;let lo=Math.min(.99,fitAvail/cards.clientHeight),hi=1;
- while(!at(lo)&&lo>.1){hi=lo;lo=Math.max(.1,lo*.8)}   // a size that fits ...
+ if(key===fitKey){if(fitLast!==1){fitTight=true;at(fitLast);done()}else layoutRun();return}
+ fitKey=key;fitLast=1;layoutRun();let lo,hi;
+ if(cards.clientHeight<=fitAvail+.5){fitTight=true;   // it fits at full size: try larger, up to 1.5
+  if(at(1.5)){fitLast=1.5;done();return}lo=1;hi=1.5}
+ else{fitTight=true;lo=Math.min(.99,fitAvail/cards.clientHeight);hi=1;
+  while(!at(lo)&&lo>.1){hi=lo;lo=Math.max(.1,lo*.8)}}   // a size that fits ...
  for(let k=0;k<6;k++){const m=(lo+hi)/2;if(at(m))lo=m;else hi=m}   // ... then the largest that fits
+ if(lo===1){fitClear();layoutRun();return}   // not even a little larger: the normal layout, nothing changes
  at(lo);fitLast=lo;done()}
 // 0.7.1 ARRANGE: one click turns it on (cards can be dragged, they snap to a 10px grid and stay inside the panel, the
 // lines follow), one click turns it off (nothing moves by accident). Positions are fractions of the drawing area, saved

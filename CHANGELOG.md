@@ -2,9 +2,8 @@
 
 ## 0.7.3
 - **Fit** (Network view): a small button beside **Arrange**. One click makes the whole team, its cards and lines,
-  smaller so all of it shows in the Team panel without scrolling, centred, with a small margin. It only makes the
-  drawing smaller, never larger, and a team that already fits stays at full size. The card shown when the mouse is
-  over a member keeps its size. Fit stays on until you click it again, and it fits again when the window changes size.
+  smaller so all of it shows in the Team panel without scrolling, with a small margin. A small team is made larger to
+  fill the panel, up to 1.5 times full size. The card shown when the mouse is over a member keeps its size. Fit stays on until you click it again, and it fits again when the window changes size.
   **Arrange** still works while Fit is on.
 - Recruits 1.0.8: 10 new Recruits to choose from (Swarm Architect, Outside Attacks and Inside Breakages Specialists
   under the Security Expert, Design Checker, Team Teacher, CAD Developer, CAD Drawings Drafter, Structural Calculations
