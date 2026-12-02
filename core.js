@@ -944,9 +944,25 @@ function recruitCommission(data, opts) {
         fs.copyFileSync(rec.avatarFile, path.join(avDir, fn), fs.constants.COPYFILE_EXCL); written.push(path.join(avDir, fn)); av = "pic:" + fn; }
     }
     fs.mkdirSync(memDir, { recursive: true });
-    for (const f of fs.readdirSync(path.join(src, "seed"))) {
-      const to = path.join(memDir, f);
-      fs.writeFileSync(to, fill(fs.readFileSync(path.join(src, "seed", f), "utf8")), { encoding: "utf8", flag: "wx" }); written.push(to);
+    // 0.7.4: the seed brain with its folders (Recruits 1.1.0 seed/notes/), and the Recruit's knowledge/ folder (reference
+    // the agent text points to) into <brain>/knowledge/. Every file new ("wx"), never over a file; every folder recorded for undo.
+    const copyTree = (from, to, filled) => {
+      for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+        const p = path.join(from, e.name), q = path.join(to, e.name);
+        if (e.isDirectory()) { if (!fs.existsSync(q)) { fs.mkdirSync(q); written.push({ dir: q }); } copyTree(p, q, filled); }
+        else if (e.isFile()) {
+          if (filled) fs.writeFileSync(q, fill(fs.readFileSync(p, "utf8")), { encoding: "utf8", flag: "wx" });
+          else fs.copyFileSync(p, q, fs.constants.COPYFILE_EXCL);
+          written.push(q);
+        }
+      }
+    };
+    copyTree(path.join(src, "seed"), memDir, true);
+    const know = path.join(src, "knowledge");
+    if (fs.existsSync(know) && fs.statSync(know).isDirectory()) {
+      const kTo = path.join(memDir, "knowledge");
+      if (!fs.existsSync(kTo)) { fs.mkdirSync(kTo); written.push({ dir: kTo }); }
+      copyTree(know, kTo, false);
     }
     // the skills it uses, only when this computer does not have them yet (never over a skill)
     const skillsDir = path.join(opts.claudeDir || CLAUDE, "skills");
@@ -982,8 +998,8 @@ function recruitUndo(u, opts) {
     try { const now = crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex"); if (now === h) fs.unlinkSync(f); else kept.push(path.basename(f)); }
     catch (e) { /* gone already */ }
   }
+  for (const d of (u.dirs || []).slice().reverse()) try { fs.rmdirSync(d); } catch (e) { /* kept: not empty */ }   // deepest first (0.7.4 brain sub-folders)
   try { fs.rmdirSync(u.memDir); } catch (e) { /* not empty: something new was written there */ }
-  for (const d of u.dirs || []) try { fs.rmdirSync(d); } catch (e) { /* kept: not empty */ }
   try { const s = loadSettings(opts.membersFile); if (s[u.id]) { delete s[u.id]; writeMembers(s, opts.membersFile); } } catch (e) { return { ok: false, msg: "Undo: members file not written: " + (e.code || "error") }; }
   return { ok: true, msg: kept.length ? `Undone, except ${kept.join(", ")} (changed since, so kept).` : "Undone: the new member's files are removed." };
 }
