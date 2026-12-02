@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.4
+- Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official
+  docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never
+  films, posts or buys). New Developers starter team.
+- Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity
+  Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new
+  starter teams (Building business, Growing the business).
+- Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law,
+  land and property with the Land Registry, and civil law, with first study notes.
+- Installing a Recruit now copies its notes and knowledge into the new member's brain (before, a Recruit with a notes
+  folder could not be installed, and the Legal Researcher's map of the law was left out).
+
 ## 0.7.3
 - **Fit** (Network view): a small button beside **Arrange**. One click makes the whole team, its cards and lines,
   smaller so all of it shows in the Team panel without scrolling, with a small margin. A small team is made larger to

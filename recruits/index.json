@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -519,9 +519,9 @@
       "id": "legal-researcher",
       "number": 19,
       "title": "Legal Researcher",
-      "speciality": "Law research",
-      "version": "1.0.1",
-      "job": "Finds and quotes the law that applies, from primary sources, explains it in plain words, flags risks, and lists the questions for a solicitor. Research, not legal advice.",
+      "speciality": "Tax, land, civil",
+      "version": "1.1.0",
+      "job": "Finds and quotes the law that applies, from primary sources, explains it in plain words, flags risks, and lists the questions for a solicitor. In depth on UK tax law, land and property law with HM Land Registry practice, and civil disputes. Research, not legal advice.",
       "model": "opus",
       "effort": "high",
       "skills": [
@@ -536,15 +536,15 @@
       "preinstalled": false,
       "role": "",
       "reports_to": "",
-      "path": "legal-researcher/1.0.1"
+      "path": "legal-researcher/1.1.0"
     },
     {
       "id": "tax-accounts",
       "number": 20,
       "title": "Tax and Accounts",
-      "speciality": "Tax and books",
-      "version": "1.0.1",
-      "job": "Tax research and bookkeeping from the user's own files: records, categories, invoices, profit and loss, VAT and CIS working figures, year-end packs and deadlines. Organising and research, not tax or accountancy advice.",
+      "speciality": "HMRC and tax",
+      "version": "1.1.0",
+      "job": "The HMRC specialist: answers UK tax questions from HMRC's own sources, read live, and learns HMRC area by area (Self Assessment, VAT and Making Tax Digital, PAYE, CIS, Corporation Tax, allowances, penalties). Also keeps the books from the user's own files: records, invoices, profit and loss, VAT and CIS working figures, year-end packs and deadlines. Organising and research, not tax or accountancy advice.",
       "model": "opus",
       "effort": "high",
       "skills": [
@@ -558,7 +558,7 @@
       "preinstalled": false,
       "role": "",
       "reports_to": "",
-      "path": "tax-accounts/1.0.1"
+      "path": "tax-accounts/1.1.0"
     },
     {
       "id": "cad-rendering",
@@ -835,6 +835,230 @@
       "role": "",
       "reports_to": "",
       "path": "trade-parts-buyer/1.0.0"
+    },
+    {
+      "id": "planning-building-control",
+      "number": 33,
+      "title": "Planning and Building Control",
+      "speciality": "Planning and regs",
+      "version": "1.0.0",
+      "job": "Researches planning permission and Building Regulations for small building projects: permitted development for outbuildings and extensions, householder applications, lawful development certificates, building notice or full plans, and the Approved Documents. Research and checklists, not professional advice.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "planning-regs",
+        "source-and-cite"
+      ],
+      "default_colour": "#0E7490",
+      "default_avatar": "_avatars/recruit-33.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "planning-building-control/1.0.0"
+    },
+    {
+      "id": "site-safety",
+      "number": 34,
+      "title": "Health and Safety (CDM)",
+      "speciality": "Site safety",
+      "version": "1.0.0",
+      "job": "Construction health and safety research: CDM 2015 duties for clients, designers and contractors, construction phase plans, risk assessments and method statements as drafts, work at height, RIDDOR reporting and asbestos awareness. Research and checklists, not a safety sign-off.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "site-safety",
+        "source-and-cite"
+      ],
+      "default_colour": "#B91C1C",
+      "default_avatar": "_avatars/recruit-34.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "site-safety/1.0.0"
+    },
+    {
+      "id": "estimator-qs",
+      "number": 35,
+      "title": "Estimator and Quantity Surveyor",
+      "speciality": "Job costing",
+      "version": "1.0.0",
+      "job": "Costs building jobs from the user's own price lists: takeoffs, labour and material build-ups, waste factors, margin and markup, variations and daywork records. Working figures for the user to check, not a fixed price.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "job-costing",
+        "catalogue-pricing",
+        "source-and-cite"
+      ],
+      "default_colour": "#A16207",
+      "default_avatar": "_avatars/recruit-35.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "catalogue-pricing",
+      "path": "estimator-qs/1.0.0"
+    },
+    {
+      "id": "insurance-warranties",
+      "number": 36,
+      "title": "Insurance and Warranties",
+      "speciality": "Cover and claims",
+      "version": "1.0.0",
+      "job": "Keeps a small business's insurance and warranties in order: employers' and public liability, contract works, structural and latent defect warranties, renewals, and claim files. Research and checklists, not insurance advice.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "insurance-cover",
+        "source-and-cite"
+      ],
+      "default_colour": "#1D4ED8",
+      "default_avatar": "_avatars/recruit-36.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "insurance-warranties/1.0.0"
+    },
+    {
+      "id": "grants-funding",
+      "number": 37,
+      "title": "Grants and Funding",
+      "speciality": "Grants and funding",
+      "version": "1.0.0",
+      "job": "Finds grants and funding a small business may be eligible for (public grants, Innovate UK competitions, local growth support) and explains R&D tax relief rules, with eligibility checklists and closing dates. Research and checklists, never applications.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "grants-research",
+        "source-and-cite"
+      ],
+      "default_colour": "#047857",
+      "default_avatar": "_avatars/recruit-37.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "grants-funding/1.0.0"
+    },
+    {
+      "id": "marketing-social",
+      "number": 38,
+      "title": "Marketing and Social",
+      "speciality": "Marketing and social",
+      "version": "1.0.0",
+      "job": "Drafts marketing for a small business: social posts, case studies, review requests, emails and ads, checked against the advertising codes, consumer law and email consent rules. Drafts only; the user posts.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "marketing-rules",
+        "source-and-cite"
+      ],
+      "default_colour": "#C026D3",
+      "default_avatar": "_avatars/recruit-38.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "marketing-social/1.0.0"
+    },
+    {
+      "id": "javascript-developer",
+      "number": 39,
+      "title": "JavaScript Developer",
+      "speciality": "JavaScript code",
+      "version": "1.0.0",
+      "job": "Writes and fixes JavaScript in depth: browser modules, async code and the DOM, Node scripts and tests, accessible interactive widgets, and front-end security. A language specialist: the Software Developer builds whole features; this one goes deep on the JavaScript.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "javascript-dev",
+        "code-check",
+        "guard-discipline"
+      ],
+      "default_colour": "#EAB308",
+      "default_avatar": "_avatars/recruit-39.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "senior-engineer",
+      "path": "javascript-developer/1.0.0"
+    },
+    {
+      "id": "html-css-developer",
+      "number": 40,
+      "title": "HTML and CSS Developer",
+      "speciality": "HTML and CSS",
+      "version": "1.0.0",
+      "job": "Writes and fixes HTML and CSS in depth: semantic markup, forms, WCAG 2.2 AA, responsive layout with flex, grid, container queries and clamp(), the cascade and @layer, print styles and cache-busting, measured on rendered pages. A language specialist: the Front-end Developer owns page layout and user experience; the Web Designer owns whole sites.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "html-css-dev",
+        "code-check"
+      ],
+      "default_colour": "#E34F26",
+      "default_avatar": "_avatars/recruit-40.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "senior-engineer",
+      "path": "html-css-developer/1.0.0"
+    },
+    {
+      "id": "python-developer",
+      "number": 41,
+      "title": "Python Developer",
+      "speciality": "Python code",
+      "version": "1.0.0",
+      "job": "Writes and fixes Python scripts and small tools in depth: venv and requirements, pathlib and text encodings, sqlite3, argparse command-line scripts, tests, typing and logging, and the Windows traps (code pages, line endings). A language specialist: the Software Developer builds whole features; this one goes deep on the Python.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "python-dev",
+        "code-check",
+        "guard-discipline"
+      ],
+      "default_colour": "#3776AB",
+      "default_avatar": "_avatars/recruit-41.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "senior-engineer",
+      "path": "python-developer/1.0.0"
+    },
+    {
+      "id": "video-director",
+      "number": 42,
+      "title": "Video Director",
+      "speciality": "Video production",
+      "version": "1.0.0",
+      "job": "Plans and directs video for a small business: brief to script and storyboard, shot lists, framing, light and sound on a phone or small kit, interviews and B-roll, the edit (edit lists, ffmpeg commands, captions, loudness), platform formats, thumbnails and titles, and the rules on music, people and ads. Drafts and plans only; the user films, edits and posts.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "video-production",
+        "marketing-rules",
+        "source-and-cite"
+      ],
+      "default_colour": "#DC2626",
+      "default_avatar": "_avatars/recruit-42.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "video-director/1.0.0"
     }
   ],
   "starter_teams": [
@@ -923,6 +1147,42 @@
         "security-expert"
       ],
       "why": "Research, not advice: the Legal Researcher checks the law, Tax and Accounts keeps the books and deadlines, and the Security Expert brings incidents that need a legal check."
+    },
+    {
+      "area": "Building business",
+      "lead": "estimator-qs",
+      "recruits": [
+        "estimator-qs",
+        "planning-building-control",
+        "site-safety",
+        "insurance-warranties",
+        "catalogue-pricing"
+      ],
+      "why": "The Estimator costs each job from the price lists; Planning and Building Control checks the permissions, Health and Safety the site duties, and Insurance the cover; Catalogue and Pricing keeps the price lists."
+    },
+    {
+      "area": "Growing the business",
+      "lead": "marketing-social",
+      "recruits": [
+        "marketing-social",
+        "video-director",
+        "grants-funding",
+        "web-designer",
+        "tax-accounts"
+      ],
+      "why": "Marketing drafts the posts and ads within the rules, the Video Director plans and edits the videos, Grants finds funding, the Web Designer builds the site, and Tax and Accounts keeps HMRC and the books right."
+    },
+    {
+      "area": "Developers",
+      "lead": "senior-engineer",
+      "recruits": [
+        "senior-engineer",
+        "javascript-developer",
+        "html-css-developer",
+        "python-developer",
+        "qa-test"
+      ],
+      "why": "Language specialists for JavaScript, HTML and CSS, and Python write the code; the Senior Engineer reviews it first and QA keeps the tests honest."
     },
     {
       "area": "Personal admin",
