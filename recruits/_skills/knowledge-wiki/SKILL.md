@@ -17,4 +17,4 @@ description: "Use when the user has set a wiki or knowledge folder: read it for 
 - Grow a starter wiki one page at a time: propose each new page or section text to the user, and write it only after the user's yes for that page.
 - Good first pages: the team (who does what), how jobs are briefed and checked, and the lessons proven so far.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

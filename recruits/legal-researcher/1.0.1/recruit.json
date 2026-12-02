@@ -2,9 +2,11 @@
   "id": "legal-researcher",
   "number": 19,
   "title": "Legal Researcher",
+  "speciality": "Law research",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Finds and quotes the law that applies, from primary sources, explains it in plain words, flags risks, and lists the questions for a solicitor. Research, not legal advice.",
+  "reports_to": "",
   "model": "opus",
   "effort": "high",
   "skills": [

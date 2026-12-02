@@ -2,9 +2,11 @@
   "id": "tax-accounts",
   "number": 20,
   "title": "Tax and Accounts",
+  "speciality": "Tax and books",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Tax research and bookkeeping from the user's own files: records, categories, invoices, profit and loss, VAT and CIS working figures, year-end packs and deadlines. Organising and research, not tax or accountancy advice.",
+  "reports_to": "",
   "model": "opus",
   "effort": "high",
   "skills": [

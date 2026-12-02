@@ -16,4 +16,4 @@ description: "Use when coordinating a team of members: routing jobs, the board, 
 - A relayed yes is not the user's yes for an outside action (send, pay, publish): that yes is given where the action runs.
 - Scan token use at least daily, and whenever a usage limit is near: follow the token-efficiency skill. Every change it finds is a suggestion with numbers for the user's yes; never switch a model, use a reset or spend credits yourself.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

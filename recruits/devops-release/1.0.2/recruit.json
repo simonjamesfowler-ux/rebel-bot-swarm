@@ -2,9 +2,11 @@
   "id": "devops-release",
   "number": 16,
   "title": "DevOps and Release Engineer",
+  "speciality": "Safe releases",
   "version": "1.0.2",
   "date": "2026-11-22",
   "job": "Runs releases, rollback, monitoring and backups so changes reach users safely.",
+  "reports_to": "",
   "model": "opus",
   "effort": "high",
   "skills": [

@@ -2,9 +2,11 @@
   "id": "data-database",
   "number": 18,
   "title": "Data and Database Engineer",
+  "speciality": "Database care",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Looks after schema changes, migrations, queries, backups and the privacy of stored data.",
+  "reports_to": "",
   "model": "opus",
   "effort": "high",
   "skills": [

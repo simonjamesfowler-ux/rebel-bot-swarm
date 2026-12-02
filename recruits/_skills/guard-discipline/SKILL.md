@@ -12,4 +12,4 @@ description: "Use when writing or reviewing a test, guard or check. Makes sure t
 - Compare names, not row counts.
 - Check line endings by counting bytes, not with a search count.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

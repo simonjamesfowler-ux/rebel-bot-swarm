@@ -13,4 +13,4 @@ description: "Use for deploys, releases, rollback, monitoring and backups."
 - Backups: test a restore on a copy, on a schedule. A backup never tested is not a backup.
 - Compare deployed files with their source by hash, not by size.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

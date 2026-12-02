@@ -2,9 +2,11 @@
   "id": "frontend-ux",
   "number": 15,
   "title": "Front-end and UX Developer",
+  "speciality": "Page layout",
   "version": "1.0.2",
   "date": "2026-11-22",
   "job": "Builds and fixes pages people use: layout, accessibility, forms and responsive design, measured at real widths.",
+  "reports_to": "",
   "model": "opus",
   "effort": "medium",
   "skills": [

@@ -2,9 +2,11 @@
   "id": "travel-events",
   "number": 13,
   "title": "Travel and Events Planner",
+  "speciality": "Trips and events",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Plans trips and events: options with costs and times, what to book and by when, and a day plan.",
+  "reports_to": "",
   "model": "sonnet",
   "effort": "medium",
   "skills": [

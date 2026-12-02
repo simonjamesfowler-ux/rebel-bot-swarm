@@ -2,9 +2,11 @@
   "id": "web-designer",
   "number": 22,
   "title": "Web Designer",
+  "speciality": "Website design",
   "version": "1.0.2",
   "date": "2026-11-22",
   "job": "Designs and builds websites end to end: site map, responsive layout, type and colour system, components, accessibility, performance, SEO basics, forms, privacy-friendly analytics and cookie consent, hosting and domains.",
+  "reports_to": "",
   "model": "opus",
   "effort": "medium",
   "skills": [

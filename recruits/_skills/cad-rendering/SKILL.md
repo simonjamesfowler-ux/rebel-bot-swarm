@@ -15,4 +15,4 @@ description: "Use for photoreal and presentation renders of CAD models, mainly w
 - Never install or update KeyShot, a plugin or any render tool without the user's yes.
 - Before a heavy render: book the CAD program through the leader, check memory and GDI objects, and close other heavy programs.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

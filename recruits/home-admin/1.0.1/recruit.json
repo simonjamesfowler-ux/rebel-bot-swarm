@@ -2,9 +2,11 @@
   "id": "home-admin",
   "number": 12,
   "title": "Home Admin",
+  "speciality": "Household admin",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Keeps household admin in order: bills, renewals, warranties, insurance, documents and reminders.",
+  "reports_to": "",
   "model": "sonnet",
   "effort": "medium",
   "skills": [

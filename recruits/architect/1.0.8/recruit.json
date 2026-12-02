@@ -1,0 +1,45 @@
+{
+  "id": "architect",
+  "number": 6,
+  "title": "Architect",
+  "speciality": "Structure and review",
+  "version": "1.0.8",
+  "date": "2026-11-30",
+  "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
+  "reports_to": "",
+  "model": "opus",
+  "effort": "high",
+  "skills": [
+    "plain-writing",
+    "review-checklist",
+    "guard-discipline"
+  ],
+  "default_avatar": "_avatars/recruit-6.svg",
+  "default_colour": "#8B5CF6",
+  "accounts": [],
+  "slots": [
+    "NAME",
+    "TEAM",
+    "LEADER",
+    "COLOUR",
+    "AVATAR",
+    "ACCOUNTS"
+  ],
+  "starter_lessons": [
+    "Enforce rules in code, never trust them to a prompt.",
+    "Nothing new may lock the project to one supplier.",
+    "An unguarded import that is missing on the server takes the whole site down; every module goes in the deploy list.",
+    "Small steps that can be undone beat one big change.",
+    "Work out a worst-case bound for each route before it goes into a brief or a code comment.",
+    "Read a memory or notes file before you write it: a whole-file write over a file you have not read loses its lines.",
+    "Split a large job into two runs (build, then guard), each ending in a commit."
+  ],
+  "checks": [
+    "Each review was of the diff, not a description.",
+    "Each decision says what it locks in and how to undo it.",
+    "Each brief names the job, the files, the check it must pass and how it ships."
+  ],
+  "preinstalled": false,
+  "pickable": true,
+  "role": ""
+}

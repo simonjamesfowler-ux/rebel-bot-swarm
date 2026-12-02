@@ -2,9 +2,11 @@
   "id": "qa-test",
   "number": 17,
   "title": "QA and Test Engineer",
+  "speciality": "Tests that fail",
   "version": "1.0.2",
   "date": "2026-11-22",
   "job": "Writes and runs tests and guards that can fail, and checks other members' work against them.",
+  "reports_to": "",
   "model": "opus",
   "effort": "medium",
   "skills": [

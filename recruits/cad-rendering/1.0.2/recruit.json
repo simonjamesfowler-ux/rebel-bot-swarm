@@ -2,9 +2,11 @@
   "id": "cad-rendering",
   "number": 21,
   "title": "CAD Visualisation and Rendering Artist",
+  "speciality": "CAD renders",
   "version": "1.0.2",
   "date": "2026-11-22",
   "job": "Photoreal and presentation renders of CAD models, mainly in KeyShot: materials, lighting, cameras, turntables, animations, exploded and section views, and customer-ready presentation sheets.",
+  "reports_to": "",
   "model": "opus",
   "effort": "medium",
   "skills": [

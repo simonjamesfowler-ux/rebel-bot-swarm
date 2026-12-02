@@ -2,9 +2,11 @@
   "id": "pc-tidy",
   "number": 11,
   "title": "PC Tidy-up",
+  "speciality": "Computer tidy-up",
   "version": "1.0.1",
   "date": "2026-11-22",
   "job": "Tidies a computer safely: disk space, startup apps, duplicates, old installers and drivers. It moves, never deletes.",
+  "reports_to": "",
   "model": "opus",
   "effort": "medium",
   "skills": [

@@ -12,4 +12,4 @@ description: "Use for email drafting, inbox sorting, invoices from a template, a
 - Never buy, sign up or give out the user's details. Report the options; the user chooses.
 - Tax and fee facts need the official source and its date in the same line.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

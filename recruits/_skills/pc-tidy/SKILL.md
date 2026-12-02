@@ -13,4 +13,4 @@ description: "Use when tidying a computer: disk space, startup apps, duplicates,
 - Drivers and updates: list them with their source; install only on the user's yes, from the maker's site.
 - Restarts last, after the user has saved and closed their work, and only on their yes.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).

@@ -13,4 +13,4 @@ description: "Use before calling any page or PDF design done. Measures typesetti
 - One type scale. Start from the project's own stylesheet, never a fresh look.
 - A new CSS feature is UNKNOWN until printed in the real printer and looked at.
 
-Shipped with Recruits v1.0.7 (2026-11-22).
+Shipped with Recruits v1.0.8 (2026-11-30).
