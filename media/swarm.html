@@ -152,7 +152,7 @@ header .slot{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-over
 #botdlg{width:min(640px,94vw)}.botwrap{padding:12px 14px}.botwrap h3{margin:0 0 4px}.botcols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.botdrop{position:relative;width:300px;max-width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none}.botdrop:focus-visible{outline:2px solid var(--accent)}.botdrop.over{border-color:var(--accent)}#botcv{width:100%;height:100%;display:block;cursor:move}#botempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}#botempty[hidden]{display:none}.botrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:12px}.botsmall{font-size:11.5px;margin:4px 0 0;max-width:300px}.botright{flex:1;min-width:200px}.botprev{width:150px;height:150px}.botprev svg{width:150px;height:150px}.botctl{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px;font-size:12px}.botctl label{display:flex;gap:6px;align-items:center}.botctl input[type=color]{width:42px;height:26px;padding:0;border:1px solid var(--line)}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:8px;background:var(--work,#2e9d5b);color:#fff;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.toast.bad{background:var(--wait,#c0392b)}.toast[hidden]{display:none}
 .tokhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.toktotal{font-size:13px;margin-bottom:6px}.tokrow .md{margin-left:5px;padding:0 4px;border-radius:5px;font-size:10.5px;color:var(--muted);border:1px solid var(--line)}.tokrow{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.6em;gap:6px;align-items:center;padding:2px 0}.tokrow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tokrow .v{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.tokbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}.tokbar i{display:block;height:100%;background:var(--btn)}.tokrow.unk .v{grid-column:2/4;color:var(--muted)}.toknote{margin:8px 0 0;font-size:11px}
 .hgrp .ic svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}header.hn .hgrp .lg{display:none}header.hn .hgrp .sm{display:inline}header.hn .hgrp button.sec{padding:0 8px;min-width:34px}header.hx #sparkbtn{white-space:normal;height:auto;min-height:32px;line-height:1.25;padding:5px 10px;max-width:100%;text-align:center;overflow-wrap:anywhere}header.hx .hgrp{width:100%}header.hw{flex-wrap:wrap}header.hw .hgrp{flex-wrap:wrap;margin-left:0;justify-content:flex-start}   /* set by fitHeader(): short labels, then a second row, only when the row does not fit */
-/* 0.7.1 (Simon, 23 Nov 2026: "the buttons on the top section are too big. 50% smaller"): top bar buttons 32px -> 22px high, icons 16px -> 11px, the stat tiles 30px -> 22px; text never under 11px */
+/* 0.7.1 (user request, 23 Nov 2026:"the buttons on the top section are too big. 50% smaller"): top bar buttons 32px -> 22px high, icons 16px -> 11px, the stat tiles 30px -> 22px; text never under 11px */
 header{padding:5px 12px;gap:8px}header>h1{font-size:13px}#startchip{height:22px;padding:0 7px;font-size:11px;line-height:20px}
 .hgrp{gap:4px}.hgrp button,.hgrp button.sec,#sparkbtn{height:22px;padding:0 7px;font-size:11px;line-height:20px;border-radius:5px}#sparkbtn{padding:0 9px}
 #sparkbtn:hover,#sparkbtn:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--btn) 45%,transparent)}
@@ -163,7 +163,7 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
 #cards.grid.net .card{min-width:48px;max-width:100px;padding:2px;gap:1px}#cards.grid.net .card>div{max-width:96px}#cards.grid.net .card .name{max-width:96px;font-size:12px}
 #cards.grid.net .card svg.av{flex:0 0 28px;width:28px;height:28px}#cards.grid.net.tight .card{max-width:82px}#cards.grid.net.tight .card>div,#cards.grid.net.tight .card .name{max-width:78px}#cards.grid.net .card .status{font-size:10.5px;line-height:1.2}
 .grid.net .card.lead::before{top:2px;width:28px;height:28px;margin-left:-14px;box-shadow:0 0 0 2px var(--lead)}
-/* 0.7.1 Arrange (Simon, 23 Nov 2026: "an arrange function there to move them around.. a click to activate it") */
+/* 0.7.1 Arrange (user request, 23 Nov 2026:"an arrange function there to move them around.. a click to activate it") */
 .netctl{display:inline-flex;gap:6px;align-items:center;margin-left:8px;font-weight:400;text-transform:none;letter-spacing:0}.netctl[hidden]{display:none}
 .netctl button{height:22px;padding:0 8px;font-size:11px;line-height:20px;border-radius:5px;background:transparent}.netctl button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .netctl .lnk{border:0;padding:0 2px;color:var(--accent);text-decoration:underline}.netctl .lnk[hidden]{display:none}
@@ -679,7 +679,7 @@ function placeNet(ex){const on=netview.checked;cards.classList.toggle("net",on);
  const w=cards.clientWidth||600,n=cs.length,top=cards.getBoundingClientRect().top+window.scrollY,fit=fitTight?0:window.innerHeight-top-22;   // fill the height that is left (0.7.3 Fit: no spare height)
  let H=Math.round(Math.max(300,Math.min(Math.max(fit,300),100+n*34))*(1+ex));cards.style.setProperty("--neth",H+"px");
  const ts=last.teams||[];
- if(ts.length){   // 0.7.1 TIDY LAYOUT (Simon, 23 Nov 2026: "no continuity to the layout"): rows, so the chain of command
+ if(ts.length){   // 0.7.1 TIDY LAYOUT (user request, 23 Nov 2026:"no continuity to the layout"): rows, so the chain of command
   // reads from the top down: the swarm leader at the top centre, the team leaders on the next row, each team's members
   // in even columns under its own leader. Sub-teams sit beside their parent team (core.js sends parents first).
   const sw=cs.find(c=>c.classList.contains("lead")),gs=[];
@@ -720,11 +720,11 @@ function relaxNet(){const W=cards.clientWidth,H=cards.clientHeight,g=8;
  for(const o of b){o.c.style.left=o.x+"px";o.c.style.top=o.y+"px"}
  return !bad}
 function layoutRun(){for(let k=0;k<12;k++){placeNet(k*.2);applySaved();if(!netview.checked||relaxNet())return}}
-// 0.7.3 FIT (Simon, 30 Nov 2026: "a fit option where the agents swarm fits into the panel visible on the screen"): when
+// 0.7.3 FIT (user request, 30 Nov 2026:"a fit option where the agents swarm fits into the panel visible on the screen"): when
 // the team is taller than the height left in the window, the team is laid out again in a wider area (width / s) with
 // no spare room between the rows, and the whole drawing (cards and lines) is drawn at scale s, so it fills the panel's
 // width and all of it shows. s is the largest that fits (a few trial layouts; kept until the size or the team changes).
-// A small team is drawn larger, up to 1.5 times (Simon, 30 Nov 2026: "Also bigger, up to 1.5x"). Places set with
+// A small team is drawn larger, up to 1.5 times (user request, 30 Nov 2026:"Also bigger, up to 1.5x"). Places set with
 // Arrange are fractions of the area, so they keep their order. The hover card is outside, so it keeps its size. Positions stay in full-size units: anything reading a screen rect divides by netS.
 let netS=1,fitAvail=0,fitTight=false,fitOn=false,fitKey="",fitLast=1;try{fitOn=localStorage.getItem("rbs.fit")==="1"}catch(e){}
 function fitClear(){netS=1;fitTight=false;teamwrap.classList.remove("fit");teamwrap.style.width=teamwrap.style.transform=teamwrap.style.marginLeft=teamwrap.style.marginBottom=""}

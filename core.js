@@ -1607,7 +1607,7 @@ function gitNewsFeed(requestsFolder) {
       seen.add(key);
       const title = s(n.title, 160);
       out.push({ ts: iso(n.time, at), from: s(n.sender, 60) || "git", to: s(n.folder, 60) || "WAITING_FOR_",
-                 text: `${s(n.change, 12) || "changed"} ${s(n.path, 200)}${title ? " (" + title + ")" : ""}`, kind: "note", decide: n.for_owner === true || n.for_simon === true });
+                 text: `${s(n.change, 12) || "changed"} ${s(n.path, 200)}${title ? " (" + title + ")" : ""}`, kind: "note", decide: n.for_owner === true });
     }
     const pc = r.this_pc || {}, bits = [];
     if (+pc.ahead > 0) bits.push(`${+pc.ahead} local commit${+pc.ahead > 1 ? "s" : ""} not pushed`);
