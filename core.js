@@ -1108,6 +1108,49 @@ function planLimits(file) {
   if (!Number.isFinite(at)) { try { at = fs.statSync(file).mtimeMs; } catch (e) { at = 0; } }
   return Object.keys(out).length ? { ...out, at } : null;
 }
+/** 0.7.6 usage strip: ONLY what a usage reader wrote to a file (REPORTS\usage_now.json); never estimated. Flat keys:
+ * { "schema": 1, "read_at": ISO time, "source": "pasted", "note": "...",
+ *   "opus_session_pct": 0-100 or null, "opus_session_resets_at": ISO time or null, "opus_week_pct", "opus_week_resets_at",
+ *   "fable_week_pct", "fable_week_resets_at", and (optional) "routing": the routing rule's state in one line }
+ * Returns { read: false } with no file or a broken one; else { read: true, at, source, routing, bars: [{ key, label,
+ * pct|null, resets, staleAfter }] }. pct null = unknown (null, missing, not a number, or outside 0-100): never 0.
+ * The page applies the reader's time rules: past resets = unknown; older than staleAfter = "at least N%". */
+const USAGE_BARS = [["opus_session", "Session (5 hr)", 3600000], ["opus_week", "Opus week", 21600000], ["fable_week", "Fable week", 21600000]];
+function usageInfo(file) {
+  if (!file) return { read: false };
+  let d; try { d = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, "")); } catch (e) { return { read: false }; }
+  if (!d || typeof d !== "object" || Array.isArray(d)) return { read: false };
+  const when = u => { const t = typeof u === "string" && u.trim() ? Date.parse(u) : NaN; return Number.isFinite(t) ? t : 0; };
+  const bars = USAGE_BARS.map(([key, label, staleAfter]) => {
+    const raw = d[key + "_pct"], p = typeof raw === "number" ? raw : NaN;
+    return { key, label, pct: Number.isFinite(p) && p >= 0 && p <= 100 ? p : null, resets: when(d[key + "_resets_at"]), staleAfter };
+  });
+  const one = (v, n) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "";
+  return { read: true, at: when(d.read_at), source: one(d.source, 40), routing: one(d.routing, 200), bars };
+}
+/** 0.7.6 usage per member for the last 24 hours, ONLY from a metrics file (REPORTS\team_metrics.csv) with the columns
+ * time, agent, kind and turns. The model of a job comes from a "model" column, else from "model=<name>" at the start of
+ * the row's text. null when the file or a column is missing, or when NO job row in the file carries a model (the page
+ * then shows nothing). Rows of kind "job" only: [{ agent, jobs, turns, models: { <model>: turns } }], most turns first. */
+function memberUsage24(file, now) {
+  if (!file) return null;
+  let lines; try { lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean); } catch (e) { return null; }
+  const head = csvRow(lines.shift() || "").map(h => h.trim().toLowerCase()), ix = k => head.indexOf(k);
+  const it = ix("time"), ia = ix("agent"), ik = ix("kind"), iu = ix("turns"), im = ix("model"), ix2 = ix("text");
+  if (it < 0 || ia < 0 || ik < 0 || iu < 0 || (im < 0 && ix2 < 0)) return null;
+  const fam = s => { const m = /(opus|fable|sonnet|haiku)/.exec(s); return m ? m[1] : s; };
+  const modelOf = c => { let s = im >= 0 ? String(c[im] || "") : ""; if (!s && ix2 >= 0) { const m = /^\s*model=([A-Za-z0-9._\-\[\]]+)/.exec(String(c[ix2] || "")); s = m ? m[1] : ""; } return fam(s.trim().toLowerCase()); };
+  const t1 = Number(now) || Date.now(), t0 = t1 - 86400000, by = new Map(); let any = im >= 0;
+  for (const l of lines) {
+    const c = csvRow(l); if (c[ik] !== "job" || !c[ia]) continue;
+    const mdl = modelOf(c); if (mdl) any = true;
+    const t = Date.parse(String(c[it] || "").replace(" ", "T")); if (!(t > t0 && t <= t1)) continue;
+    const n = Number(c[iu]); if (c[iu] === "" || c[iu] === undefined || !Number.isFinite(n) || n < 0) continue;
+    const r = by.get(c[ia]) || { agent: c[ia], jobs: 0, turns: 0, models: {} }; by.set(c[ia], r);
+    r.jobs++; r.turns += n; const m = mdl || "not recorded"; r.models[m] = (r.models[m] || 0) + n;
+  }
+  return any ? [...by.values()].sort((a, b) => b.turns - a.turns || a.agent.localeCompare(b.agent)) : null;
+}
 // ---- safe file names for copied files: letters, digits, space, _ and - only; never over a file
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 function safeName(src, fallback) {
@@ -1847,5 +1890,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

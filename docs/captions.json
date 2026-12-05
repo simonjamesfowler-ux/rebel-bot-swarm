@@ -1,10 +1,10 @@
 {
   "network": "Network view: who briefed whom, lit cards, live lines from the member who started each run.",
   "hover": "Hover a card: model and effort, skill level, brain and the latest lesson, tokens and context.",
-  "tokens": "Tokens: today's use per member and model, your plan limits, and suggestions to decide on.",
+  "tokens": "Tokens: today's use per member and model, your plan limits, suggestions to decide on, and the last 24 hours by member.",
   "recruit": "+ Recruit: pick a pre-trained team member.",
   "commission": "Commission: name, picture, team, colour and the accounts it may use.",
   "botify": "Botify: a pixel-art avatar from the picture inside the circle, made on your computer.",
   "wiki": "Start here: your leader's name, and your wiki or notes connected (or start one).",
-  "dashboard": "The dashboard: OPEN your leader, the team, and Decide on what waits for you."
+  "dashboard": "The dashboard: the usage strip, OPEN your leader, the team with each member's model, and Decide on what waits for you."
 }

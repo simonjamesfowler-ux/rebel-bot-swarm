@@ -57,7 +57,7 @@ function cfg() {
     teams: c.get("teams", []), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
     condenseTokens: Math.max(10000, Number(c.get("condenseTokens", 250000)) || 250000),
     refresh: Math.min(60, Math.max(2, Number(c.get("refreshSeconds", 5)) || 5)),
-    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || "") };
+    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || ""), usageFile: core.expandHome(String(c.get("usageFile", "") || "")), metricsFile: core.expandHome(String(c.get("metricsFile", "") || "")) };
 }
 
 /** 0.6.5 the reports folder beside the members file's folder (where the skill levels and plan limits files live), or "". */
@@ -99,6 +99,7 @@ function push() {
   state.requestsSet = c.requestsSet;
   state.welcome = !!gstate && !gstate.get(WELCOME_KEY);
   state.startOpen = startOpen(); state.leaderName = c.leaderName;
+  try { const rep = reportsDir(c); state.usage = core.usageInfo(c.usageFile || (rep && path.join(rep, "usage_now.json"))); } catch (e) { state.usage = { read: false }; }   // 0.7.6 only what the usage reader wrote
   // 0.5.7 today's tokens and model per card for the hover card (read only from the new bytes of each transcript)
   try { const t = core.tokenUse(); state.today = Object.fromEntries((t.rows || []).map(r => { const ms = Object.entries(r.models || {}).sort((a, b) => b[1].tokens - a[1].tokens);
     return [r.id, { total: r.known ? r.total : null, model: ms.length ? ms[0][0] : "", effort: ms.length ? Object.keys(ms[0][1].effort || {})[0] || "" : "" }]; })); } catch (e) { state.today = {}; }
@@ -867,6 +868,7 @@ function show() {
       panel.webview.postMessage({ type: "botifyResult", member: id, ...r });
     }
     else if (m.type === "tokens") { let d; try { d = core.tokenUse(); } catch (e) { d = { error: String((e && e.message) || e) }; }
+      try { const c = cfg(), rep = reportsDir(c); d.usage24 = core.memberUsage24(c.metricsFile || (rep && path.join(rep, "team_metrics.csv"))); } catch (e) { d.usage24 = null; }   // 0.7.6 null = no model column: shown as nothing
       try { const c = cfg(), rep = reportsDir(c); d.limits = core.planLimits(c.planLimitsFile || (rep && path.join(rep, "plan_limits.json")));   // 0.6.5 only what the status line wrote
         d.suggestions = d.ready ? core.tokenSuggestions(d, [...lastCondense.values()], core.skillLevels(c.skillLevelsFile || (rep && path.join(rep, "skill_levels.csv"))), d.limits) : []; } catch (e) { d.suggestions = []; log("Suggestions failed: " + ((e && e.stack) || e)); }
       if (panel) panel.webview.postMessage({ type: "tokens", data: d }); }

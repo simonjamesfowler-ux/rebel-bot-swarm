@@ -6,7 +6,7 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.5:** Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.7.6:** a **usage strip** at the top of the dashboard (Session (5 hr), Opus week and Fable week, each with its reset time; green, amber, red), the **routing rule** in one line beside it, a **model tag** on each member card, **Last 24 hours by member** in the Tokens pop-out, and one more Recruit, the Character and Meme Artist. In 0.7.5: Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -48,8 +48,20 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
 ## The dashboard: OPEN and Decide
 
 ![The dashboard](docs/dashboard-light.png)
-*The dashboard: OPEN your leader, the team, and Decide on what waits for you.*
+*The dashboard: the usage strip, OPEN your leader, the team with each member's model, and Decide on what waits for you.*
 
+- The **usage strip** above the tiles has three bars: **Session (5 hr)** (the 5-hour window, which counts for every
+  model), **Opus week** and **Fable week**, each with the percentage used and its reset time. A bar is green under
+  70%, amber from 70 to 90% and red above. The figures come only from the file a usage reader of your own writes
+  (setting `rebelBotSwarm.usageFile`); they are never estimated. With no file the strip says "Usage not read yet".
+  A bar with no figure, or with a figure from before its reset time, says "unknown". A reading over 1 hour old
+  (session) or 6 hours old (week) shows as "at least N%". The file is JSON with `opus_session_pct`, `opus_week_pct`
+  and `fable_week_pct` (0 to 100, or `null`), a `_resets_at` time for each, `read_at`, `source`, and an optional
+  `routing` line.
+- The **routing rule** line beside the bars shows the rule's state, as the usage reader wrote it in `routing` (for
+  example "Above 80% of the Opus week: new jobs on Fable"). With no `routing` line it says "Routing rule: not read
+  yet". The extension only shows it; it never changes a model.
+- Each card carries a **model tag**: the model in the member's agent file (opus, fable, sonnet or haiku).
 - **OPEN** opens your leader's chat, always the same tab.
 - **Waiting for you** lists open questions from your board. **Decide** sends one to your leader's chat (as a
   request file it picks up); the item then shows "Sent to …".
@@ -92,13 +104,16 @@ appears when a chat needs it, and such cards glow gold.
 ## Tokens: use, plan limits and suggestions
 
 ![Tokens pop-out](docs/tokens-light.png)
-*Tokens: today's use per member and model, your plan limits, and suggestions to decide on.*
+*Tokens: today's use per member and model, your plan limits, suggestions to decide on, and the last 24 hours by member.*
 
 **Tokens** shows today's tokens per member, read from the usage Claude Code writes in its transcripts, with the
 model each used. Your **five-hour and weekly limits** show only if a status line script saves them to a file
 (setting `rebelBotSwarm.planLimitsFile`); they are never estimated, and they grey out when older than 15 minutes.
 **Suggestions** (a large chat, a long run, much re-read context, rising tokens per job, a limit near full) each carry
-their numbers and a **Decide** button.
+their numbers and a **Decide** button. **Last 24 hours by member** lists jobs, turns and turns per model from a
+metrics file (setting `rebelBotSwarm.metricsFile`: a CSV with `time`, `agent`, `kind` and `turns`, and each job's
+model in a `model` column or as `model=<name>` at the start of `text`); when no job carries a model the list is
+left out.
 
 ## + Recruit and Commission
 
@@ -171,6 +186,7 @@ the avatars folder.
 | `rebelBotSwarm.condenseTokens`, `rebelBotSwarm.condensePrompt` | When Compact is suggested, and its prompt |
 | `rebelBotSwarm.decidePrompt`, `rebelBotSwarm.sparkPrompt` | The Decide and OPEN starter prompts |
 | `rebelBotSwarm.skillLevelsFile`, `rebelBotSwarm.planLimitsFile` | The weekly skill levels file and the plan limits file (never estimated) |
+| `rebelBotSwarm.usageFile`, `rebelBotSwarm.metricsFile` | The usage file for the usage strip and the metrics file for Last 24 hours by member (never estimated) |
 
 ## Licence
 

@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -157,6 +157,16 @@
           "type": "string",
           "default": "",
           "markdownDescription": "The hub page of your wiki (the page to start from), relative to `#rebelBotSwarm.wikiFolder#`, for example `Home.md`. You confirm it when you connect the wiki. Empty = index.md, README.md or Home.md, else the most-linked page."
+        },
+        "rebelBotSwarm.usageFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The usage file a usage reader writes, for the usage strip at the top of the dashboard: `opus_session_pct`, `opus_week_pct` and `fable_week_pct` (0 to 100, or `null` for unknown), each with its `_resets_at` time, plus `read_at`, `source` and an optional `routing` line. Empty = `REPORTS/usage_now.json` beside the folder of your members file. With no file the strip says **Usage not read yet**: the figures are never estimated."
+        },
+        "rebelBotSwarm.metricsFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "A metrics file (CSV with the columns `time`, `agent`, `kind` and `turns`, and each job's model in a `model` column or as `model=<name>` at the start of `text`) for **Last 24 hours by member** in the Tokens pop-out. Empty = `REPORTS/team_metrics.csv` beside the folder of your members file. With no file, or no model on any job row, that list is left out."
         },
         "rebelBotSwarm.planLimitsFile": {
           "type": "string",

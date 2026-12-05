@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -1059,6 +1059,27 @@
       "role": "",
       "reports_to": "",
       "path": "video-director/1.0.0"
+    },
+    {
+      "id": "character-artist",
+      "number": 43,
+      "title": "Character and Meme Artist",
+      "speciality": "Characters and memes",
+      "version": "1.0.0",
+      "job": "Makes and keeps characters (mascots and AI assistant figures) consistent across every image: a character sheet for each with its master images, style recipe, exact prompt, model and record. Makes stills and meme images for outreach, with every figure cited. Keeps every master in one safe, versioned place with its source and licence. Drafts only; the user publishes.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "character-design"
+      ],
+      "default_colour": "#EA580C",
+      "default_avatar": "_avatars/recruit-43.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "character-artist/1.0.0"
     }
   ],
   "starter_teams": [

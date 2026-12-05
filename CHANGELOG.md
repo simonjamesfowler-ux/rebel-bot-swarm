@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.6
+- **Usage strip** at the top of the dashboard: three bars, Session (5 hr), Opus week and Fable week, each with the
+  percentage used and its reset time. Green under 70%, amber from 70 to 90%, red above. The figures come only from
+  the file a usage reader of your own writes (setting `rebelBotSwarm.usageFile`, else `REPORTS/usage_now.json`); they
+  are never estimated. With no file the strip says "Usage not read yet". A bar with no figure, or with a figure from
+  before its reset time, says "unknown" (never 0%). A reading over 1 hour old (session) or 6 hours old (week) shows
+  as "at least N%". The strip also says when the usage was read and how (for example "pasted").
+- **Routing rule** in one line beside the bars, when the usage reader writes a `routing` line in the file (for
+  example "Above 80% of the Opus week: new jobs on Fable"). When the Opus week is unknown the line says so. The
+  extension shows the line; it never changes a model.
+- **Model tag** on each member card: the model in the member's agent file (opus, fable, sonnet or haiku). In the
+  Network view the model stays on the hover card.
+- **Last 24 hours by member** in the Tokens pop-out: jobs, turns and turns per model, read from a metrics file
+  (setting `rebelBotSwarm.metricsFile`, else `REPORTS/team_metrics.csv`). The model of a job is read from a `model`
+  column, or from `model=<name>` at the start of the row's text; a job with neither shows as "not recorded". When no
+  job in the file carries a model, the list is left out.
+- One more Recruit to choose from: Character and Meme Artist (character sheets with their masters and records, stills
+  and meme images with every figure cited; drafts only, you publish), with the new character-design skill.
+
 ## 0.7.5
 - **Pixel** style in Botify, now the default: the avatar is a pixel-art copy of what is inside the circle. The
   circle's square is averaged down to a grid of 24, 32 or 48 cells, the colours are cut to a palette of 8 to 32
