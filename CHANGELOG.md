@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.5
+- **Pixel** style in Botify, now the default: the avatar is a pixel-art copy of what is inside the circle. The
+  circle's square is averaged down to a grid of 24, 32 or 48 cells, the colours are cut to a palette of 8 to 32
+  (median cut, then k-means), and the cells are drawn back up with crisp edges. The preview follows the circle and
+  every setting as you change them.
+- **Dithering** (off by default) blends neighbouring colours; **Drop background** leaves out the plain area around
+  the face, found from the four corners of the square (Background match sets how close a colour must be).
+- The cartoon face stays as the second style: choose **Cartoon**, then press Botify as before.
+- As before, the photo never leaves the page; only the drawing is saved, as a new BOTIFY file in the avatars folder.
+  Existing avatars and BOTIFY files are not changed.
+
 ## 0.7.4
 - Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official
   docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never

@@ -6,7 +6,7 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.4:** Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.7.5:** Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -118,11 +118,19 @@ a request to your leader instead.
 ## Botify
 
 ![Botify](docs/botify-light.png)
-*Botify: a cartoon avatar from a photo, made on your computer.*
+*Botify: a pixel-art avatar from the picture inside the circle, made on your computer.*
 
-In a member's avatar list choose **Create…**: paste, drop or choose a photo, drag the circle onto the face and press
-**Botify**. Adjust skin, hair, beard, eyes and glasses, then save. The photo never leaves the page; only the drawing
-is saved.
+In a member's avatar list choose **Create…**: paste, drop or choose a photo, and drag the circle onto the face.
+Two styles:
+
+- **Pixel** (the default): what is inside the circle, as pixel art. The preview follows the circle as you move it.
+  Choose a grid of 24, 32 or 48 cells and 8 to 32 colours; tick **Dithering** for a speckled blend, or **Drop
+  background** to leave out the plain area around the face (move **Background match** if it takes too much or too
+  little).
+- **Cartoon**: press **Botify** for a flat cartoon face, then adjust skin, hair, beard, eyes and glasses.
+
+Press **Save as new avatar**. The photo never leaves the page; only the drawing is saved, as a new BOTIFY file in
+the avatars folder.
 
 ## Teams, brains and safety
 

@@ -1125,7 +1125,7 @@ function freeName(dir, base, ext) {
 const MAGIC = { ".png": b => b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
                 ".jpg": b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
                 ".webp": b => b.slice(0, 4).toString("latin1") === "RIFF" && b.slice(8, 12).toString("latin1") === "WEBP" };
-/** 0.5.1 Botify: saves the cartoon avatar the dashboard drew (an SVG made by the page itself) as a NEW file in the
+/** 0.5.1 Botify (0.7.5: Pixel or Cartoon style): saves the avatar the dashboard drew (an SVG made by the page itself) as a NEW file in the
  * avatars folder ("BOTIFY <name>.svg", never over a file). Only plain drawing is accepted: no script, no event
  * attributes, no links or embedded files, max 200 KB. The photo it was made from never leaves the page. */
 const BOT_MAX = 200000;

@@ -149,7 +149,7 @@ header .slot{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-over
 .plus1{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:10.5px;font-weight:700;color:#6a4b00;background:#ffe08a;box-shadow:0 0 8px 2px rgba(240,190,40,.55)}.card .plus1{position:absolute;top:2px;right:4px;margin:0}
 @media (prefers-reduced-motion:reduce){.plus1{box-shadow:none}}.hov{position:fixed;z-index:40;width:330px;max-width:calc(100vw - 16px);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;cursor:pointer}#cards .card.needc,#cards.grid.net .card.needc{box-shadow:0 0 0 2px rgba(240,190,40,.7),0 0 14px 3px rgba(240,190,40,.45)!important;border-color:rgba(240,190,40,.8)!important}.hov[hidden]{display:none}.hov .hh{display:flex;gap:10px;align-items:center}.hov .hh svg.av{width:64px;height:64px;flex:none}.hov .hn{font-size:14px;font-weight:700}.hov .br{margin:6px 0 4px;color:var(--ink)}.hov dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:4px 0 0}.hov dt{color:var(--muted)}.hov dd{margin:0;overflow-wrap:anywhere}.hov .hcact{display:flex;gap:8px;align-items:center;margin-top:8px}.hov .hcact button{height:30px;padding:0 12px}.hov .hcmsg{font-size:11.5px;color:var(--muted)}.wt+.sent{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;font-size:11px;font-weight:600;color:var(--work);border:1px solid var(--work);white-space:nowrap}.stats.stats{flex-wrap:wrap;overflow-x:visible}@media (max-width:820px){body main{grid-template-columns:minmax(0,1fr)}}   /* 0.5.1: the figure boxes wrap on narrow windows: nothing scrolls sideways */
 .orph{border:1px solid var(--wait);border-radius:8px;padding:8px 10px;margin:4px 0 10px;font-size:12px}.orph[hidden]{display:none}.orph h4{margin:0 0 4px}.orow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}.orow .ok{flex:1 1 180px;min-width:0}.orow select{width:auto;min-width:150px;max-width:220px}
-#botdlg{width:min(640px,94vw)}.botwrap{padding:12px 14px}.botwrap h3{margin:0 0 4px}.botcols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.botdrop{position:relative;width:300px;max-width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none}.botdrop:focus-visible{outline:2px solid var(--accent)}.botdrop.over{border-color:var(--accent)}#botcv{width:100%;height:100%;display:block;cursor:move}#botempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}#botempty[hidden]{display:none}.botrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:12px}.botsmall{font-size:11.5px;margin:4px 0 0;max-width:300px}.botright{flex:1;min-width:200px}.botprev{width:150px;height:150px}.botprev svg{width:150px;height:150px}.botctl{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px;font-size:12px}.botctl label{display:flex;gap:6px;align-items:center}.botctl input[type=color]{width:42px;height:26px;padding:0;border:1px solid var(--line)}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:8px;background:var(--work,#2e9d5b);color:#fff;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.toast.bad{background:var(--wait,#c0392b)}.toast[hidden]{display:none}
+#botdlg{width:min(640px,94vw);max-width:94vw}.botwrap{padding:12px 14px}.botwrap h3{margin:0 0 4px}.botcols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.botcols>div:first-child{width:300px;max-width:100%}.botdrop{position:relative;width:300px;max-width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none}.botdrop:focus-visible{outline:2px solid var(--accent)}.botdrop.over{border-color:var(--accent)}#botcv{width:100%;height:100%;display:block;cursor:move}#botempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}#botempty[hidden]{display:none}.botrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:12px}.botsmall{font-size:11.5px;margin:4px 0 0;max-width:300px}.botright{flex:1;min-width:200px}.botstyle{display:flex;gap:12px;margin-bottom:6px;font-size:12px}.botstyle label{display:flex;gap:4px;align-items:center}.botprev{width:150px;height:150px}.botprev svg{width:150px;height:150px}.botctl{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px;font-size:12px}.botctl label{display:flex;gap:6px;align-items:center}.botctl[hidden],.botctl label[hidden],#botgo[hidden]{display:none}#botpx select{width:auto}.botctl input[type=color]{width:42px;height:26px;padding:0;border:1px solid var(--line)}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:8px;background:var(--work,#2e9d5b);color:#fff;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.toast.bad{background:var(--wait,#c0392b)}.toast[hidden]{display:none}
 .tokhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.toktotal{font-size:13px;margin-bottom:6px}.tokrow .md{margin-left:5px;padding:0 4px;border-radius:5px;font-size:10.5px;color:var(--muted);border:1px solid var(--line)}.tokrow{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.6em;gap:6px;align-items:center;padding:2px 0}.tokrow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tokrow .v{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.tokbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}.tokbar i{display:block;height:100%;background:var(--btn)}.tokrow.unk .v{grid-column:2/4;color:var(--muted)}.toknote{margin:8px 0 0;font-size:11px}
 .hgrp .ic svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}header.hn .hgrp .lg{display:none}header.hn .hgrp .sm{display:inline}header.hn .hgrp button.sec{padding:0 8px;min-width:34px}header.hx #sparkbtn{white-space:normal;height:auto;min-height:32px;line-height:1.25;padding:5px 10px;max-width:100%;text-align:center;overflow-wrap:anywhere}header.hx .hgrp{width:100%}header.hw{flex-wrap:wrap}header.hw .hgrp{flex-wrap:wrap;margin-left:0;justify-content:flex-start}   /* set by fitHeader(): short labels, then a second row, only when the row does not fit */
 /* 0.7.1 (user request, 23 Nov 2026:"the buttons on the top section are too big. 50% smaller"): top bar buttons 32px -> 22px high, icons 16px -> 11px, the stat tiles 30px -> 22px; text never under 11px */
@@ -218,8 +218,14 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
 <p class="muted" id="botstep">Paste a picture (Ctrl+V), drop one here, or choose a file. It stays on this computer: only the drawing is saved.</p>
 <div class="botcols"><div><div id="botdrop" class="botdrop" tabindex="0" aria-label="Paste or drop a picture here"><canvas id="botcv" width="300" height="300"></canvas><span id="botempty">Paste or drop a picture</span></div>
 <div class="botrow"><input type="file" id="botfile" accept="image/png,image/jpeg,image/webp" aria-label="Choose a picture"><label>Circle size <input type="range" id="botsize" min="10" max="60" value="30"></label></div>
-<p class="muted botsmall">Drag the circle onto the face (or use the arrow keys on the picture), then press Botify.</p></div>
-<div class="botright"><div id="botprev" class="botprev" aria-live="polite"></div>
+<p class="muted botsmall" id="bothelp">Drag the circle onto the face (or use the arrow keys on the picture). The preview follows the circle.</p></div>
+<div class="botright"><div class="botstyle" role="radiogroup" aria-label="Style"><label><input type="radio" name="botst" id="botstpx" value="pixel" checked> Pixel</label><label><input type="radio" name="botst" id="botstct" value="cartoon"> Cartoon</label></div>
+<div id="botprev" class="botprev" aria-live="polite"></div>
+<div class="botctl" id="botpx"><label>Grid <select id="botgrid"><option value="24">24 x 24</option><option value="32" selected>32 x 32</option><option value="48">48 x 48</option></select></label>
+<label>Colours <input type="range" id="botncol" min="8" max="32" step="1" value="16"> <output id="botncolv">16</output></label>
+<label><input type="checkbox" id="botdith"> Dithering</label>
+<label><input type="checkbox" id="botbg"> Drop background</label>
+<label id="botbgtl" hidden>Background match <input type="range" id="botbgt" min="10" max="90" value="40"></label></div>
 <div class="botctl" id="botctl" hidden><label>Skin <input type="color" id="botskin"></label><label>Hair <input type="color" id="bothair"></label>
 <label>Hair style <select id="boths"><option value="crop">Short</option><option value="part">Parted</option><option value="spiky">Spiky</option><option value="curls">Curly</option><option value="long">Long</option><option value="buns">Side buns</option><option value="">None</option></select></label>
 <label>Beard <select id="botbeard"><option value="">None</option><option value="short">Short</option><option value="full">Full</option><option value="tache">Moustache</option></select></label>
@@ -962,7 +968,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tokpop.hidden){tok
 const botdlg=document.getElementById("botdlg"),botcv=document.getElementById("botcv"),botx=botcv.getContext("2d",{willReadFrequently:true}),botdrop=document.getElementById("botdrop"),
  botfile=document.getElementById("botfile"),botsize=document.getElementById("botsize"),botgo=document.getElementById("botgo"),botsave=document.getElementById("botsave"),
  botmsg=document.getElementById("botmsg"),botprev=document.getElementById("botprev"),botctl=document.getElementById("botctl"),botempty=document.getElementById("botempty");
-let botImg=null,botC={x:150,y:130,r:90},botBo=null,botDrag=null,botSaving=false;
+let botImg=null,botC={x:150,y:130,r:90},botBo=null,botDrag=null,botSaving=false,botStyle="pixel",botPix=null,botLiveT=0;
 const BOT_IN=["botskin","bothair","boths","botbeard","boteye","botglass"].map(i=>document.getElementById(i));
 function botExtras(bo){let t="";
  if(bo.beard){const P="M32.6 47 C32.6 60 40.5 66.8 50 66.8 C59.5 66.8 67.4 60 67.4 47 C64 54.5 58.5 58.2 54.5 58.4 C52 56.6 48 56.6 45.5 58.4 C41.5 58.2 36 54.5 32.6 47Z";
@@ -970,14 +976,14 @@ function botExtras(bo){let t="";
  if(bo.glass)t+=`<g fill="#fff" fill-opacity=".18" ${S(1.8)}><circle cx="43" cy="46" r="6.3"/><circle cx="57" cy="46" r="6.3"/></g><path d="M49.3 45.5 Q50 44.5 50.7 45.5 M36.7 45 L32.5 43.5 M63.3 45 L67.5 43.5" fill="none" ${S(1.8)}/>`;
  return t}
 let bfyFor=null;function botOpen(t){t=t||edM;if(!t)return;bfyFor=t;botImg=null;botBo=null;botx.clearRect(0,0,300,300);botempty.hidden=false;botprev.innerHTML="";botctl.hidden=true;botgo.disabled=true;botsave.disabled=true;
- botmsg.textContent="";botfile.value="";botdlg.showModal();botdrop.focus()}
+ botPix=null;botStyleUI();botmsg.textContent="";botfile.value="";botdlg.showModal();botdrop.focus()}
 function botLoad(file){if(!file||!/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type)){botmsg.textContent="Use a PNG, JPEG or WebP picture.";return}
  if(file.size>15000000){botmsg.textContent="That picture is over 15 MB.";return}
- const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);botImg=im;botC={x:150,y:130,r:300*botsize.value/100};botDraw();botgo.disabled=false;botempty.hidden=true;
-  botmsg.textContent="Drag the circle onto the face, then press Botify."};im.onerror=()=>{URL.revokeObjectURL(u);botmsg.textContent="That picture could not be read."};im.src=u}
+ const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);botImg=im;botC={x:150,y:130,r:300*botsize.value/100};botgo.disabled=false;botempty.hidden=true;botDraw();
+  botmsg.textContent=botStyle==="pixel"?"Drag the circle onto the face. The preview follows; then Save as new avatar.":"Drag the circle onto the face, then press Botify."};im.onerror=()=>{URL.revokeObjectURL(u);botmsg.textContent="That picture could not be read."};im.src=u}
 function botDraw(){botx.clearRect(0,0,300,300);if(!botImg)return;const k=Math.min(300/botImg.width,300/botImg.height),w=botImg.width*k,h=botImg.height*k;
  botx.fillStyle="#fff";botx.fillRect(0,0,300,300);botx.drawImage(botImg,(300-w)/2,(300-h)/2,w,h);botx.save();botx.lineWidth=3;botx.strokeStyle="#ffd166";botx.setLineDash([7,5]);
- botx.beginPath();botx.arc(botC.x,botC.y,botC.r,0,7);botx.stroke();botx.restore()}
+ botx.beginPath();botx.arc(botC.x,botC.y,botC.r,0,7);botx.stroke();botx.restore();botLiveSoon()}
 function botPx(){const k=Math.min(300/botImg.width,300/botImg.height),w=botImg.width*k,h=botImg.height*k,c=document.createElement("canvas");c.width=300;c.height=300;
  const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,300,300);x.drawImage(botImg,(300-w)/2,(300-h)/2,w,h);return {d:x.getImageData(0,0,300,300).data,box:[(300-w)/2,(300-h)/2,(300+w)/2,(300+h)/2]}}
 const bd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
@@ -1029,11 +1035,68 @@ function botFill(){const [sk,hr,hs,bdd,ey,gl]=BOT_IN;sk.value=botBo.skin;hr.valu
 botgo.addEventListener("click",()=>{if(!botImg)return;try{botBo=botRead()}catch(e){botmsg.textContent="Could not read the picture: "+e.message;return}botFill();botShow();botctl.hidden=false;botsave.disabled=false;
  botmsg.textContent="Here it is. Change anything below, then Save as new avatar."});
 for(const el of BOT_IN)el.addEventListener("input",()=>{if(!botBo)return;const [sk,hr,hs,bdd,ey,gl]=BOT_IN;botBo={skin:sk.value,hair:hr.value,hs:hs.value,beard:bdd.value,eye:+ey.value,glass:gl.checked};botShow()});
-botsave.addEventListener("click",()=>{const bt=bfyFor||edM;if(!botBo||!bt||botSaving)return;const svg=bfyFace(botBo);
+botsave.addEventListener("click",()=>{const bt=bfyFor||edM;if(!bt||botSaving)return;if(botStyle==="pixel"&&botImg&&!botPix)botLive();
+ const svg=botStyle==="pixel"?(botPix?botPixSvg(botPix):""):(botBo?bfyFace(botBo):"");if(!svg)return;
  botSaving=true;botsave.disabled=true;botmsg.textContent="Saving…";if(VS)VS.postMessage({type:"botifySave",member:bt.id,name:bt.name,svg});else{botSaving=false;botmsg.textContent="Open this page from VS Code to save."}});
 function botResult(d){botSaving=false;if(!d.ok){botsave.disabled=false;botmsg.textContent=String(d.msg||"Not saved.");botmsg.style.color="var(--wait)";return}
  botmsg.style.color="";if(d.member==="__new__"){recAv="pic:"+d.file;recAvs()}else if(edM&&d.member===edM.id){edAv="pic:"+d.file;pickRender();edsends(false);edmsg.textContent=String(d.msg||"");edmsg.style.color="var(--work)"}
  botdlg.close();toast("Avatar made: "+d.file+". Press Save to keep it.")}
+// 0.7.5 PIXEL (the default style): what is inside the circle, as pixel art. The circle's square is cut from the full
+// picture and averaged down to a grid of 24, 32 or 48 cells; the colours are cut to a small palette (median cut, then
+// k-means); dithering is optional; "Drop background" floods from the four corners over cells close to the corner
+// colour and leaves them empty. Saved as an SVG of square cells, so it stays crisp at any size. All on this computer.
+const bel=id=>document.getElementById(id),botgrid=bel("botgrid"),botncol=bel("botncol"),botncolv=bel("botncolv"),botdith=bel("botdith"),
+ botbg=bel("botbg"),botbgt=bel("botbgt"),botbgtl=bel("botbgtl"),botpx=bel("botpx"),bothelp=bel("bothelp");
+function botCells(n){const W=botImg.width,H=botImg.height,k=Math.min(300/W,300/H),ox=(300-W*k)/2,oy=(300-H*k)/2,
+  sx=(botC.x-botC.r-ox)/k,sy=(botC.y-botC.r-oy)/k,s=2*botC.r/k,F=6,S=n*F,q=S/s,c=document.createElement("canvas");c.width=c.height=S;
+ const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,S,S);x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+ const x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(W,sx+s),y1=Math.min(H,sy+s);
+ if(x1>x0&&y1>y0)x.drawImage(botImg,x0,y0,x1-x0,y1-y0,(x0-sx)*q,(y0-sy)*q,(x1-x0)*q,(y1-y0)*q);
+ const d=x.getImageData(0,0,S,S).data,o=new Float32Array(n*n*3);
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){const i=(y*S+xx)*4,j=(((y/F)|0)*n+((xx/F)|0))*3;o[j]+=d[i];o[j+1]+=d[i+1];o[j+2]+=d[i+2]}
+ for(let j=0;j<o.length;j++)o[j]/=F*F;return o}
+const botD2=(p,r,g,b)=>2*(p[0]-r)**2+4*(p[1]-g)**2+3*(p[2]-b)**2;   // weighted: the eye is most sensitive to green
+function botNear(pal,r,g,b){let bj=0,bd2=Infinity;for(let j=0;j<pal.length;j++){const e=botD2(pal[j],r,g,b);if(e<bd2){bd2=e;bj=j}}return bj}
+function botPalette(px,k){const n=px.length/3;let boxes=[Array.from({length:n},(_,i)=>i)];
+ while(boxes.length<k){let bi=-1,bc=0,br=0;
+  boxes.forEach((b,i)=>{if(b.length<2)return;for(let c=0;c<3;c++){let lo=1e9,hi=-1;for(const p of b){const v=px[p*3+c];if(v<lo)lo=v;if(v>hi)hi=v}if(hi-lo>br){br=hi-lo;bi=i;bc=c}}});
+  if(bi<0)break;const b=boxes[bi].sort((p,q)=>px[p*3+bc]-px[q*3+bc]),h=b.length>>1;boxes.splice(bi,1,b.slice(0,h),b.slice(h))}
+ let pal=boxes.map(b=>{const m=[0,0,0];for(const p of b)for(let c=0;c<3;c++)m[c]+=px[p*3+c];return m.map(v=>v/b.length)});
+ for(let it=0;it<6;it++){const s=pal.map(()=>[0,0,0,0]);
+  for(let p=0;p<n;p++){const t=s[botNear(pal,px[p*3],px[p*3+1],px[p*3+2])];t[0]+=px[p*3];t[1]+=px[p*3+1];t[2]+=px[p*3+2];t[3]++}
+  pal=pal.map((c,j)=>s[j][3]?[s[j][0]/s[j][3],s[j][1]/s[j][3],s[j][2]/s[j][3]]:c)}
+ return pal.map(c=>c.map(v=>Math.round(cl(v,0,255))))}
+function botBgMask(px,n,t){const m=new Uint8Array(n*n);
+ for(const s0 of [0,n-1,n*(n-1),n*n-1]){if(m[s0])continue;const r=px[s0*3],g=px[s0*3+1],b=px[s0*3+2],st=[s0];m[s0]=1;
+  while(st.length){const i=st.pop(),x=i%n,y=(i/n)|0;
+   for(const j of [x>0?i-1:-1,x<n-1?i+1:-1,y>0?i-n:-1,y<n-1?i+n:-1]){if(j<0||m[j])continue;if(Math.hypot(px[j*3]-r,px[j*3+1]-g,px[j*3+2]-b)<=t){m[j]=1;st.push(j)}}}}
+ return m}
+function botMap(px,n,pal,mask,dith){const w=Float32Array.from(px),idx=new Int16Array(n*n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;if(mask[i]){idx[i]=-1;continue}
+  const r=w[i*3],g=w[i*3+1],b=w[i*3+2],j=botNear(pal,r,g,b);idx[i]=j;if(!dith)continue;   // Floyd-Steinberg, kept off the dropped cells
+  const e=[r-pal[j][0],g-pal[j][1],b-pal[j][2]];
+  for(const [dx,dy,f] of [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]){const xx=x+dx,yy=y+dy;if(xx<0||xx>=n||yy>=n)continue;const q=yy*n+xx;if(mask[q])continue;for(let c=0;c<3;c++)w[q*3+c]+=e[c]*f}}
+ return idx}
+// one path per colour, one run of cells per row: a 48 x 48 grid stays well under the 200 KB the save accepts
+function botPixSvg(p){const {n,pal,idx}=p,by={};
+ for(let y=0;y<n;y++)for(let x=0;x<n;){const j=idx[y*n+x];let e=x+1;while(e<n&&idx[y*n+e]===j)e++;
+  if(j>=0){const h=bhex(pal[j]);(by[h]=by[h]||[]).push(`M${x} ${y}h${e-x}v1h-${e-x}z`)}x=e}
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">`+Object.entries(by).map(([h,d])=>`<path fill="${h}" d="${d.join("")}"/>`).join("")+`</svg>`}
+function botLive(){if(botLiveT){cancelAnimationFrame(botLiveT);botLiveT=0}if(botStyle!=="pixel"||!botImg)return;
+ const n=+botgrid.value,k=+botncol.value,px=botCells(n),mask=botbg.checked?botBgMask(px,n,+botbgt.value):new Uint8Array(n*n),keep=[];
+ for(let i=0;i<n*n;i++)if(!mask[i])keep.push(px[i*3],px[i*3+1],px[i*3+2]);
+ if(!keep.length){botPix=null;botprev.innerHTML="";botsave.disabled=true;botmsg.textContent="Drop background took every cell: lower Background match.";return}
+ const pal=botPalette(Float32Array.from(keep),k);botPix={n,pal,idx:botMap(px,n,pal,mask,botdith.checked)};
+ const t=bfyFor||edM;botprev.innerHTML=avatar({name:t.name,job:t.job,colour:t.colour,status:"idle",style:"crew",pic:botUri(botPixSvg(botPix))});botsave.disabled=botSaving;
+ if(botmsg.textContent.startsWith("Drop background took"))botmsg.textContent="The preview follows the circle and the settings. Then Save as new avatar."}
+function botLiveSoon(){if(botStyle==="pixel"&&botImg&&!botLiveT)botLiveT=requestAnimationFrame(()=>{botLiveT=0;botLive()})}
+function botStyleUI(){const px=botStyle==="pixel";bel(px?"botstpx":"botstct").checked=true;botpx.hidden=!px;botgo.hidden=px;botctl.hidden=px||!botBo;botbgtl.hidden=!botbg.checked;
+ bothelp.textContent=px?"Drag the circle onto the face (or use the arrow keys on the picture). The preview follows the circle.":"Drag the circle onto the face (or use the arrow keys on the picture), then press Botify.";
+ botprev.innerHTML="";botsave.disabled=true;if(!botImg)return;
+ if(px){botLive();botmsg.textContent="The preview follows the circle and the settings. Then Save as new avatar."}
+ else if(botBo){botShow();botsave.disabled=false;botmsg.textContent="Change anything below, then Save as new avatar."}else botmsg.textContent="Press Botify to draw the cartoon."}
+for(const r of document.querySelectorAll("input[name=botst]"))r.addEventListener("change",()=>{if(r.checked){botStyle=r.value;botStyleUI()}});
+for(const el of [botgrid,botncol,botdith,botbg,botbgt])for(const ev of ["input","change"])el.addEventListener(ev,()=>{botncolv.textContent=botncol.value;botbgtl.hidden=!botbg.checked;botLiveSoon()});
 document.getElementById("botcancel").addEventListener("click",()=>botdlg.close());
 botfile.addEventListener("change",()=>botLoad(botfile.files[0]));
 botsize.addEventListener("input",()=>{botC.r=300*botsize.value/100;botDraw()});
