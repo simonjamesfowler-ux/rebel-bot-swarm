@@ -781,14 +781,44 @@ function staleCheck() {
   vscode.window.showWarningMessage(msg, "Reload Window").then(b => { if (b) vscode.commands.executeCommand("workbench.action.reloadWindow"); });
   return true;
 }
+const VIEW_TYPE = "rebelBotSwarm";
 function show() {
   staleCheck();
   if (panel) { panel.reveal(); return; }
-  panel = vscode.window.createWebviewPanel("rebelBotSwarm", "Rebel Bot Swarm", vscode.ViewColumn.Active,
-    { enableScripts: true, retainContextWhenHidden: false, localResourceRoots: roots(cfg()) });
+  wirePanel(vscode.window.createWebviewPanel(VIEW_TYPE, "Rebel Bot Swarm", vscode.ViewColumn.Active,
+    { enableScripts: true, retainContextWhenHidden: false, localResourceRoots: roots(cfg()) }));
+}
+
+/** 0.7.7 One wiring for a new panel (Show) and a panel VS Code restores after a restart (the serializer). Before 0.7.7 a
+ *  restored tab showed the page with no message handler, so Decide and every other button did nothing (6 Dec 2026). */
+function wirePanel(p) {
+  panel = p;
   panel.iconPath = vscode.Uri.file(path.join(__dirname, "media", "icon.png"));
+  panel.webview.options = { enableScripts: true, localResourceRoots: roots(cfg()) };
   panel.webview.html = html(panel.webview);
-  panel.webview.onDidReceiveMessage(m => {
+  panel.webview.onDidReceiveMessage(onMessage);
+  panel.onDidChangeViewState(() => { if (panel && panel.visible) push(); });
+  panel.onDidDispose(() => { if (panel !== p) return; clearInterval(timer); timer = null; panel = null; attach = null; sidePush(); });
+  restart();
+}
+
+/** 0.7.7 VS Code calls this for each Rebel Bot Swarm tab it restores. One dashboard only: a second restored tab is closed. */
+const serializer = {
+  async deserializeWebviewPanel(p) {
+    try {
+      if (panel && panel !== p) { p.dispose(); panel.reveal(); return; }
+      wirePanel(p);
+      log("Dashboard tab restored after a restart: buttons wired again.");
+    } catch (e) {
+      log("Restore ERROR: " + ((e && e.stack) || e) + " - closing the restored tab and opening a new one.");
+      if (panel === p) panel = null;
+      try { p.dispose(); } catch (_) { /* already closed */ }
+      show();
+    }
+  }
+};
+
+function onMessage(m) {
     if (!m || typeof m !== "object" || !panel) return;
     const c = cfg();
     if (m.type === "ready") push();
@@ -897,10 +927,6 @@ function show() {
       if (r.ok) attach = null;
       panel.webview.postMessage({ type: "digestResult", ...r });
     }
-  });
-  panel.onDidChangeViewState(() => { if (panel && panel.visible) push(); });
-  panel.onDidDispose(() => { clearInterval(timer); timer = null; panel = null; attach = null; sidePush(); });
-  restart();
 }
 
 function activate(context) {
@@ -916,6 +942,7 @@ function activate(context) {
   context.subscriptions.push(bar, vscode.commands.registerCommand("rebelBotSwarm.show", show),
     vscode.commands.registerCommand("rebelBotSwarm.toggle", toggle),
     vscode.window.registerWebviewViewProvider("rebelBotSwarm.side", sideProvider),
+    vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, serializer),   // 0.7.7 a restored tab gets its buttons back
     vscode.commands.registerCommand("rebelBotSwarm.openRequests", openRequests),
     vscode.commands.registerCommand("rebelBotSwarm.saveTeam", saveTeam),
     vscode.commands.registerCommand("rebelBotSwarm.spark", openLeader),

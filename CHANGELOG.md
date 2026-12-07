@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7
+- **Dashboard tab restored after a restart now works.** When VS Code reopens the Rebel Bot Swarm tab by itself
+  (after a restart or a crash), the extension now wires the page again: Decide and every other button work.
+  Before, the page showed but no button reached the extension until you closed the tab and ran
+  "Rebel Bot Swarm: Show". A second restored tab is closed, so there is still one dashboard.
+
 ## 0.7.6
 - **Usage strip** at the top of the dashboard: three bars, Session (5 hr), Opus week and Fable week, each with the
   percentage used and its reset time. Green under 70%, amber from 70 to 90%, red above. The figures come only from
