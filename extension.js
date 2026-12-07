@@ -919,6 +919,11 @@ function onMessage(m) {
       if (!r.ok) { log(r.msg); vscode.window.showWarningMessage(r.msg); }
       push();
     }
+    else if (m.type === "usageRefresh") {   // 0.7.8 Read usage now: the same file as the strip, read at once
+      const c = cfg(), rep = reportsDir(c), r = core.usageCheck(c.usageFile || (rep && path.join(rep, "usage_now.json")));
+      push();
+      panel.webview.postMessage({ type: "usageResult", ...r });
+    }
     else if (m.type === "createTeam") addTeam();
     else if (m.type === "switchTeam") showTeam();
     else if (m.type === "digest") {

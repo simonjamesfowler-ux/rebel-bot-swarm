@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8
+- **Read usage now.** A refresh button at the end of the usage strip reads the usage file again at once, and
+  "updated hh:mm" shows beside it. A click on the routing rule line does the same (before, it looked like a
+  button but did nothing). The message says how old the newest figures in the file are; new figures come only
+  when your usage reader writes the file again. Nothing is estimated.
+
 ## 0.7.7
 - **Dashboard tab restored after a restart now works.** When VS Code reopens the Rebel Bot Swarm tab by itself
   (after a restart or a crash), the extension now wires the page again: Decide and every other button work.

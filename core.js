@@ -1128,6 +1128,17 @@ function usageInfo(file) {
   const one = (v, n) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "";
   return { read: true, at: when(d.read_at), source: one(d.source, 40), routing: one(d.routing, 200), bars };
 }
+/** 0.7.8 Read usage now (the refresh button and the routing line): read the usage file again and say what it holds.
+ *  It reads the same file as the strip; it never estimates a figure. "old" = the newest reading is over 1 hour old. */
+function usageCheck(file, now) {
+  const t = Number(now) || Date.now(), u = usageInfo(file);
+  if (!u.read) return { ok: false, old: false, checked: t, msg: file ? "No usage file to read: " + file : "No usage file set (setting rebelBotSwarm.usageFile)." };
+  const age = u.at ? t - u.at : Infinity, old = age > 3600000;
+  const ago = !u.at ? "an unknown time" : age < 90000 ? "just now" : age < 5400000 ? Math.round(age / 60000) + " minutes ago"
+    : age < 172800000 ? Math.round(age / 3600000) + " hours ago" : Math.round(age / 86400000) + " days ago";
+  return { ok: true, old, checked: t, msg: old ? "Usage read again: the newest figures in the file are from " + ago + ". New figures come only when your usage reader writes the file again."
+    : "Usage read again: figures from " + ago + "." };
+}
 /** 0.7.6 usage per member for the last 24 hours, ONLY from a metrics file (REPORTS\team_metrics.csv) with the columns
  * time, agent, kind and turns. The model of a job comes from a "model" column, else from "model=<name>" at the start of
  * the row's text. null when the file or a column is missing, or when NO job row in the file carries a model (the page
@@ -1890,5 +1901,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { usageCheck, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };
