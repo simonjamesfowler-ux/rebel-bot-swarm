@@ -1139,6 +1139,12 @@ function usageCheck(file, now) {
   return { ok: true, old, checked: t, msg: old ? "Usage read again: the newest figures in the file are from " + ago + ". New figures come only when your usage reader writes the file again."
     : "Usage read again: figures from " + ago + "." };
 }
+/** 0.7.9 Ask for figures: the text of the DECIDE request that asks the user to paste the usage figures. */
+function usageAskText(file, now) {
+  const r = usageCheck(file, now), when = /from ([^.]+)\./.exec(r.msg || "");
+  return "Usage figures: please paste the Account and usage figures (Session 5 hr, Opus week, Fable week, each with its reset time) "
+    + "so the usage reader can write them. " + (r.ok ? "The newest figures in the file are from " + (when ? when[1] : "an unknown time") + "." : "There is no usage file yet.");
+}
 /** 0.7.6 usage per member for the last 24 hours, ONLY from a metrics file (REPORTS\team_metrics.csv) with the columns
  * time, agent, kind and turns. The model of a job comes from a "model" column, else from "model=<name>" at the start of
  * the row's text. null when the file or a column is missing, or when NO job row in the file carries a model (the page
@@ -1901,5 +1907,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { usageCheck, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

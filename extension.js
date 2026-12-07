@@ -924,6 +924,11 @@ function onMessage(m) {
       push();
       panel.webview.postMessage({ type: "usageResult", ...r });
     }
+    else if (m.type === "usageAsk") {   // 0.7.9 Ask for figures: a DECIDE file to the leader's chat, like Decide
+      const c = cfg(), rep = reportsDir(c), f = c.usageFile || (rep && path.join(rep, "usage_now.json"));
+      const r = core.decideRequest(core.usageAskText(f), c.requestsFolder, { members: [...lastCondense.values()] }), who = lastOpenName || c.leaderName;
+      panel.webview.postMessage({ type: "usageAskResult", ok: r.ok, at: Date.now(), msg: r.ok ? `Asked ${who} for the usage figures: ${r.file}` : String(r.msg || "Not sent.") });
+    }
     else if (m.type === "createTeam") addTeam();
     else if (m.type === "switchTeam") showTeam();
     else if (m.type === "digest") {

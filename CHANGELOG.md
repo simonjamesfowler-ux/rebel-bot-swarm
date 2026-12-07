@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.9
+- **Ask for figures.** When the newest usage figures are over 1 hour old, or there are none, a small link shows
+  beside "updated hh:mm". A click sends your leader's chat a request (a DECIDE file, the same route as Decide) to
+  paste the Account and usage figures, and the link becomes "asked hh:mm" until newer figures arrive.
+- The refresh, "updated hh:mm" and Ask for figures now sit at the start of the usage strip, and the strip wraps
+  onto a second line on windows under 1280px, so every part of it is on screen (before, its end was cut off at
+  800px and had to be scrolled sideways).
+
 ## 0.7.8
 - **Read usage now.** A refresh button at the end of the usage strip reads the usage file again at once, and
   "updated hh:mm" shows beside it. A click on the routing rule line does the same (before, it looked like a
