@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.7.9",
+  "version": "0.7.10",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -49,7 +49,11 @@
       },
       {
         "command": "rebelBotSwarm.spark",
-        "title": "Rebel Bot Swarm: Open the team leader in a new chat"
+        "title": "Rebel Bot Swarm: Open the team leader's chat"
+      },
+      {
+        "command": "rebelBotSwarm.newChat",
+        "title": "Rebel Bot Swarm: New chat with the team leader"
       },
       {
         "command": "rebelBotSwarm.openRequests",
@@ -189,8 +193,8 @@
         "rebelBotSwarm.decidePrompt": {
           "type": "string",
           "editPresentation": "multilineText",
-          "default": "You are {leader}, {leaderRole}. I want to decide this open item from the team board ({board}): '{item}'.\nRead the board file (and any file the item names) for context. Explain the choice in 3-5 short lines, then ask me the decision as ONE multiple-choice question (2-4 options, the recommended option first).\nRecord my answer: if you are the board's owner or coordinator, append one dated line to the board's log; else write ONE file \"DECISION <yyyy-mm-dd HHMMSS>.json\" in {requestsFolder} with {\"type\": \"decision\", \"item\": \"<the item>\", \"answer\": \"<my answer>\", \"from\": \"Decide\"}.\nKeep this chat short. At the end, tell me in one line that I can close this tab.",
-          "markdownDescription": "The prompt that **Decide ▸** (on each *Waiting for you* item) puts in a new Claude Code chat. `{leader}`, `{leaderRole}`, `{item}` = the item text, `{board}` = the board file, `{requestsFolder}` = the requests folder. Empty = the default text."
+          "default": "1. Read the board file and the files named above first, if there are any.\n2. Explain the choice to me in 3 to 5 short, plain lines.\n3. Then ask me the decision as ONE multiple-choice question: 2 to 4 options, the recommended option first, and \"Decide later\" as the last option.\n4. Record my answer. If you are the board's owner or coordinator, add one dated line to the board's log. If not, write ONE file \"DECISION <yyyy-mm-dd HHMMSS>.json\" in {requestsFolder} with {\"type\": \"decision\", \"item\": \"<the item>\", \"answer\": \"<my answer>\", \"from\": \"Decide\"}.\n5. If I choose \"Decide later\", leave the item open on the board and change nothing else.",
+          "markdownDescription": "What **Decide ▸** (on each *Waiting for you* item) asks your leader to do. Decide saves the whole question (the item, who raised it, where it is on the board, the files it names, then this text) as `DECIDE <time>.md` in the requests folder, and the same text goes to your leader's chat. If your own text contains `{item}`, your text alone is the prompt. Fields: `{leader}`, `{leaderRole}`, `{item}` = the item text, `{board}` = the board file, `{requestsFolder}` = the requests folder. Empty = the default text."
         },
         "rebelBotSwarm.agentCards": {
           "type": "boolean",
@@ -206,7 +210,7 @@
           "type": "string",
           "default": "",
           "pattern": "^([0-9a-fA-F-]{36})?$",
-          "markdownDescription": "The session id of your team leader's own Claude Code chat (the file name of its transcript in `~/.claude/projects/<project>/`, without `.jsonl`). **Decide ▸** puts the question in this chat. Empty = the newest chat whose tab title starts with the leader name. If no chat is found, Decide opens a new chat. Decide always also writes a `DECIDE <time>.json` request file in the requests folder."
+          "markdownDescription": "The session id of your team leader's own Claude Code chat (the file name of its transcript in `~/.claude/projects/<project>/`, without `.jsonl`). While this chat is running, **OPEN** shows it and **Decide ▸** goes to it. Empty = the chat that OPEN recorded, or a running chat whose name starts with the leader name. When the leader's chat is not running, OPEN and Decide open a new chat."
         },
         "rebelBotSwarm.leaderName": {
           "type": "string",

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.10
+- **OPEN starts a new chat when your leader's chat is closed.** Before, OPEN brought back the last recorded chat even
+  when you had closed it. Now OPEN shows that chat only while it is really running; a tab that VS Code restored after
+  a restart does not count. Otherwise a new chat opens beside the dashboard and becomes your leader's chat.
+- **Bring back the last chat**: a button in the notice when OPEN starts a new chat. It opens the last chat again and
+  makes it your leader's chat again.
+- **New chat** button beside OPEN, in the side panel, and as a command: always a fresh leader chat. A team window does
+  not show it, because OPEN there always starts a new chat.
+- **Decide saves the whole question** as a readable `DECIDE <time>.md` beside the request file: the full item, who raised
+  it, the board file, line and section, the files the item names, what you want, and how to record the answer. The
+  default question now offers "Decide later".
+- **Decide reaches your leader.** No leader chat running: a new chat opens with the question in its box. Running, but not
+  known to watch the requests folder: the question is copied, that chat comes to the front, and the message says to
+  paste it (before, it said "Sent" and nothing happened). A leader that watches the folder works as before: no tab
+  opens. Decide on a git note or a token suggestion, and Ask for figures, go the same way.
+- Your own `rebelBotSwarm.decidePrompt` still works. With `{item}` in it, your text alone is the prompt, as before;
+  without `{item}`, your text now comes under the full question.
+- The OPEN tooltip says what the button does.
+
 ## 0.7.9
 - **Ask for figures.** When the newest usage figures are over 1 hour old, or there are none, a small link shows
   beside "updated hh:mm". A click sends your leader's chat a request (a DECIDE file, the same route as Decide) to

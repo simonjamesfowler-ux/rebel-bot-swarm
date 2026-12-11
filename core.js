@@ -537,9 +537,9 @@ function buildState(cfg, picUri) {
     msgs.push({ ts: f.ts, from: frm, to: toName, text: hide ? "(private)" : f.first, kind: "message", ...(helperIds[raw] ? { toId: helperIds[raw].id } : {}) });
   }
   const desc = (a, c) => (a.ts < c.ts ? 1 : a.ts > c.ts ? -1 : 0);
-  const out = [], links = [], decided = msgs.some(x => x.decide) ? decidedItems(cfg.requestsFolder) : {};
+  const out = [], links = [], dhow = {}, decided = msgs.some(x => x.decide) ? decidedItems(cfg.requestsFolder, dhow) : {};
   for (const x of msgs.sort(desc).slice(0, 150)) {
-    if (x.decide) { out.push({ time: fmt(new Date(x.ts)), ts: x.ts, from: x.from, to: x.to, text: x.text, kind: x.kind, decide: true, sent: decided[normItem(GIT_DECIDE + x.from + ": " + x.text)] || "" }); continue; }
+    if (x.decide) { out.push({ time: fmt(new Date(x.ts)), ts: x.ts, from: x.from, to: x.to, text: x.text, kind: x.kind, decide: true, how: dhow[normItem(GIT_DECIDE + x.from + ": " + x.text)] || "", sent: decided[normItem(GIT_DECIDE + x.from + ": " + x.text)] || "" }); continue; }
     const d = new Date(x.ts);
     const fm = x.fromId !== undefined ? members.find(m => m.id && m.id === x.fromId) : byName(x.from);
     const tm = x.toId !== undefined ? members.find(m => m.id && m.id === x.toId) : byName(x.to);
@@ -587,7 +587,7 @@ function buildState(cfg, picUri) {
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
            board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), liveLinks: keepIds ? liveLinks.filter(l => keepIds.has(l.from) && keepIds.has(l.to)) : liveLinks, working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
-           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, waitingSent: (() => { const d = decidedItems(cfg.requestsFolder); return b.waiting.map(w => d[normItem(w)] || ""); })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, layout: loadLayout(cfg.membersFile, vt ? vt.name : ""), allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
+           recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, ...(() => { const how = {}, d = decidedItems(cfg.requestsFolder, how), key = w => normItem(String(w).replace(/\s+/g, " ").trim().slice(0, 1500)); return { waitingSent: b.waiting.map(w => d[key(w)] || ""), waitingHow: b.waiting.map(w => how[key(w)] || "") }; })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, layout: loadLayout(cfg.membersFile, vt ? vt.name : ""), allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
 // ---- edit panel: name and avatar (members.json), task and role instructions (a request file for the coordinator)
@@ -1597,22 +1597,75 @@ function condenseRequest(m, mode, requestsFolder) {
   return { ok: false, msg: "Not saved: 20 requests in one second." };
 }
 
-/** Decide: one request file for the leader, who watches the requests folder and asks the question in its own chat. */
+/** Decide: one request file for the leader. 0.7.10: the whole question is saved beside it as a readable "DECIDE <time>.md"
+ * (the JSON names it in "question"). ctx: boardFile, members, toChat ("queued" | "clipboard" | "new": how it goes to the
+ * leader's chat), source (where an item that is not on the board comes from), and ask = { leader, leaderRole, wanted }
+ * for the .md. Returns { ok, file, mdFile, text, raised_by, id }: text = the .md content ("" without ask). */
 function decideRequest(item, requestsFolder, ctx) {
   const dir = expandHome(requestsFolder), it = String(item || "").replace(/\s+/g, " ").trim().slice(0, 1500);
   if (!dir || !it) return { ok: false, msg: "Not saved: no requests folder or item." };
   ctx = ctx || {};
-  const where = boardLine(ctx.boardFile, item), raised = raisedBy(item, ctx.members || [], where.section);
-  const t = stamp(), body = JSON.stringify({ type: "decide", item: it, raised_by: raised, id: where.id, board_line: where.line,
-    board: where.file, board_section: where.section, time: t.iso, from: "Decide" }, null, 2);
+  const where = boardLine(ctx.boardFile, item), by = raisedBy(item, ctx.members || [], where.section), raised = by === "not known" && ctx.source ? ctx.source : by;
+  const t = stamp();
   try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return { ok: false, msg: "Not saved: " + ((e && e.message) || e.code || "folder error") }; }
   // Names have 1-second steps: a 2nd click in the same second gets " 2", " 3"... (never overwrites a file).
   for (let n = 1; n <= 20; n++) {
-    const file = `DECIDE ${t.file}${n > 1 ? " " + n : ""}.json`;
-    try { fs.writeFileSync(path.join(dir, file), body, { encoding: "utf8", flag: "wx" }); return { ok: true, file, raised_by: raised, id: where.id }; }
-    catch (e) { if (!e || e.code !== "EEXIST") return { ok: false, msg: "Not saved: " + ((e && e.message) || e.code || "write error") }; }
+    const stem = `DECIDE ${t.file}${n > 1 ? " " + n : ""}`, file = stem + ".json", md = stem + ".md";
+    if (fs.existsSync(path.join(dir, file))) continue;
+    let text = "", mdOk = false;
+    if (ctx.ask) {   // the .md first: whoever picks up the .json finds the question already there
+      text = decideQuestion({ ...ctx.ask, item, where, raised, source: ctx.source, caution: ctx.caution, request: path.join(dir, file), roots: ctx.roots });
+      try { fs.writeFileSync(path.join(dir, md), text, { encoding: "utf8", flag: "wx" }); mdOk = true; }
+      catch (e) { if (e && e.code === "EEXIST") continue; }
+    }
+    const body = JSON.stringify({ type: "decide", item: it, raised_by: raised, id: where.id, board_line: where.line,
+      board: where.file, board_section: where.section, time: t.iso, from: "Decide", ...(mdOk ? { question: md } : {}), ...(ctx.toChat ? { to_chat: ctx.toChat } : {}) }, null, 2);
+    try { fs.writeFileSync(path.join(dir, file), body, { encoding: "utf8", flag: "wx" }); return { ok: true, file, mdFile: mdOk ? md : "", text, raised_by: raised, id: where.id }; }
+    catch (e) {
+      if (mdOk) { try { fs.unlinkSync(path.join(dir, md)); } catch (_) { /* left behind */ } }
+      if (!e || e.code !== "EEXIST") return { ok: false, msg: "Not saved: " + ((e && e.message) || e.code || "write error") };
+    }
   }
   return { ok: false, msg: "Not saved: 20 requests in one second." };
+}
+/** 0.7.10 corrects "to_chat" in a saved DECIDE file when the question went another way than planned (no new chat could open). */
+function decideWay(requestsFolder, file, how) {
+  const f = path.join(expandHome(requestsFolder), path.basename(String(file)));
+  try { fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), to_chat: how }, null, 2), "utf8"); return true; } catch (e) { return false; }
+}
+/** 0.7.10 the whole question of one Decide, as plain markdown: the saved .md and the prompt for the leader's chat. */
+function decideQuestion(o) {
+  const w = o.where || {}, full = itemText(w, o.item), files = namedFiles(full, [w.file ? path.dirname(w.file) : "", ...(o.roots || [])]);
+  const from = w.line ? `- Board: ${w.file} (line ${w.line}${w.section ? `, section "${w.section}"` : ""})`
+    : `- Not found on the board: ${o.source || "source not known"}${w.file ? ` (board file: ${w.file})` : ""}`;
+  return [`You are ${o.leader}, ${o.leaderRole}. I want to decide the open item below. This message has everything you need to ask me.`, "",
+    "## The item", "", full, "", "## Where it comes from", "", `- Raised by: ${o.raised}`, from,
+    files.length ? "- Files the item names:" : "- Files the item names: none", ...files.map(f => `  - ${f.name}${f.path && f.path !== f.name ? ` (${f.path})` : ""}`),
+    `- Request file: ${o.request}`, ...(o.caution ? [`- ${o.caution}`] : []), "", "## What I want from you", "", String(o.wanted || "").trim(), ""].join("\n");
+}
+/** The whole text of a board item: its "- ..." line plus the indented lines under it (the dashboard shows the first line only). */
+function itemText(where, item) {
+  const first = String(item || "").trim(), out = [first];
+  if (!where || !where.line || !where.file) return first.slice(0, 8000);
+  try {
+    const lines = fs.readFileSync(where.file, "utf8").split(/\r?\n/);
+    for (let i = where.line; i < lines.length && /^\s+\S/.test(lines[i]); i++) out.push(lines[i].trimEnd());
+  } catch (e) { /* the first line is enough */ }
+  return out.join("\n").slice(0, 8000);
+}
+/** File names in an item: in backticks, in a markdown link, a full path, or a word that ends in a file extension. path = where
+ * it is on this PC, when found in one of the roots ("" = not found). At most 12. Nothing is opened. */
+function namedFiles(text, roots) {
+  const s = String(text || ""), found = [], EXT = /\.[A-Za-z][A-Za-z0-9]{0,7}$/;
+  const add = n => { n = String(n || "").trim().replace(/^<|>$/g, "").replace(/[.,;:)]+$/, ""); if (n && EXT.test(n) && !/^[a-z][a-z+.-]+:\/\//i.test(n) && !found.includes(n)) found.push(n); };
+  let rest = s.replace(/`([^`\n]+)`/g, (_, a) => { add(a); return " "; }).replace(/\]\(([^)\n]+)\)/g, (_, a) => { try { add(decodeURI(a)); } catch (e) { add(a); } return " "; });
+  rest = rest.replace(/(?:[A-Za-z]:[\\/]|~[\\/])[^`"'<>|*?\n:;,()]*?\.[A-Za-z][A-Za-z0-9]{0,7}(?![\w.])/g, a => { add(a); return " "; });
+  rest = rest.replace(/[a-z][a-z+.-]+:\/\/\S+/gi, " ");
+  for (const m of rest.matchAll(/[\w.\\/-]+\.(?:md|txt|json|ya?ml|csv|xlsx?|docx?|pptx?|pdf|html?|css|[cm]?jsx?|tsx?|py|sh|bat|ps1|sql|png|jpe?g|svg|zip|log|sldprt|sldasm|slddrw)\b/gi)) add(m[0]);
+  return found.slice(0, 12).map(name => {
+    const full = expandHome(name), list = path.isAbsolute(full) ? [full] : (roots || []).filter(Boolean).map(r => path.join(r, full));
+    return { name, path: list.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } }) || "" };
+  });
 }
 
 /** 0.5.3 Decide: where the item sits on the board. id = the board line exactly as written ("- ..."), line = its number
@@ -1694,24 +1747,31 @@ function gitNewsFeed(requestsFolder) {
   }
   return out.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0)).slice(0, GIT_ITEMS);
 }
-/** 0.5.3 Decide already sent: { normItem: time } from the DECIDE files in the requests folder (newest wins). */
-function decidedItems(requestsFolder) {
+/** 0.5.3 Decide already sent: { normItem: time } from the DECIDE files in the requests folder (newest wins).
+ * 0.7.10 hows (optional object) gets { normItem: to_chat } ("" in a file from before 0.7.10). */
+function decidedItems(requestsFolder, hows) {
   const dir = expandHome(requestsFolder), out = {};
   if (!dir) return out;
   let names = [];
   try { names = fs.readdirSync(dir).filter(n => /^DECIDE .*\.json$/.test(n)).sort(); } catch (e) { return out; }
   for (const n of names.slice(-200)) {
-    try { const d = JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")); if (d && d.item) out[normItem(d.item)] = String(d.time || ""); } catch (e) { /* skip */ }
+    try { const d = JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")); if (d && d.item) { const k = normItem(d.item); out[k] = String(d.time || ""); if (hows) hows[k] = String(d.to_chat || ""); } } catch (e) { /* skip */ }
   }
   return out;
 }
+/** 0.7.10 a session file older than the last start of this PC is left over: its process number can belong to another program now. */
+function sinceBoot(d) {
+  const t = Number(d && d.startedAt) || 0;
+  return !t || t > Date.now() - os.uptime() * 1000 - 300000;
+}
 /** 0.5.3 the leader's chat is running: a live session (pid alive) whose id is the leader card's or the leaderSessionId
- * setting, or whose tab name starts with the leader's name or card name. Returns { id, name } or null. */
+ * setting, or whose tab name starts with the leader's name or card name. Returns { id, name } or null. From the note: watch =
+ * true and by = who wrote it ("OPEN" = this extension recorded the chat, so nothing says that the chat watches the folder). */
 function leaderLive(names, ids, requestsFolder) {
-  const live = liveSessions();
+  const live = Object.fromEntries(Object.entries(liveSessions()).filter(([, d]) => sinceBoot(d)));
   // the leader's own note that it watches the requests folder: "<requests>/LEADER WATCH.json" {"sessionId": "..."}
   const dir = expandHome(requestsFolder || "");
-  if (dir) { try { const w = JSON.parse(fs.readFileSync(path.join(dir, "LEADER WATCH.json"), "utf8")); if (w && live[w.sessionId]) return { id: w.sessionId, name: live[w.sessionId].name || "", watch: true }; } catch (e) { /* no note */ } }
+  if (dir) { try { const w = JSON.parse(fs.readFileSync(path.join(dir, "LEADER WATCH.json"), "utf8")); if (w && live[w.sessionId]) return { id: w.sessionId, name: live[w.sessionId].name || "", watch: true, by: String(w.by || "") }; } catch (e) { /* no note */ } }
   const want = (names || []).map(n => String(n || "").trim().toLowerCase()).filter(Boolean), idset = new Set((ids || []).filter(Boolean));
   for (const [sid, d] of Object.entries(live)) if (idset.has(sid)) return { id: sid, name: d.name || "" };
   for (const [sid, d] of Object.entries(live)) { const n = String(d.name || "").toLowerCase(); if (n && want.some(w => n.startsWith(w))) return { id: sid, name: d.name || "" }; }
@@ -1724,14 +1784,14 @@ function leaderWatch(requestsFolder) {
   try { const w = JSON.parse(fs.readFileSync(path.join(dir, "LEADER WATCH.json"), "utf8"));
     return w && /^[0-9a-f-]{36}$/i.test(String(w.sessionId || "")) ? w : null; } catch (e) { return null; }
 }
-/** 0.5.6 writes the leader tab note (OPEN records the chat it opened). Other fields of an existing note are kept. */
+/** 0.5.6 writes the leader tab note (OPEN records the chat it opened). 0.7.10: the fields of an older note are NOT kept: they
+ * are about another chat. "Bring back" passes the older note whole, so it comes back as it was. */
 function writeLeaderWatch(requestsFolder, sessionId, extra) {
   const dir = expandHome(requestsFolder || "");
   if (!dir || !/^[0-9a-f-]{36}$/i.test(String(sessionId || ""))) return false;
-  const old = leaderWatch(requestsFolder) || {};
   try { fs.mkdirSync(dir, { recursive: true });
     const tmp = path.join(dir, "LEADER WATCH.json." + process.pid + ".tmp");
-    fs.writeFileSync(tmp, JSON.stringify({ ...old, ...(extra || {}), sessionId }, null, 2), "utf8");
+    fs.writeFileSync(tmp, JSON.stringify({ ...(extra || {}), sessionId }, null, 2), "utf8");
     fs.renameSync(tmp, path.join(dir, "LEADER WATCH.json")); return true; } catch (e) { return false; }
 }
 /** 0.5.6 the tab title of a chat (its transcript's customTitle), "" when not known. */
@@ -1749,12 +1809,20 @@ function sessionTitle(sid) {
   }
   return "";
 }
-/** 0.5.6 the newest live Claude Code chat started at or after time t (ms): { id, name } or null. */
-function newSessionSince(t) {
+/** 0.7.10 a chat can be brought back: its transcript is still on this PC. */
+function sessionSaved(sid) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(sid || ""))) return false;
+  try { return fs.readdirSync(PROJECTS).some(d => fs.existsSync(path.join(PROJECTS, d, sid + ".jsonl"))); } catch (e) { return false; }
+}
+/** 0.5.6 the newest live Claude Code chat started at or after time t (ms): { id, name } or null. 0.7.10: not one in o.not
+ * (ids that were running before), not a terminal chat, and one in o.cwds (this window's folders) wins over any other. */
+function newSessionSince(t, o) {
+  const not = new Set((o && o.not) || []), same = p => String(p || "").replace(/[\\/]+$/, "").toLowerCase(), cwds = ((o && o.cwds) || []).map(same);
   let best = null;
   for (const [sid, d] of Object.entries(liveSessions())) {
-    const st = Number(d.startedAt) || 0;
-    if (st >= t - 2000 && (!best || st > best.st)) best = { id: sid, name: d.name || "", st };
+    const st = Number(d.startedAt) || 0, here = cwds.includes(same(d.cwd)) ? 1 : 0;
+    if (st < t - 2000 || not.has(sid) || (d.entrypoint && d.entrypoint !== "claude-vscode")) continue;
+    if (!best || here > best.here || (here === best.here && st > best.st)) best = { id: sid, name: d.name || "", st, here };
   }
   return best ? { id: best.id, name: best.name } : null;
 }
@@ -1907,5 +1975,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

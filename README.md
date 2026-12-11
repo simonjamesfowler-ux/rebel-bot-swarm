@@ -6,7 +6,7 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.9:** **Ask for figures**: when the newest usage figures are over 1 hour old, a small link at the start of the usage strip sends your leader a request (the same route as Decide) to paste the Account and usage figures; it then shows "asked hh:mm". In 0.7.8: **Read usage now**: the refresh button in the usage strip, or a click on the routing rule line, reads the usage file at once and shows "updated hh:mm" (before, the routing line did nothing when clicked). In 0.7.7: after VS Code restarts and reopens the dashboard tab by itself, every button works (before, the page showed but **Decide** and the other buttons did nothing until you closed the tab and ran **Rebel Bot Swarm: Show**). In 0.7.6: a **usage strip** at the top of the dashboard (Session (5 hr), Opus week and Fable week, each with its reset time; green, amber, red), the **routing rule** in one line beside it, a **model tag** on each member card, **Last 24 hours by member** in the Tokens pop-out, and one more Recruit, the Character and Meme Artist. In 0.7.5: Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.7.10:** **OPEN starts a new chat** when your leader's last chat is closed (before, the old chat came back), with a button to bring the last chat back. **New chat** beside OPEN always starts a fresh one. **Decide saves the whole question** and puts it in your leader's chat, or on the clipboard when that chat is already open. In 0.7.9: **Ask for figures**: when the newest usage figures are over 1 hour old, a small link at the start of the usage strip sends your leader a request (the same route as Decide) to paste the Account and usage figures; it then shows "asked hh:mm". In 0.7.8: **Read usage now**: the refresh button in the usage strip, or a click on the routing rule line, reads the usage file at once and shows "updated hh:mm" (before, the routing line did nothing when clicked). In 0.7.7: after VS Code restarts and reopens the dashboard tab by itself, every button works (before, the page showed but **Decide** and the other buttons did nothing until you closed the tab and ran **Rebel Bot Swarm: Show**). In 0.7.6: a **usage strip** at the top of the dashboard (Session (5 hr), Opus week and Fable week, each with its reset time; green, amber, red), the **routing rule** in one line beside it, a **model tag** on each member card, **Last 24 hours by member** in the Tokens pop-out, and one more Recruit, the Character and Meme Artist. In 0.7.5: Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -23,7 +23,8 @@ On first run the extension commissions a **Swarm Leader** for you: a team leader
 the board, asks you one clear question at a time, and learns from its records. It has its own card, above all
 teams. Click the card to rename it or pick its picture. If you already have a leader, nothing is changed.
 
-Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it in its own chat.
+Press **OPEN SWARM LEADER** (the button shows your leader's name) to talk to it in its own chat. **New chat** beside it
+always starts a fresh one.
 
 ### Connect your wiki, or start one
 
@@ -65,13 +66,22 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
   reads the usage file again at once and shows "updated hh:mm" beside it. It reads the same file as the strip:
   new figures come only when your usage reader writes the file again, and the message says how old they are.
 - **Ask for figures** shows beside it when the newest figures are over 1 hour old (or there are none). A click
-  sends your leader's chat a request, the same way as Decide, to paste the figures from Claude's Account and
+  asks your leader, the same way as Decide, to have you paste the figures from Claude's Account and
   usage panel. It then shows "asked hh:mm" until newer figures arrive. The refresh, "updated hh:mm" and this
   link sit at the start of the strip, and the strip wraps onto a second line on windows under 1280px.
 - Each card carries a **model tag**: the model in the member's agent file (opus, fable, sonnet or haiku).
-- **OPEN** opens your leader's chat, always the same tab.
-- **Waiting for you** lists open questions from your board. **Decide** sends one to your leader's chat (as a
-  request file it picks up); the item then shows "Sent to …".
+- **OPEN** shows your leader's chat if it is running. If it is closed, OPEN starts a new chat beside the dashboard with
+  the starter prompt in its box, and the notice has a **Bring back the last chat** button. **New chat** always starts a
+  fresh leader chat. The newest one is your leader's chat from then on.
+- **Waiting for you** lists open questions from your board. **Decide** saves the whole question in the requests folder
+  as `DECIDE <time>.md` (the item, who raised it, where it is on the board, the files it names and what you want), with
+  a `DECIDE <time>.json` beside it. Then one of three things happens, and the message says which:
+  - no leader chat is running: a new chat opens with the question in its box. Press Enter.
+  - your leader's chat is running: the question is on the clipboard and that chat comes to the front. Click in its box,
+    press Ctrl+V (Cmd+V on a Mac), then Enter. Claude Code fills the box only for a chat that is not open yet.
+  - your leader's chat watches the requests folder: it picks the file up by itself and no tab opens. A leader that
+    watches the folder says so by writing `LEADER WATCH.json` there itself, with `{"sessionId": "<its session id>"}`.
+- Decide on a git note or a token suggestion, and Ask for figures, go the same way.
 - Cards light up while a member works, including work running in the background ("working · in background").
 - **Git news in the feed** (optional): a git watch script of your own writes `GITNEWS <time>.json` into the requests
   folder. The feed then lists new commits (who pushed what, as a "push"), notes added or changed under
@@ -169,7 +179,8 @@ the avatars folder.
 |---|---|
 | `rebelBotSwarm.show` | Show the dashboard |
 | `rebelBotSwarm.toggle` | Open or close the dashboard (Ctrl+Alt+S) |
-| `rebelBotSwarm.spark` | OPEN: your leader's chat |
+| `rebelBotSwarm.spark` | OPEN: your leader's chat (a new one if it is not running) |
+| `rebelBotSwarm.newChat` | New chat: always a new chat with your leader |
 | `rebelBotSwarm.openRequests` | Open the requests folder |
 | `rebelBotSwarm.saveTeam` / `rebelBotSwarm.restoreTeam` | Save or restore your team |
 | `rebelBotSwarm.setLeader` | Set the leader's name |
