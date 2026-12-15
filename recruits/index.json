@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-12-05",
+  "updated": "2026-12-15",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -8,7 +8,7 @@
     "number": 10,
     "title": "Swarm Leader",
     "speciality": "Team leader",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
     "model": "opus",
     "effort": "medium",
@@ -27,7 +27,7 @@
     "preinstalled": true,
     "role": "to organise and learn, and become a better leader.",
     "reports_to": "",
-    "path": "swarm-leader/1.0.8"
+    "path": "swarm-leader/1.0.9"
   },
   "recruits": [
     {

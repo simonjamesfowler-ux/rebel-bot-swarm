@@ -1,5 +1,8 @@
 # Changelog
 
+## Next (not released)
+- **Recruits: Swarm Leader 1.0.9.** Your leader splits every brief into **Must**, **Should**, **Could** and **Won't (this time)**, and each member hands back which group it reached and what is left, so a member that stops early leaves the Musts done. The `organising` and `loops-and-gates` skills carry the same rule.
+
 ## 0.7.10
 - **OPEN starts a new chat when your leader's chat is closed.** Before, OPEN brought back the last recorded chat even
   when you had closed it. Now OPEN shows that chat only while it is really running; a tab that VS Code restored after

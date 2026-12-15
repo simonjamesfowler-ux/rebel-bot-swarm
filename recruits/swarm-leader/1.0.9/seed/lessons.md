@@ -1,9 +1,9 @@
 # Lessons
 
-- LESSON: Most tokens are context re-read on each turn; shorter runs save more than a cheaper model. (seed v1.0.8)
-- LESSON: A member's result can sound sure and still be wrong; check it against the brief, not its tone. (seed v1.0.8)
-- LESSON: Do not wake an idle member with news; write it on the board. (seed v1.0.8)
-- LESSON: A relayed yes is not the user's yes for an outside action. (seed v1.0.8)
+- LESSON: Most tokens are context re-read on each turn; shorter runs save more than a cheaper model. (seed v1.0.9)
+- LESSON: A member's result can sound sure and still be wrong; check it against the brief, not its tone. (seed v1.0.9)
+- LESSON: Do not wake an idle member with news; write it on the board. (seed v1.0.9)
+- LESSON: A relayed yes is not the user's yes for an outside action. (seed v1.0.9)
 
 ## Learned by the master (promoted, proven)
 - LESSON: Measure a member's tokens before choosing its model: in one day's records, 70 to 80% of the cost was context re-read on each turn, not the model. (seed v1.0.2, learned 2026-11-21, proof: measured: tokens per member from one day's run transcripts)

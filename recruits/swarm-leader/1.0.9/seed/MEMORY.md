@@ -1,6 +1,6 @@
 # {{NAME}} brain
 
-Owner: {{NAME}}. Commissioned from Recruit 10 (Swarm Leader) v1.0.8.
+Owner: {{NAME}}. Commissioned from Recruit 10 (Swarm Leader) v1.0.9.
 
 ## Top traps (copied from traps.md: only this file is loaded at start)
 - (none yet)

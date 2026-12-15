@@ -1,5 +1,8 @@
 # Swarm Leader changelog (5 checks, 4 starter lessons, skills organising, how-ai-works, token-efficiency, knowledge-wiki, self-improvement, plain-writing, review-checklist)
 
+## 1.0.9
+- Swarm Leader: every brief is split into Must, Should, Could and Won't (this time), and a member hands back which group it reached. The organising skill has the same rule. No change to the other Recruits.
+
 ## 1.0.8
 - Each Recruit has a speciality (2 or 3 words) for the install list. Lessons promoted from the team's proven work, where a Recruit has a Learned line below; otherwise no change.
 
