@@ -1,0 +1,282 @@
+{
+ "about": "Every hash each shared skill file had in any release source. The extension refreshes an installed skill only when its hash is listed here (never a skill the user edited). Built by the release check skills_sync.py. Each hash is split by colons every 8 characters.",
+ "files": {
+  "cad-automation/SKILL.md": [
+   "e1e7c96b:40944b90:65b7d899:3258a176:8c95f0f2:2275b6c4:008446e9:b7f992ae"
+  ],
+  "cad-drawings/SKILL.md": [
+   "07baefc2:36d09bb8:647f629e:62e6e8c4:06e75233:4c3ca12e:1e340d7d:fc438957"
+  ],
+  "cad-rendering/SKILL.md": [
+   "04302955:b830f387:7825f07a:322fa6d4:c0ed04ae:4c1c6529:6c9b627d:18bd37c7",
+   "56309174:4d55ed36:cb144a3c:f8f798d6:9a68da4f:267b4231:d20f3031:865b683a",
+   "6e20deca:f3387901:ae24009d:422c76dd:bb472760:e40e489a:40931316:7ff429ca",
+   "db682827:ada24aa3:eabe83bc:119b89f9:7dfc4a11:3751e47e:e639c548:d195dd95"
+  ],
+  "cad-turn/SKILL.md": [
+   "18dbb39d:b27be4bb:41a218e4:94f1452f:8d83d0d4:bdcd3e8e:23fa4985:72592384"
+  ],
+  "catalogue-pricing/SKILL.md": [
+   "021057bc:43b777c2:ac6f6ded:f1dc1be1:ec1fae6f:4ff39229:bcc5a1df:4273d7c4"
+  ],
+  "character-design/SKILL.md": [
+   "facd5950:7ae169ac:0933c630:2691fab4:3ac9746a:9b1271fd:473184a7:97aaf657"
+  ],
+  "code-check/SKILL.md": [
+   "0c7c94f8:c6fd0374:1f5b4849:3b7edf83:598375f6:69b2a9cb:752d419b:a1a21e61",
+   "59288c9b:53438f96:2f24d916:bdbb0825:cdba6764:34d62736:b94f1e56:f8ff2844",
+   "67511cf2:f7226058:c84a63be:22e61d26:486d789f:78c1d4e5:df65c201:df81466a",
+   "681b53cc:e1a7f6ad:bef849fe:bb8460b9:91df050a:fa568a03:0aa00cf8:7c686e9a",
+   "80aa2ac3:9afd7d2e:ae008c7a:c3b0ff08:187b8fde:29535740:41599785:dcaa0e61",
+   "b7dd7485:6102580b:b7d224a4:3fc40eb4:06cb1f86:a91b4e85:2dd756fd:eb337364",
+   "d982770a:02204782:b8c2f43f:3eb9c8ca:519fb42b:24b2eddd:81060ce6:2badb2d0"
+  ],
+  "database-care/SKILL.md": [
+   "005676e2:631f4dba:535565d9:6ccac962:b0a9399f:e40c2dc1:db6a6e43:6a25f34a",
+   "b7df9048:74cd8ab2:c2d8ff36:bed9922d:f6bb068c:3ecadf90:f7290b8a:0632b5c1",
+   "c04d989d:016dc1e6:14247f3b:0f61d614:adb51ccc:6d1cab2b:3127b27f:17d82971",
+   "c0d9acf1:19d377a6:f05bbd71:949c1667:af683269:edbac8aa:c8867f85:fd512da6"
+  ],
+  "design-check/SKILL.md": [
+   "30c42a2e:d8748b72:0fb4050b:3359703e:bc2d5f02:bc3d7d97:a1149ee4:dd0016f9",
+   "3729d6b3:a0bad4b3:6053c875:99a17721:9a338c63:b9b2d0e7:a0285f6c:fcc707a3",
+   "465f4011:19c5814d:724939c4:a75ce342:0c1e217f:3e71c94a:c9d5d21e:09b790d7",
+   "824d843b:893d2cb8:7dd229eb:2c9417bb:d03d3fbb:b38c70b5:d0e9e853:9dc9b24a",
+   "b8cf1be2:edf2c761:484c93a6:53474539:d0b26b2f:f082f360:d78920d0:752af1af",
+   "c6007129:145db2d4:b7ba88df:c57c5bc1:24d8d521:1ef8b935:3bf637f2:687d09c4",
+   "e138207a:bed0afff:9ef9aaaf:364705ff:e195f139:55656498:9b66b283:b1409fa8"
+  ],
+  "doc-build-check/SKILL.md": [
+   "074a7595:8f0fc5ea:7139d137:0adbd83b:583fb34b:dfd5c1dd:19186c2b:e755e563",
+   "08cf4cdd:4a9ef193:2e62ae30:34c30ca5:af4038c1:3d5c4cd9:c2c2bc17:bf390d3d",
+   "21733404:ee36e6bf:39ab1fb0:b40b2fd0:4649b111:1322bb37:1b1bf11b:4b3fd9e5",
+   "5c6fc06c:e9ba811d:e0192705:9ea2aaee:a28b6e38:171c8220:f5e4cbf4:3f93fe92",
+   "64e337fe:de35eea4:7b2c36a0:e5d73462:6a51dfde:56f65a11:2c4115c0:b7c175d4",
+   "80ed1057:1dac8c31:0e1c3763:ce754653:ba12c366:c8a4e448:0c34a94a:05303bad",
+   "81298565:c82e8045:01f5a1b2:208301d4:6099e247:bd724b63:b567334b:45a9bb8d"
+  ],
+  "email-and-bargains/SKILL.md": [
+   "31c64bad:c28d4606:5587a5c9:fa75b0f6:18232dae:0d26790b:bf2e919e:10304001",
+   "5e791876:cb520fec:9610355b:bfb626ac:61abe152:12e16cb1:4cdefecf:e1ddc586",
+   "6465229c:b2db5c06:6a8b0931:d4d54f8a:089d275f:b57e12e1:ba772015:5221866b",
+   "6f3c7283:76c03a70:1a1a1277:becdf306:1645c492:eaefb69e:265da755:13edab3c",
+   "7da53e0d:f55f6995:72e8f169:966fb376:bd6a3c2c:95a87cc6:baefa707:d2f1fe07",
+   "d98c9b3c:25c60a3f:ee418325:49a4105d:a55a527a:41b1b034:a8a4eb41:b61ba25a",
+   "fd1bc849:3a424b2c:95072920:cc30280a:7957292b:583f6674:a824f2d3:fd7a2d75"
+  ],
+  "foi-requests/SKILL.md": [
+   "94a7c6e7:588f8308:f3634a9c:793cd745:3adced69:d8043288:8a2bf605:2ce82459",
+   "a31dbc1b:1a11c931:89fe5de5:8a0a61cc:5c6745e9:544526a8:4269f068:980a41b4",
+   "a44d988e:bc29ff50:c4b4c465:8058694a:b670f742:762eece7:edd6a75d:ed2e1d49",
+   "b82958f8:70d6e13d:f212280c:a10480ab:836f70d3:72bbc38a:efded6b1:04b2829b",
+   "d338982c:ff277e22:c58e77e6:04c97436:d08ff42c:f6251e2f:c93bd4b3:d07be702",
+   "f2f637fc:9f8ed109:03d7fa76:e4c88732:6dbc6744:caa868fc:ab5cf0ea:ad63dbcf",
+   "f54b6b73:dcc6eb8b:8a973013:70e822a3:fef4f53e:a64fc0af:5f149fa2:f33c3afc"
+  ],
+  "frontend-ux/SKILL.md": [
+   "1af0e5b7:34bd9a72:aafcb1f2:d30f8ef2:e4393cf2:26a47378:10697fe3:5dc4886b",
+   "39943041:241c8e0b:9daa82c9:9264a28b:b62c357b:ce48e2b3:4ec794ec:e30215d7",
+   "bb63d3e4:ccc74578:18b22d51:270c52c4:530d93cc:8d75008c:9f4cdf3c:a4cfad7a",
+   "cc4e1f24:ca51f17b:1edc78ed:e1b03365:6c426a5b:5e9884f9:90f72a77:94bf942b"
+  ],
+  "grants-research/SKILL.md": [
+   "f721014a:5f7dd887:d492bb93:adf6c106:4374d62d:f4ea1bbf:fb633e1a:529b14ff"
+  ],
+  "guard-discipline/SKILL.md": [
+   "26bd47ed:c72efcbe:59d379fa:e23767f8:cbfebf03:0e90972f:72cc8f57:651529ac",
+   "279f0d71:3b64612a:fc6e7623:88e2dcd3:f3eed252:7a4f9214:f747b1a1:76d6455a",
+   "38f21e1c:1cecf930:498eeef5:29b1b1fc:fce95c2e:74d83974:700b07a6:3276ebd6",
+   "494b9db6:65e1a02e:d00e3bc9:85e19b39:fb0d346f:bcfe8a97:43290574:3d7a5eb2",
+   "abf21085:6114629d:3cd6ef60:f10c82b5:7ac8b9d3:8fea8e90:0f06b922:e957b0e5",
+   "da6568df:36f7b244:1e6c7324:a32b9248:cbec8a67:580bd360:912a737f:0ce52a86",
+   "dd6ab388:e27f3cda:2d747256:bd78d677:626216b5:b9f57983:b74bb07f:8ab53fd2"
+  ],
+  "home-admin/SKILL.md": [
+   "0fc0f25b:37e82d61:4c6ad7df:57afe662:4f8648e2:2707da09:bc36198e:4cc34928",
+   "80f7af42:a9330e74:122e0fa5:9176f4b4:eb6313d1:14b95687:633c477f:67c3f90f",
+   "db76b6b2:32a68ce1:5a0602c7:814d7095:5a436fae:e746835b:11460cb3:295d5078",
+   "f89df064:2e8262cd:72997e9d:a78b86dc:517a4d3a:fb326a33:3dd741a2:907974d6"
+  ],
+  "how-ai-works/SKILL.md": [
+   "7b13c761:eb805c19:a3ed87db:14795914:5a377778:e94e6e30:48506cfc:34706298",
+   "7d99f385:4ac1e011:a43f93d7:df80e8f4:7162ee55:26447643:0f2057bb:6783cc6a",
+   "9a580aa8:fbf2d3e7:b0668ef4:498409ba:51ffb0c4:8fd52047:1de30ae0:d2efb830",
+   "a756441e:5d251601:76055b51:70ad5d2c:94fa34d9:614b880f:2a8dbd7e:383537d1",
+   "c1e4354b:abc9b6a3:aa1ce4ca:af9e733c:f860dc37:0f146a98:1c424462:a1813725",
+   "d7a381f7:f33b9bc5:85024d93:f6b59942:ae4b282d:af8fed6a:fc062862:abbc0f2d"
+  ],
+  "html-css-dev/SKILL.md": [
+   "dc06f72b:a0499400:15e09475:f0cd9b66:cc0ad4ab:ab298d6e:a7ea0e76:013ed799"
+  ],
+  "html-to-pdf/SKILL.md": [
+   "00a09ee2:c9273296:ab0c67ed:3fbbe9d4:5f6bdebe:67ee712f:650f693d:d3fe3d5a",
+   "4643690a:1545f1c3:3cb7a689:07b24cd0:472d115d:beeed3a5:4743eb18:ec6b962a",
+   "4a6d49b8:56c58f53:7c831bd5:95b465f2:dd8056ed:423fe51c:24f0b4dd:1e6f1c59",
+   "9aacf5d5:d27829e9:5e12eb05:b24c4567:263830e7:5939b0a0:eebc16ab:0a72c27f",
+   "dce4a444:522e8651:87782053:e0376408:9c80cbd7:bea94312:5bc429f7:d1503e88",
+   "e17f72ce:55b42cc1:b25f8ee3:a2c27624:0ab0b111:8c9a600e:62e4bc2a:6f737076",
+   "e5ebd184:902091f9:fb264620:6ed8257d:a2977247:8bf570f1:87416772:e947d6ac"
+  ],
+  "inside-breakages/SKILL.md": [
+   "2c7b991b:979badad:acdeb52b:9d06d0c3:3c0e9932:e2a79fc3:9be56d75:9a02638a"
+  ],
+  "insurance-cover/SKILL.md": [
+   "61514dbf:7c7fd581:e4805d2d:c7a7c15f:69bf1784:bc3a1675:1bb8f2fb:517e7a30"
+  ],
+  "javascript-dev/SKILL.md": [
+   "8118b0a9:6bc220ad:bb5df328:80b872cf:8d9a185f:14a27902:0c11f208:d1b4a01c"
+  ],
+  "job-costing/SKILL.md": [
+   "030355b8:dffe5039:3efc6389:a755fc19:6827ecf8:5a725248:009a9fa7:35e15355"
+  ],
+  "knowledge-wiki/SKILL.md": [
+   "460ea542:66ed1dd3:f069179b:af6fa7d9:3310f9df:a60df24a:94ef302e:250c9579",
+   "5e50ed18:04ecb8e8:db7703d8:260ebd8d:064e00e1:cefac1eb:d34b16d1:78646ea7",
+   "765c9ba5:3e033a25:3b9355cc:c0fba825:7b2f4004:13764a3c:502eb43a:d5691453"
+  ],
+  "law-research/SKILL.md": [
+   "9b2f2c6d:d192f055:2cc30450:6821de03:c34d0051:07e41eba:0c915fa7:a95d762c",
+   "9cff464e:aac8b1aa:a3b567b5:42d40d56:abb23773:93d405b3:4d4caced:ae1da3d8",
+   "cd7a9bc2:9c0bfbba:05be0938:f0236019:4200b7b4:bef5ba3b:7df21ae2:7a0a540a",
+   "d1beabef:b498c84d:ef9b3664:42ead02e:1dc36da7:75cd0bf2:f1845917:01b11dce",
+   "f57bf5f2:9fd14d71:60719242:b166f136:702c354e:c7ac5de1:28d8e75d:c7418045"
+  ],
+  "learning-coach/SKILL.md": [
+   "22b647f6:d0491c87:5a0a6891:6f67a88f:964b2bc7:fc73740d:31e7cc3a:f5679842",
+   "3726e047:b4cef65a:91384774:7e516568:1d8bfec0:a56ab001:d39bcc95:350ec738",
+   "5c7701c6:796dcb33:7c13acae:64ae2095:762eecc0:aa8e3b7d:aa23b9f0:93854b62",
+   "d047feed:21586937:b06dcfce:c7b34eae:4d3e649b:3edc2f56:c7f1e0e6:0d3cb3c9"
+  ],
+  "licences-and-credits/SKILL.md": [
+   "ff9a8736:f50fbc26:bac4ba27:14fd1fdd:cab92768:b4088690:66885ff7:852e245e"
+  ],
+  "loops-and-gates/SKILL.md": [
+   "bed01f4a:1f51c235:4ce34400:1621f2b6:5f3dbea0:f60f9fe7:945f8893:ca688f57",
+   "c2100dc8:f47497eb:da5d40b9:7f9b7b0d:ffc00076:1d2bded7:cc551395:93e4f45d"
+  ],
+  "marketing-rules/SKILL.md": [
+   "4916e245:22553cca:c137014c:45e5c93a:0a1303bd:55f2a5cf:56c8dee0:a0e17415"
+  ],
+  "organising/SKILL.md": [
+   "194589e0:748d6756:5c6be247:e9345994:3e4c7805:3ecc57da:c2c9937a:597e1f70",
+   "4bcb3af8:71c24ce5:256312fd:7324377a:44338a45:fa62584f:58695054:3dd7d6e4",
+   "b92696f5:84f7e88f:f5f77ab9:32cc78bd:d0e687e0:36bb8123:7a4ecf5b:42dfa3c1",
+   "ba0e7dd9:ab25cf31:8c0b351b:8352a437:9aff2813:28a52938:236c5a5b:459d702d",
+   "bda9cf1c:754b4e9c:90bf32da:12a23e95:9763c0ef:23932ea4:edb2854e:63d6c8f2",
+   "c7ce7572:b53dbacb:3de418fd:41df2ca4:3be8caa4:d38bd26c:87344fbb:01ad81de",
+   "fc549e04:b189955f:3c6edd2b:99c0a720:6054a5e6:21c16e08:5ed504c0:4f61cb73"
+  ],
+  "outside-attacks/SKILL.md": [
+   "8c7f3c24:e98cb0cb:a81f6f86:bc5ebfc1:a49b97b2:e00077fe:debaefa3:b9bd580b"
+  ],
+  "parts-search/SKILL.md": [
+   "97bb330e:7cdde884:002280d1:1065b58d:7be71226:517f2f8e:7cf47c54:1c37a056"
+  ],
+  "pc-tidy/SKILL.md": [
+   "003800dc:eaaebcc4:34ca76e4:1cda72c1:52643df6:d1eb5d73:e93b8529:191a4122",
+   "3c4e2492:863d58e4:534f9666:039ca929:44f1848a:f1810957:528ba799:a69ef4e1",
+   "46a30f42:e41bfa72:1e7ebb75:ed6bdc53:b96e2b4c:470f7644:a2329047:d535eed5",
+   "b14bddf5:561ef402:c4652a98:4cdf3a84:adfdcbb1:6f51308e:922994b6:be7466a4"
+  ],
+  "plain-writing/SKILL.md": [
+   "01a4b3db:be7a802a:46f48339:34668f9f:ca9ea456:1024efee:79dab9c1:420036ec",
+   "0a94dabf:55544eef:31b8c926:a2169d4c:232d2a63:3f131365:49c92d28:bc2e01ca",
+   "19a81c82:2c349be5:966ebf32:22b75d47:1d705bfb:8dd05c11:c5e1adc2:9c499b5f",
+   "2f8d6091:d24cc08b:b2e932ad:b5ea7162:e7a13952:885a215c:1e7e96fd:e092a33d",
+   "70798bf5:7554540f:429c5569:481fe845:2222c781:82670db3:4f74ed79:234c9882",
+   "9ab855f5:588e6ec6:7dc34075:4871564a:b98a3f5e:646e39fb:5e8da98d:af3dca8d",
+   "ded2fbf7:80887266:451f876c:cf9aac6e:680a5abf:8516f2f0:a6456fd3:e8b57833"
+  ],
+  "planning-regs/SKILL.md": [
+   "ac080dfb:49af2925:325096c0:ff12bd98:8fb5bb61:7f404824:b6cd3f73:2ff8586c"
+  ],
+  "python-dev/SKILL.md": [
+   "cad48017:f2acfee6:2f8ff68d:19394ec5:1f1797a2:1bcda63b:24572258:869dd09c"
+  ],
+  "release-ops/SKILL.md": [
+   "4e5a0ebd:080eba03:e382ea6b:9f20314b:6691ef55:a78ab08f:75651fa6:37a02e71",
+   "504742fe:15346455:ad91485e:a74d6cc5:f2ab362d:89d94cb1:6a45b0fc:95b96576",
+   "9021df89:a0a22f48:7723de0b:36c67245:1b52e339:1512b33a:2d1b249a:524704d2",
+   "a205706f:f955455c:4f46a39a:f438c728:cf89cbdc:6f8fba35:ad98b148:aad6b5fa"
+  ],
+  "review-checklist/SKILL.md": [
+   "0a84c059:75b7e96c:5c8029eb:4e0facc2:09b7b25e:cc142ab4:0ee180ce:27f51a9f",
+   "0f5a8a40:189b4834:93ca850d:6ba64c42:6da8702d:67aff350:e9bfeb83:36132b41",
+   "22d23258:e516abe4:06b048bc:ff342c5c:2e21a86e:9d8af472:dbbb0b20:570d5694",
+   "a093ed46:b4b2f35f:9e8b317c:965055ee:f888a2d1:3444ab0b:5ab82e3a:a1866c25",
+   "e46e0baf:a1862dc4:992f5e77:434e2c96:cca39cd8:7368e7fc:76ab1ec5:7883df89",
+   "edc7b3fd:4f9d6816:bdbf07e2:7d0133c5:565872ff:e70cbc16:c336933c:c26d3d6c",
+   "fd138256:fd35b872:cb6179f0:a2f87d88:03ba2305:daedd79b:41b63552:cb55c1b0"
+  ],
+  "security-audit/SKILL.md": [
+   "2d01048d:eaa94703:43301e26:ac4310fd:fe550853:fc6df917:f4563100:89364964",
+   "89c81999:726c6541:3addd8d9:2d782a9d:5cfd9af3:a6f737da:61e30af2:30d49f7a",
+   "aa6b2a92:d20a130e:536137d4:4157c122:8b9a2e78:41db8a18:b49f735d:74782b5c",
+   "ac0d1ad2:30e45a35:7426f830:57f2ed8c:8771aed8:ae97142c:ef1fcb20:91da4889",
+   "cfd416ba:053f5c0b:1e32e14f:00b79945:498f1930:70cdd7d3:ad6a9a38:90822742",
+   "d3af62ff:bca94cdd:be1874ba:baeca4ff:c7c732aa:55d198b2:f8f2779f:3bf69649",
+   "f14406ca:45af610c:29dc862c:6a1d2636:790a3820:c449d59d:2b19885f:ad480458"
+  ],
+  "security-legal-pairing/SKILL.md": [
+   "19fb536d:85d2af7c:89ab6011:48279d5e:32659484:64043be7:b0da678f:8a7d992c",
+   "31be2f1f:6e5a6657:535f6135:bdbd54be:74a5a9f4:a0ee4bd0:37b42a1c:737f06a2",
+   "36b0dd4b:bd428b5a:af97df54:731519af:21179d32:62294179:02800fff:ae58cf1a",
+   "992348a3:242015b3:850b6e96:4bb92ba0:d3ab7f4b:aa8fa6c0:bec29125:92965759"
+  ],
+  "self-improvement/SKILL.md": [
+   "0f1a9ff8:293ce995:608711f2:7d699b5b:2f4bb0c1:9716a42c:3aba6b05:d6c8010e",
+   "62c875b5:c63b56f4:b6621457:7f004d36:8d9251f9:1c47e859:6d4a6bb7:4b193282",
+   "733b0e13:6d32fca5:a57fa6f5:06b657e9:c6ba5e2c:bdba569d:16394284:094a12bf",
+   "905fb729:a736a889:9f13e55e:a43be96d:61381735:aca311d1:32820945:726ca60d",
+   "c402b101:94dc969f:4631ebbd:8be530a7:7ecaf1f9:a7014171:ef5e6c34:2a46e889",
+   "cc1bed07:e5eb8ba7:b7796831:6baef19c:29bb8c9f:1f218f3a:49aee5c7:2d8284b6"
+  ],
+  "site-safety/SKILL.md": [
+   "4813708f:368a36b6:22faf299:80bb740b:6fdc45c5:57854a77:438bdf4f:fb113ec2"
+  ],
+  "source-and-cite/SKILL.md": [
+   "0ed1d37b:48a4251a:9c0a2bdc:1597f669:3ead45c2:e87849e8:fa9ef813:3b17fbde",
+   "2543dba1:66d72447:0d9e8275:2f719237:c46b978a:f331b808:2e726717:e3063853",
+   "2cd72e99:049e9240:0d8fc9ff:9b1e1a2d:6c9c37b4:b41687e4:163ce8d8:c9393e9f",
+   "33138ec6:49f9b392:68f07073:75dcdf8c:9ff4868d:b87c6640:627571a1:3da84ef9",
+   "6a893736:ca181548:889fe4b4:731cd032:3d15e664:108f6c88:f40b4608:72825fed",
+   "d44111aa:5f2222d4:c5badcae:30089d47:27bdf594:bf016e85:a009fa37:0e02f1c0",
+   "e8c906bf:b4293674:8fbf3f73:073e010d:90ccc41a:e51647bd:68c68e40:071a0cb7"
+  ],
+  "structural-checks/SKILL.md": [
+   "d7850069:c69aacf0:fbd2b82f:e8e2ccfa:ff68d697:d9b8f9ff:c29e4ca5:4cb9a7e1"
+  ],
+  "tax-accounts/SKILL.md": [
+   "144a616b:eac3b13a:10d964cf:c68361f8:600211c9:ed205d89:5e0c0cc0:e8706021",
+   "4e7e7673:481625db:689ce353:899fdfca:de702ec4:e2ff78e0:cf371ed0:48843cef",
+   "514677cd:cfc966c1:a7244f50:932d4456:5cb2de8c:500f997a:842f333f:731f83d3",
+   "cbbe51a0:6a62a738:4e6b62a2:ec7b0502:588a4b5c:1ef121d9:5052d189:bd413b2c",
+   "d290bccc:f901c909:0f4928aa:8eb61247:1073e4c5:d7763abc:15ab6d95:3f4bb03f"
+  ],
+  "team-teaching/SKILL.md": [
+   "67da122e:1b888010:5bb0208e:21e22ee0:9a50159c:03bb9dbd:dc9b8b84:7e677531"
+  ],
+  "token-efficiency/SKILL.md": [
+   "02b24deb:c76ea7e4:7cfe0116:b18223be:6462f864:91e76f0a:55bd822a:c5a6458f",
+   "06b2be80:f13dd3ae:9cf0fa64:05cd6eeb:9d94c745:68cbc949:5c8cab98:bf8e48ed",
+   "09cc491d:04540b7d:114e10d0:1293c622:402d6507:1ae4fa28:38c86ec1:8dc5e24a",
+   "653cbb28:4dc8b9e1:ff76721c:36bed22d:9858d200:c74d5219:6e806eda:f84a5b81",
+   "763b5c32:96faa2e1:ff758b29:6f6bb107:0bb26877:3bde90c4:13a8caa3:29db1419"
+  ],
+  "trip-planning/SKILL.md": [
+   "6b97c441:0114e518:7980cbc5:e45edd25:1406de78:606d49fc:6cb7e080:b0dbba84",
+   "999421ed:a4f65aad:8f9eefb3:abf6d65e:9d17f0a3:94606b1d:ab185dff:388c37c6",
+   "c5b616e0:9fdca9a9:589e2cb1:475ff461:a4c71f6d:b23d9d15:fcbcd3b7:f6452182",
+   "d05d969b:50127537:6373e87c:356e662a:b87937f9:56591c74:62103cf1:8bf110d2"
+  ],
+  "video-production/SKILL.md": [
+   "bc47ce12:4e21d5ee:5ca9af27:5d0c9f21:accb8e30:270b65ea:479e1bcc:e289039d"
+  ],
+  "web-design/SKILL.md": [
+   "8970fad4:095840d2:ccfdc389:1613828c:5cdce3bb:7dfdab0e:0b75bbf5:b13cab4b",
+   "a1db0cca:bb77fd17:fae85a13:44d81c12:c9cb4552:917e9938:299cf98d:bf12824f",
+   "bd7721c6:9342172b:7876de8f:3b0bda39:aa07fe97:7d972ec1:d547ad96:63745cbd",
+   "d7800edd:b3ebbaa6:14c6e701:0d41c168:61cb478c:e33590e1:b3c761da:7b0f43d9"
+  ]
+ }
+}

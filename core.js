@@ -1003,6 +1003,79 @@ function recruitUndo(u, opts) {
   try { const s = loadSettings(opts.membersFile); if (s[u.id]) { delete s[u.id]; writeMembers(s, opts.membersFile); } } catch (e) { return { ok: false, msg: "Undo: members file not written: " + (e.code || "error") }; }
   return { ok: true, msg: kept.length ? `Undone, except ${kept.join(", ")} (changed since, so kept).` : "Undone: the new member's files are removed." };
 }
+/** Next (15 Dec 2026): bring the installed shared skills up to date at start. The package carries recruits\_skills\_shipped.json:
+ * every hash any release shipped for each skill file. An installed file whose hash is on that list is our own unedited copy,
+ * so it is refreshed; any other file is the user's work and is never touched: the new copy goes beside it as
+ * "<name> (new from Rebel Bot Swarm)<ext>". A skill a Recruit member's agent file lists but this computer lacks is copied in.
+ * Hashes are of the text with CRLF read as LF. A second start changes nothing, so the report shows once. */
+const SKILL_SHIPPED = "_shipped.json";
+const skillHash = b => crypto.createHash("sha256").update(Buffer.from(b).toString("utf8").replace(/\r\n/g, "\n")).digest("hex");
+const besideName = f => { const e = path.extname(f); return path.basename(f, e) + " (new from Rebel Bot Swarm)" + e; };
+/** The Recruit members on this computer: agent files with a "recruit:" line, their name and their skills list. */
+function recruitAgents(agentsDir) {
+  const out = [];
+  let files = [];
+  try { files = fs.readdirSync(agentsDir).filter(f => f.toLowerCase().endsWith(".md")); } catch (e) { return out; }
+  for (const f of files) {
+    let t = ""; try { t = fs.readFileSync(path.join(agentsDir, f), "utf8"); } catch (e) { continue; }
+    const fm = (t.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1]; if (!fm) continue;
+    const rec = (fm.match(/^recruit:\s*(\S+)/m) || [])[1]; if (!rec) continue;
+    const name = ((fm.match(/^name:\s*(.+)$/m) || [])[1] || path.basename(f, ".md")).trim();
+    const sb = (fm.match(/^skills:\s*\r?\n((?:[ \t]+-[^\n]*\r?\n?)+)/m) || [])[1] || "";
+    out.push({ file: f, name, recruit: rec, skills: sb.split(/\r?\n/).map(l => l.replace(/^[ \t]+-\s*/, "").trim()).filter(Boolean) });
+  }
+  return out;
+}
+function skillRefresh(opts) {
+  const o = opts || {}, from = path.join(o.recruitsDir || "", "_skills"), to = path.join(o.claudeDir || CLAUDE, "skills");
+  const rep = { learned: [], updated: [], kept: [], agents: [], lines: [], errors: [] };
+  let shipped;
+  try { const raw = JSON.parse(fs.readFileSync(path.join(from, SKILL_SHIPPED), "utf8")).files || {}; shipped = {};
+    for (const k of Object.keys(raw)) shipped[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => String(x).replace(/:/g, ""));   // hashes are written in colon-split groups
+  } catch (e) { return rep; }   // no record: touch nothing
+  const agents = recruitAgents(o.agentsDir || AGENTS), wanted = new Set(agents.flatMap(a => a.skills));
+  let ours = []; try { ours = fs.readdirSync(from, { withFileTypes: true }).filter(e => e.isDirectory() && /^[a-z0-9][a-z0-9-]{1,60}$/.test(e.name)).map(e => e.name); } catch (e) { return rep; }
+  for (const sk of ours) {
+    const src = path.join(from, sk), dst = path.join(to, sk), had = fs.existsSync(dst);
+    if (!had && !wanted.has(sk)) continue;   // never install a skill no member uses
+    try {
+      if (!had) { fs.mkdirSync(dst, { recursive: true });
+        for (const f of fs.readdirSync(src)) { const p = path.join(src, f); if (fs.statSync(p).isFile()) fs.copyFileSync(p, path.join(dst, f), fs.constants.COPYFILE_EXCL); }
+        rep.learned.push(sk); continue; }
+      let upd = false, kept = false;
+      for (const f of fs.readdirSync(src)) {
+        const p = path.join(src, f); if (!fs.statSync(p).isFile()) continue;
+        const q = path.join(dst, f), hNew = skillHash(fs.readFileSync(p)), known = shipped[sk + "/" + f] || [];
+        if (!fs.existsSync(q)) { fs.copyFileSync(p, q, fs.constants.COPYFILE_EXCL); upd = true; continue; }
+        const hNow = skillHash(fs.readFileSync(q));
+        if (hNow === hNew) continue;
+        if (known.includes(hNow)) { fs.copyFileSync(p, q); upd = true; continue; }   // our own unedited copy from an earlier release
+        const b = path.join(dst, besideName(f));   // the user's edit: keep it, put the new one beside it
+        if (fs.existsSync(b)) { const hb = skillHash(fs.readFileSync(b)); if (hb === hNew || !known.includes(hb)) continue; }   // already offered, or the user changed the offered copy
+        fs.copyFileSync(p, b); kept = true;
+      }
+      if (kept) rep.kept.push(sk); else if (upd) rep.updated.push(sk);
+    } catch (e) { rep.errors.push(sk + ": " + (e.code || e.message)); }
+  }
+  const n = (k, one, many) => k + " " + (k === 1 ? one : many);
+  const used = new Set();
+  const cards = loadSettings(o.membersFile);   // the card name the user sees, else the agent file's name
+  for (const a of agents) {
+    const l = a.skills.filter(s => rep.learned.includes(s)), u = a.skills.filter(s => rep.updated.includes(s)), k = a.skills.filter(s => rep.kept.includes(s));
+    a.skills.forEach(s => used.add(s));
+    if (!l.length && !u.length && !k.length) continue;
+    const parts = [];
+    if (l.length) parts.push(n(l.length, "new skill learned", "new skills learned") + " (" + l.join(", ") + ")");
+    if (u.length) parts.push(n(u.length, "updated", "updated") + " (" + u.join(", ") + ")");
+    if (k.length) parts.push(n(k.length, "kept", "kept") + ", you had edited it: the new copy is beside it (" + k.join(", ") + ")");
+    const shown = String((cards[path.basename(a.file, ".md")] || {}).name || a.name);
+    rep.agents.push({ name: shown, learned: l, updated: u, kept: k });
+    rep.lines.push(shown + ": " + parts.join(", ") + ".");
+  }
+  const rest = [...rep.updated, ...rep.kept].filter(s => !used.has(s));
+  if (rest.length) rep.lines.push("Other skills: " + rest.map(s => s + (rep.kept.includes(s) ? " kept (you had edited it; the new copy is beside it)" : " updated")).join(", ") + ".");
+  return rep;
+}
 /** Clears the "needs account" note of a card (the user says the account is connected). */
 function accountsDone(mid, opts) {
   const s = loadSettings(opts.membersFile);
@@ -1975,5 +2048,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

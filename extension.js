@@ -98,6 +98,7 @@ function push() {
   catch (e) { state = { updated: "", holder: "", waiting: [], members: [], feed: [], error: String((e && e.message) || e) }; }
   state.requestsSet = c.requestsSet;
   state.welcome = !!gstate && !gstate.get(WELCOME_KEY);
+  state.skillNews = (gstate && gstate.get(SKILL_NEWS_KEY)) || [];
   state.startOpen = startOpen(); state.leaderName = c.leaderName;
   try { const rep = reportsDir(c); state.usage = core.usageInfo(c.usageFile || (rep && path.join(rep, "usage_now.json"))); } catch (e) { state.usage = { read: false }; }   // 0.7.6 only what the usage reader wrote
   // 0.5.7 today's tokens and model per card for the hover card (read only from the new bytes of each transcript)
@@ -910,6 +911,7 @@ function onMessage(m) {
     else if (m.type === "condense") condense(String(m.id || "")).catch(e => log("Condense ERROR (outer): " + ((e && e.stack) || e)));
     else if (m.type === "decide") decide(m.k, String(m.item || "")).catch(e => log("Decide ERROR (outer): " + ((e && e.stack) || e)));
     else if (m.type === "dismissWelcome") { if (gstate) { gstate.update(WELCOME_KEY, true); gstate.update(START_KEY, false); } }
+    else if (m.type === "skillNewsDone") { if (gstate) gstate.update(SKILL_NEWS_KEY, []); }
     else if (m.type === "startOpen") { if (gstate) gstate.update(START_KEY, !!m.open); }
     else if (m.type === "setLeader") saveLeader(m.name).then(r => { if (panel) panel.webview.postMessage({ type: "leaderResult", ...r }); });
     else if (m.type === "restoreTeam") restoreTeam();
@@ -1041,6 +1043,21 @@ function activate(context) {
     { dispose() { clearInterval(timer); clearInterval(sideTimer); if (panel) panel.dispose(); } });
   storageTip(context).catch(() => { /* tip only */ });
   ensureLeaderOnce().catch(e => log("Swarm Leader first run failed: " + ((e && e.stack) || e)));
+  refreshSkills();
+}
+/** Next (15 Dec 2026): bring the installed shared skills up to date at start (core.skillRefresh never touches a skill the user
+ * edited). What changed is kept in globalState until the user closes the panel line, so it shows once even if the panel opens later. */
+const SKILL_NEWS_KEY = "rebelBotSwarm.skillNews";
+function refreshSkills() {
+  try {
+    const c = cfg(), r = core.skillRefresh({ recruitsDir: c.recruitsDir, membersFile: c.membersFile });
+    if (r.errors.length) log("Skills not refreshed: " + r.errors.join("; "));
+    if (!r.lines.length) return;
+    log("Skills: " + r.lines.join(" "));
+    const old = (gstate && gstate.get(SKILL_NEWS_KEY)) || [];
+    if (gstate) gstate.update(SKILL_NEWS_KEY, [...old, ...r.lines].slice(-20));
+    push();
+  } catch (e) { log("Skills refresh failed: " + ((e && e.stack) || e)); }
 }
 
 function deactivate() { clearInterval(timer); clearInterval(sideTimer); }

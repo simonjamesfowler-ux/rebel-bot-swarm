@@ -2,6 +2,7 @@
 
 ## Next (not released)
 - **Recruits: Swarm Leader 1.0.9.** Your leader splits every brief into **Must**, **Should**, **Could** and **Won't (this time)**, and each member hands back which group it reached and what is left, so a member that stops early leaves the Musts done. The `organising` and `loops-and-gates` skills carry the same rule.
+- **Skills you already have are brought up to date.** When the extension starts after an update, each shared skill it installed is refreshed to the new copy. A skill you edited yourself is never changed: the new copy goes beside it as `SKILL (new from Rebel Bot Swarm).md`. A line in the panel says, once, which skills each member learned, updated or kept.
 
 ## 0.7.10
 - **OPEN starts a new chat when your leader's chat is closed.** Before, OPEN brought back the last recorded chat even
