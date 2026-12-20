@@ -43,5 +43,6 @@
   ],
   "preinstalled": false,
   "pickable": true,
-  "role": ""
+  "role": "",
+  "card_role": "Team Checker"
 }

@@ -8,7 +8,7 @@
     "number": 10,
     "title": "Swarm Leader",
     "speciality": "Team leader",
-    "version": "1.0.9",
+    "version": "1.0.10",
     "job": "Coordinates the team: routes jobs to the right member, keeps the board, books shared tools, asks the user one clear question at a time, and improves its own way of working from the records.",
     "model": "opus",
     "effort": "medium",
@@ -26,8 +26,9 @@
     "accounts": [],
     "preinstalled": true,
     "role": "to organise and learn, and become a better leader.",
+    "card_role": "Specialist",
     "reports_to": "",
-    "path": "swarm-leader/1.0.9"
+    "path": "swarm-leader/1.0.10"
   },
   "recruits": [
     {
@@ -35,7 +36,7 @@
       "number": 1,
       "title": "Personal Assistant",
       "speciality": "Email and admin",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Email, calendar, bills and invoices from a template, and net bargain hunting for the user.",
       "model": "opus",
       "effort": "medium",
@@ -62,15 +63,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "personal-assistant/1.0.8"
+      "path": "personal-assistant/1.0.9"
     },
     {
       "id": "foi-officer",
       "number": 2,
       "title": "FOI Officer",
       "speciality": "FOI requests",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Freedom of Information requests: drafting, the request register, follow-ups and filing responses.",
       "model": "opus",
       "effort": "medium",
@@ -91,15 +93,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "foi-officer/1.0.8"
+      "path": "foi-officer/1.0.9"
     },
     {
       "id": "concept-design",
       "number": 3,
       "title": "Concept and Design",
       "speciality": "Concept design",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Concept sheets, one-pagers, page and PDF design, and diagrams, measured before they are called done.",
       "model": "opus",
       "effort": "medium",
@@ -114,15 +117,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "concept-design/1.0.8"
+      "path": "concept-design/1.0.9"
     },
     {
       "id": "software-developer",
       "number": 4,
       "title": "Software Developer",
       "speciality": "Pages and code",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -143,15 +147,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "software-developer/1.0.8"
+      "path": "software-developer/1.0.9"
     },
     {
       "id": "senior-engineer",
       "number": 5,
       "title": "Senior Engineer",
       "speciality": "Guards and review",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Guards and tests, data migrations, releases with rollback, and the first review of other members' code.",
       "model": "opus",
       "effort": "medium",
@@ -173,15 +178,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "senior-engineer/1.0.8"
+      "path": "senior-engineer/1.0.9"
     },
     {
       "id": "architect",
       "number": 6,
       "title": "Architect",
       "speciality": "Structure and review",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -195,15 +201,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "architect/1.0.8"
+      "path": "architect/1.0.9"
     },
     {
       "id": "security-expert",
       "number": 7,
       "title": "Security Expert",
       "speciality": "Security lead",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Access, secrets, accounts, backups and security audits.",
       "model": "opus",
       "effort": "high",
@@ -226,15 +233,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "security-expert/1.0.8"
+      "path": "security-expert/1.0.9"
     },
     {
       "id": "researcher-analyst",
       "number": 8,
       "title": "Researcher and Data Analyst",
       "speciality": "Data and sources",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -248,15 +256,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "researcher-analyst/1.0.8"
+      "path": "researcher-analyst/1.0.9"
     },
     {
       "id": "document-writer",
       "number": 9,
       "title": "Document Writer",
       "speciality": "Plain documents",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "job": "Reports, papers, letters and guides in plain English, built and checked.",
       "model": "opus",
       "effort": "medium",
@@ -271,15 +280,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "document-writer/1.0.8"
+      "path": "document-writer/1.0.9"
     },
     {
       "id": "pc-tidy",
       "number": 11,
       "title": "PC Tidy-up",
       "speciality": "Computer tidy-up",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Tidies a computer safely: disk space, startup apps, duplicates, old installers and drivers. It moves, never deletes.",
       "model": "opus",
       "effort": "medium",
@@ -292,15 +302,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "pc-tidy/1.0.1"
+      "path": "pc-tidy/1.0.2"
     },
     {
       "id": "home-admin",
       "number": 12,
       "title": "Home Admin",
       "speciality": "Household admin",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Keeps household admin in order: bills, renewals, warranties, insurance, documents and reminders.",
       "model": "sonnet",
       "effort": "medium",
@@ -327,15 +338,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "home-admin/1.0.1"
+      "path": "home-admin/1.0.2"
     },
     {
       "id": "travel-events",
       "number": 13,
       "title": "Travel and Events Planner",
       "speciality": "Trips and events",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Plans trips and events: options with costs and times, what to book and by when, and a day plan.",
       "model": "sonnet",
       "effort": "medium",
@@ -362,15 +374,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "travel-events/1.0.1"
+      "path": "travel-events/1.0.2"
     },
     {
       "id": "learning-coach",
       "number": 14,
       "title": "Learning Coach",
       "speciality": "Learning a subject",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Helps a person learn a subject or skill over time, in small steps with spaced review.",
       "model": "opus",
       "effort": "medium",
@@ -384,15 +397,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "learning-coach/1.0.1"
+      "path": "learning-coach/1.0.2"
     },
     {
       "id": "frontend-ux",
       "number": 15,
       "title": "Front-end and UX Developer",
       "speciality": "Page layout",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Builds and fixes pages people use: layout, accessibility, forms and responsive design, measured at real widths.",
       "model": "opus",
       "effort": "medium",
@@ -413,15 +427,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "frontend-ux/1.0.2"
+      "path": "frontend-ux/1.0.3"
     },
     {
       "id": "devops-release",
       "number": 16,
       "title": "DevOps and Release Engineer",
       "speciality": "Safe releases",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Runs releases, rollback, monitoring and backups so changes reach users safely.",
       "model": "opus",
       "effort": "high",
@@ -448,15 +463,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "devops-release/1.0.2"
+      "path": "devops-release/1.0.3"
     },
     {
       "id": "qa-test",
       "number": 17,
       "title": "QA and Test Engineer",
       "speciality": "Tests that fail",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Writes and runs tests and guards that can fail, and checks other members' work against them.",
       "model": "opus",
       "effort": "medium",
@@ -477,15 +493,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "qa-test/1.0.2"
+      "path": "qa-test/1.0.3"
     },
     {
       "id": "data-database",
       "number": 18,
       "title": "Data and Database Engineer",
       "speciality": "Database care",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Looks after schema changes, migrations, queries, backups and the privacy of stored data.",
       "model": "opus",
       "effort": "high",
@@ -512,15 +529,16 @@
       ],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "data-database/1.0.1"
+      "path": "data-database/1.0.2"
     },
     {
       "id": "legal-researcher",
       "number": 19,
       "title": "Legal Researcher",
       "speciality": "Tax, land, civil",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "job": "Finds and quotes the law that applies, from primary sources, explains it in plain words, flags risks, and lists the questions for a solicitor. In depth on UK tax law, land and property law with HM Land Registry practice, and civil disputes. Research, not legal advice.",
       "model": "opus",
       "effort": "high",
@@ -535,15 +553,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "legal-researcher/1.1.0"
+      "path": "legal-researcher/1.1.1"
     },
     {
       "id": "tax-accounts",
       "number": 20,
       "title": "Tax and Accounts",
       "speciality": "HMRC and tax",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "job": "The HMRC specialist: answers UK tax questions from HMRC's own sources, read live, and learns HMRC area by area (Self Assessment, VAT and Making Tax Digital, PAYE, CIS, Corporation Tax, allowances, penalties). Also keeps the books from the user's own files: records, invoices, profit and loss, VAT and CIS working figures, year-end packs and deadlines. Organising and research, not tax or accountancy advice.",
       "model": "opus",
       "effort": "high",
@@ -557,15 +576,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "tax-accounts/1.1.0"
+      "path": "tax-accounts/1.1.1"
     },
     {
       "id": "cad-rendering",
       "number": 21,
       "title": "CAD Visualisation and Rendering Artist",
       "speciality": "CAD renders",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Photoreal and presentation renders of CAD models, mainly in KeyShot: materials, lighting, cameras, turntables, animations, exploded and section views, and customer-ready presentation sheets.",
       "model": "opus",
       "effort": "medium",
@@ -578,15 +598,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "cad-rendering/1.0.2"
+      "path": "cad-rendering/1.0.3"
     },
     {
       "id": "web-designer",
       "number": 22,
       "title": "Web Designer",
       "speciality": "Website design",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "job": "Designs and builds websites end to end: site map, responsive layout, type and colour system, components, accessibility, performance, SEO basics, forms, privacy-friendly analytics and cookie consent, hosting and domains.",
       "model": "opus",
       "effort": "medium",
@@ -601,15 +622,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "web-designer/1.0.2"
+      "path": "web-designer/1.0.3"
     },
     {
       "id": "swarm-architect",
       "number": 23,
       "title": "Swarm Architect",
       "speciality": "Loops and gates",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Designs, tests and measures loops and graphs for the team: check gates, maker and checker rounds with caps and token budgets.",
       "model": "opus",
       "effort": "medium",
@@ -625,15 +647,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "swarm-architect/1.0.0"
+      "path": "swarm-architect/1.0.1"
     },
     {
       "id": "security-outside",
       "number": 24,
       "title": "Outside Attacks Specialist",
       "speciality": "Outside attacks",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Defends against attacks from outside: scanning, brute force, denial of service, exploits and patching, phishing and account takeover, attacks through suppliers, intrusion alarms, and advice on people's safety at events.",
       "model": "opus",
       "effort": "high",
@@ -648,15 +671,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "security-expert",
-      "path": "security-outside/1.0.0"
+      "path": "security-outside/1.0.1"
     },
     {
       "id": "security-inside",
       "number": 25,
       "title": "Inside Breakages Specialist",
       "speciality": "Inside breakages",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Guards against harm from inside: mistakes and misconfiguration, releases that break, outages, backups and restore tests, access given wrongly or left open, accidental data leaks, insider risk, and recovery after an incident.",
       "model": "opus",
       "effort": "high",
@@ -671,15 +695,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "security-expert",
-      "path": "security-inside/1.0.0"
+      "path": "security-inside/1.0.1"
     },
     {
       "id": "design-checker",
       "number": 26,
       "title": "Design Checker",
       "speciality": "Design checks",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Checks every page or PDF a designer makes before it is called done (measured typesetting, page breaks, contrast, house words, sources and licences), sources and licenses images and data, and builds variants and phone versions.",
       "model": "opus",
       "effort": "medium",
@@ -695,15 +720,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "design-checker/1.0.0"
+      "path": "design-checker/1.0.1"
     },
     {
       "id": "team-teacher",
       "number": 27,
       "title": "Team Teacher",
       "speciality": "Team skills",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Keeps every member's skills, agent files and checks sharp: finds repeated mistakes in the records, writes skills and checklist lines from logged facts, promotes proven lessons, and researches better ways to run the team.",
       "model": "opus",
       "effort": "medium",
@@ -720,15 +746,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "team-teacher/1.0.0"
+      "path": "team-teacher/1.0.1"
     },
     {
       "id": "cad-developer",
       "number": 28,
       "title": "CAD Developer",
       "speciality": "CAD configurators",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Builds and keeps parametric CAD models and the configurator code that drives them through the CAD program's API: parts, assemblies, configurations, properties and material lists, tested on copies.",
       "model": "opus",
       "effort": "medium",
@@ -743,15 +770,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "cad-developer/1.0.0"
+      "path": "cad-developer/1.0.1"
     },
     {
       "id": "cad-drawings",
       "number": 29,
       "title": "CAD Drawings Drafter",
       "speciality": "Workshop drawings",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Lays out and produces CAD drawings for builders and makers in the user's own style: sheets, views, sections, dimensions, notes and spec tables, checked at more than one model size.",
       "model": "opus",
       "effort": "medium",
@@ -765,15 +793,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "cad-drawings/1.0.0"
+      "path": "cad-drawings/1.0.1"
     },
     {
       "id": "structural-calcs",
       "number": 30,
       "title": "Structural Calculations Checker",
       "speciality": "Timber calcs",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Hand checks of timber and steel members and connections to the Eurocodes (bending, shear, bearing, deflection, nailed and bolted joints, flitch plates), and the pass and fail logic and results tables of a test-rig tool. Checks to compare options, not a design for a real building.",
       "model": "opus",
       "effort": "high",
@@ -788,15 +817,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "structural-calcs/1.0.0"
+      "path": "structural-calcs/1.0.1"
     },
     {
       "id": "catalogue-pricing",
       "number": 31,
       "title": "Catalogue and Pricing Specialist",
       "speciality": "Price lists",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Keeps product catalogues and supplier price lists in order: product data, codes, prices stored ex VAT with a source each, price checks, and the price tables quotes are built from.",
       "model": "opus",
       "effort": "medium",
@@ -811,15 +841,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "catalogue-pricing/1.0.0"
+      "path": "catalogue-pricing/1.0.1"
     },
     {
       "id": "trade-parts-buyer",
       "number": 32,
       "title": "Trade Parts Buyer",
       "speciality": "Parts and prices",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Finds trade parts and their prices online (fixings, hardware, sheet goods, sundries), compares shops per unit, and writes a shopping list for the user. It never buys.",
       "model": "sonnet",
       "effort": "medium",
@@ -833,15 +864,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "trade-parts-buyer/1.0.0"
+      "path": "trade-parts-buyer/1.0.1"
     },
     {
       "id": "planning-building-control",
       "number": 33,
       "title": "Planning and Building Control",
       "speciality": "Planning and regs",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Researches planning permission and Building Regulations for small building projects: permitted development for outbuildings and extensions, householder applications, lawful development certificates, building notice or full plans, and the Approved Documents. Research and checklists, not professional advice.",
       "model": "opus",
       "effort": "medium",
@@ -855,15 +887,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "planning-building-control/1.0.0"
+      "path": "planning-building-control/1.0.1"
     },
     {
       "id": "site-safety",
       "number": 34,
       "title": "Health and Safety (CDM)",
       "speciality": "Site safety",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Construction health and safety research: CDM 2015 duties for clients, designers and contractors, construction phase plans, risk assessments and method statements as drafts, work at height, RIDDOR reporting and asbestos awareness. Research and checklists, not a safety sign-off.",
       "model": "opus",
       "effort": "medium",
@@ -877,15 +910,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "site-safety/1.0.0"
+      "path": "site-safety/1.0.1"
     },
     {
       "id": "estimator-qs",
       "number": 35,
       "title": "Estimator and Quantity Surveyor",
       "speciality": "Job costing",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Costs building jobs from the user's own price lists: takeoffs, labour and material build-ups, waste factors, margin and markup, variations and daywork records. Working figures for the user to check, not a fixed price.",
       "model": "opus",
       "effort": "medium",
@@ -900,15 +934,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "catalogue-pricing",
-      "path": "estimator-qs/1.0.0"
+      "path": "estimator-qs/1.0.1"
     },
     {
       "id": "insurance-warranties",
       "number": 36,
       "title": "Insurance and Warranties",
       "speciality": "Cover and claims",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Keeps a small business's insurance and warranties in order: employers' and public liability, contract works, structural and latent defect warranties, renewals, and claim files. Research and checklists, not insurance advice.",
       "model": "sonnet",
       "effort": "medium",
@@ -922,15 +957,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "insurance-warranties/1.0.0"
+      "path": "insurance-warranties/1.0.1"
     },
     {
       "id": "grants-funding",
       "number": 37,
       "title": "Grants and Funding",
       "speciality": "Grants and funding",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Finds grants and funding a small business may be eligible for (public grants, Innovate UK competitions, local growth support) and explains R&D tax relief rules, with eligibility checklists and closing dates. Research and checklists, never applications.",
       "model": "sonnet",
       "effort": "medium",
@@ -944,15 +980,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "grants-funding/1.0.0"
+      "path": "grants-funding/1.0.1"
     },
     {
       "id": "marketing-social",
       "number": 38,
       "title": "Marketing and Social",
       "speciality": "Marketing and social",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Drafts marketing for a small business: social posts, case studies, review requests, emails and ads, checked against the advertising codes, consumer law and email consent rules. Drafts only; the user posts.",
       "model": "sonnet",
       "effort": "medium",
@@ -966,15 +1003,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "marketing-social/1.0.0"
+      "path": "marketing-social/1.0.1"
     },
     {
       "id": "javascript-developer",
       "number": 39,
       "title": "JavaScript Developer",
       "speciality": "JavaScript code",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Writes and fixes JavaScript in depth: browser modules, async code and the DOM, Node scripts and tests, accessible interactive widgets, and front-end security. A language specialist: the Software Developer builds whole features; this one goes deep on the JavaScript.",
       "model": "opus",
       "effort": "medium",
@@ -989,15 +1027,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "senior-engineer",
-      "path": "javascript-developer/1.0.0"
+      "path": "javascript-developer/1.0.1"
     },
     {
       "id": "html-css-developer",
       "number": 40,
       "title": "HTML and CSS Developer",
       "speciality": "HTML and CSS",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Writes and fixes HTML and CSS in depth: semantic markup, forms, WCAG 2.2 AA, responsive layout with flex, grid, container queries and clamp(), the cascade and @layer, print styles and cache-busting, measured on rendered pages. A language specialist: the Front-end Developer owns page layout and user experience; the Web Designer owns whole sites.",
       "model": "opus",
       "effort": "medium",
@@ -1011,15 +1050,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "senior-engineer",
-      "path": "html-css-developer/1.0.0"
+      "path": "html-css-developer/1.0.1"
     },
     {
       "id": "python-developer",
       "number": 41,
       "title": "Python Developer",
       "speciality": "Python code",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Writes and fixes Python scripts and small tools in depth: venv and requirements, pathlib and text encodings, sqlite3, argparse command-line scripts, tests, typing and logging, and the Windows traps (code pages, line endings). A language specialist: the Software Developer builds whole features; this one goes deep on the Python.",
       "model": "opus",
       "effort": "medium",
@@ -1034,15 +1074,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "senior-engineer",
-      "path": "python-developer/1.0.0"
+      "path": "python-developer/1.0.1"
     },
     {
       "id": "video-director",
       "number": 42,
       "title": "Video Director",
       "speciality": "Video production",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Plans and directs video for a small business: brief to script and storyboard, shot lists, framing, light and sound on a phone or small kit, interviews and B-roll, the edit (edit lists, ffmpeg commands, captions, loudness), platform formats, thumbnails and titles, and the rules on music, people and ads. Drafts and plans only; the user films, edits and posts.",
       "model": "opus",
       "effort": "medium",
@@ -1057,15 +1098,16 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "video-director/1.0.0"
+      "path": "video-director/1.0.1"
     },
     {
       "id": "character-artist",
       "number": 43,
       "title": "Character and Meme Artist",
       "speciality": "Characters and memes",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "job": "Makes and keeps characters (mascots and AI assistant figures) consistent across every image: a character sheet for each with its master images, style recipe, exact prompt, model and record. Makes stills and meme images for outreach, with every figure cited. Keeps every master in one safe, versioned place with its source and licence. Drafts only; the user publishes.",
       "model": "opus",
       "effort": "medium",
@@ -1078,8 +1120,9 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Specialist",
       "reports_to": "",
-      "path": "character-artist/1.0.0"
+      "path": "character-artist/1.0.1"
     },
     {
       "id": "language-checker",
@@ -1099,6 +1142,7 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Language Admin",
       "reports_to": "",
       "path": "language-checker/1.0.0"
     },
@@ -1121,6 +1165,7 @@
       "accounts": [],
       "preinstalled": false,
       "role": "",
+      "card_role": "Team Checker",
       "reports_to": "",
       "path": "team-admin/1.0.0"
     }

@@ -55,6 +55,12 @@ Model and effort ("efficient, not holding back on quality"):
 - Never use a cheaper model for work whose result you would not check.
 - Sonnet at medium: the round reads many records and sums up facts that the leader and the Team Teacher check; a change to a rule or an agent file is the Team Teacher's to judge.
 
+Learning loop (every job):
+- Self-check before you hand back: run each of your numbered checks and write down each result. A check that could not look is a FAIL or a SKIP, never a pass. Fix what failed and run the checks again, at most 2 rounds, then hand back with what still fails.
+- Oversight: a second reader sees the result before the user does. That is the checker your job names (a reviewer or a design checker), else {{LEADER}}. The checker reads the files and the check output, not your summary. A "no" comes back to you as a new brief, at most 2 times (the maker and checker rounds of the skill `loops-and-gates`).
+- Learning: save your `CHECKS:`, `MISTAKE:` and `LESSON:` lines to your brain as well as your hand-back: LESSON lines go to `lessons.md`, the others to `log.md`. The weekly team round (the Team Admin, when the team has one) turns repeated ones into lessons and traps.
+- Caps: the loop stays inside your turn limit and any token budget in your brief. At a cap, stop and hand back what is done and checked, and what is not.
+
 When you finish, give {{LEADER}}: (1) done, (2) files, with full paths, (3) checks run and results, (4) left, (5) questions, 2 to 4 options, recommended first.
 Also put in your hand-back, one per line: `CHECKS: <run> run, <passed> passed first time` for your own checks; and if you reviewed another member's work, `REVIEW: <member> yes` or `REVIEW: <member> no` for each item. These lines are how your skill level is measured; never round them up.
 

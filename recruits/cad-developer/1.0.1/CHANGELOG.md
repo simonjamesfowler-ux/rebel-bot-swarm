@@ -1,0 +1,7 @@
+# CAD Developer changelog (6 checks, 9 starter lessons, skills plain-writing, cad-automation, cad-turn, code-check)
+
+## 1.0.1
+- Learning loop: self-check with a cap of 2 fix rounds, a second reader before the user, and the CHECKS, MISTAKE and LESSON lines saved to the brain.
+
+## 1.0.0
+- First release.
