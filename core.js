@@ -1189,17 +1189,21 @@ function planLimits(file) {
  *   "fable_week_pct", "fable_week_resets_at", and (optional) "routing": the routing rule's state in one line }
  * Returns { read: false } with no file or a broken one; else { read: true, at, source, routing, bars: [{ key, label,
  * pct|null, resets, staleAfter }] }. pct null = unknown (null, missing, not a number, or outside 0-100): never 0.
- * The page applies the reader's time rules: past resets = unknown; older than staleAfter = "at least N%". */
-const USAGE_BARS = [["opus_session", "Session (5 hr)", 3600000], ["opus_week", "Opus week", 21600000], ["fable_week", "Fable week", 21600000]];
+ * The page applies the reader's time rules: past resets = unknown; older than staleAfter = "at least N%".
+ * 0.7.11 (Simon 20 Dec 2026: Claude's Usage panel now shows one "Current session" and one "This week" figure for all
+ * models): labels "Session" and "This week"; the Fable bar is left out when fable_week_pct is null. maxAge = the
+ * window's length (5 hours, 7 days): a figure with NO reset time read longer ago than that, or with no read time,
+ * is "unknown" (it cannot be current any more), like a figure from before its reset. */
+const USAGE_BARS = [["opus_session", "Session", 3600000, 18000000], ["opus_week", "This week", 21600000, 604800000], ["fable_week", "Fable week", 21600000, 604800000]];
 function usageInfo(file) {
   if (!file) return { read: false };
   let d; try { d = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, "")); } catch (e) { return { read: false }; }
   if (!d || typeof d !== "object" || Array.isArray(d)) return { read: false };
   const when = u => { const t = typeof u === "string" && u.trim() ? Date.parse(u) : NaN; return Number.isFinite(t) ? t : 0; };
-  const bars = USAGE_BARS.map(([key, label, staleAfter]) => {
+  const bars = USAGE_BARS.map(([key, label, staleAfter, maxAge]) => {
     const raw = d[key + "_pct"], p = typeof raw === "number" ? raw : NaN;
-    return { key, label, pct: Number.isFinite(p) && p >= 0 && p <= 100 ? p : null, resets: when(d[key + "_resets_at"]), staleAfter };
-  });
+    return { key, label, pct: Number.isFinite(p) && p >= 0 && p <= 100 ? p : null, resets: when(d[key + "_resets_at"]), staleAfter, maxAge };
+  }).filter(b => b.key !== "fable_week" || b.pct !== null);   // 0.7.11 no Fable figure = no Fable bar
   const one = (v, n) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "";
   return { read: true, at: when(d.read_at), source: one(d.source, 40), routing: one(d.routing, 200), bars };
 }
@@ -1217,7 +1221,7 @@ function usageCheck(file, now) {
 /** 0.7.9 Ask for figures: the text of the DECIDE request that asks the user to paste the usage figures. */
 function usageAskText(file, now) {
   const r = usageCheck(file, now), when = /from ([^.]+)\./.exec(r.msg || "");
-  return "Usage figures: please paste the Account and usage figures (Session 5 hr, Opus week, Fable week, each with its reset time) "
+  return "Usage figures: please paste the figures from Claude's Account and usage panel (Current session and This week, each with its reset time) "
     + "so the usage reader can write them. " + (r.ok ? "The newest figures in the file are from " + (when ? when[1] : "an unknown time") + "." : "There is no usage file yet.");
 }
 /** 0.7.6 usage per member for the last 24 hours, ONLY from a metrics file (REPORTS\team_metrics.csv) with the columns

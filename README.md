@@ -51,12 +51,16 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
 ![The dashboard](docs/dashboard-light.png)
 *The dashboard: the usage strip, OPEN your leader, the team with each member's model, and Decide on what waits for you.*
 
-- The **usage strip** above the tiles has three bars: **Session (5 hr)** (the 5-hour window, which counts for every
-  model), **Opus week** and **Fable week**, each with the percentage used and its reset time. A bar is green under
+- The **usage strip** above the tiles has two bars, as Claude's Usage panel shows them: **Session** (the 5-hour
+  window) and **This week**, both for every model, each with the percentage used and its reset time. A third bar,
+  **Fable week**, shows only when the file has a Fable figure. A bar is green under
   70%, amber from 70 to 90% and red above. The figures come only from the file a usage reader of your own writes
   (setting `rebelBotSwarm.usageFile`); they are never estimated. With no file the strip says "Usage not read yet".
-  A bar with no figure, or with a figure from before its reset time, says "unknown". A reading over 1 hour old
-  (session) or 6 hours old (week) shows as "at least N%". The file is JSON with `opus_session_pct`, `opus_week_pct`
+  A bar with no figure, or with a figure from before its reset time, says "unknown". A figure with no reset time
+  that was read longer ago than its window (5 hours for the session, 7 days for a week) also says "unknown", with
+  "last read <date>" and no bar. A reading over 1 hour old (session) or 6 hours old (week) shows as "at least N%".
+  After **Ask for figures** the strip says what to do next: paste the figures from Claude's Account and usage panel
+  into your leader's chat. The file is JSON with `opus_session_pct`, `opus_week_pct`
   and `fable_week_pct` (0 to 100, or `null`), a `_resets_at` time for each, `read_at`, `source`, and an optional
   `routing` line.
 - The **routing rule** line beside the bars shows the rule's state, as the usage reader wrote it in `routing` (for
