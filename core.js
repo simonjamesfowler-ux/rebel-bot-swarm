@@ -425,7 +425,7 @@ function buildState(cfg, picUri) {
     if (!leader) { leader = member(lname, String(cfg.leaderRole || "the team leader and coordinator").slice(0, JOB_MAX), null, null, b); members.unshift(leader); }
   }
   for (const m of members) { m.leader = m === leader; if (m.status === "closed") m.status = "ready"; }
-  const teamDefs = teamList(cfg.teams), roleDefs = roleList(cfg.roles);
+  const teamDefs = teamList(cfg.teams), roleDefs = roleList(cfg.roles, cfg.recruitsDir);
   const avDir = expandHome(cfg.avatarsFolder), pics = ownPictures(avDir), files = picFiles(avDir), choices = [];
   if (picUri) for (const f of Object.keys(files)) choices.push({ file: f, url: picUri(files[f].p) + "?v=" + files[f].v });
   lastMembers.clear();
@@ -743,6 +743,8 @@ function recruitAll(dir) {
       job: String(r.job || "").replace(/\.$/, ""),
       // 0.7.3 Recruits 1.0.8: a 2-3 word speciality shown in the + Recruit list; reports_to = the Recruit id this one works under
       speciality: String(r.speciality || e.speciality || "").replace(/\s+/g, " ").trim().slice(0, 60),
+      // next release: the role chip a commissioned card gets (recruit.json "card_role", e.g. "Language Admin")
+      cardRole: String(r.card_role || e.card_role || "").replace(/\s+/g, " ").trim().slice(0, 30),
       reportsTo: RECRUIT_ID.test(String(r.reports_to || e.reports_to || "")) ? String(r.reports_to || e.reports_to) : "",
       model: String(r.model || "opus").toLowerCase(), effort: String(r.effort || "medium").toLowerCase(), modelNote: r.model_note || "",
       skills: Array.isArray(r.skills) ? r.skills : [], checks: Array.isArray(r.checks) ? r.checks : [], starterLessons: Array.isArray(r.starter_lessons) ? r.starter_lessons.length : 0,
@@ -977,7 +979,7 @@ function recruitCommission(data, opts) {
     const entry = { name, recruit: rec.id + "@" + rec.version, added: { name: slugN[0].toUpperCase() + slugN.slice(1), job: rec.title + ": " + String(rec.job || "").slice(0, 150), time: stamp().iso } };
     if (av !== "auto" && av !== "recruit" && (av.startsWith("style:") || av.startsWith("pic:"))) entry.avatar = av;
     if (team) entry.team = team;
-    entry.role = "Specialist";
+    entry.role = rec.cardRole || "Specialist";
     if (colour) entry.colour = colour;
     if (pending.length) entry.accountsPending = pending;
     settings[id] = entry;
@@ -1428,7 +1430,7 @@ function editMember(data, known, opts) {
   const team = d.team === undefined ? (typeof old.team === "string" ? old.team : "") : String(d.team || "");
   const rl = d.role === undefined ? (typeof old.role === "string" ? old.role : "") : String(d.role || "");
   if (team && !teamList(opts.teams).some(t => t.name === team)) return { ok: false, msg: "Not saved: unknown team." };
-  if (rl && !roleList(opts.roles).includes(rl)) return { ok: false, msg: "Not saved: unknown role." };
+  if (rl && !roleList(opts.roles, opts.recruitsDir).includes(rl)) return { ok: false, msg: "Not saved: unknown role." };
   if (team) entry.team = team;
   if (rl) entry.role = rl;
   if (name) entry.name = name;
@@ -1561,9 +1563,12 @@ function teamList(v) {
   }
   return out;
 }
-function roleList(v) {
+function roleList(v, recruitsDir) {
   const out = [TEAM_LEAD];
-  for (const r of Array.isArray(v) ? v : ["Member", "Specialist", "Helper"]) {
+  // the shipped Recruits' card roles are known roles too, so a commissioned card keeps its chip and can be saved
+  let cards = [];
+  if (recruitsDir) try { cards = recruitList(recruitsDir, { all: true }).map(r => r.cardRole); } catch (e) { cards = []; }
+  for (const r of [...(Array.isArray(v) ? v : ["Member", "Specialist", "Helper"]), ...cards]) {
     const t = typeof r === "string" ? r.replace(/\s+/g, " ").trim().slice(0, 30) : "";
     if (t && !out.some(x => x.toLowerCase() === t.toLowerCase()) && out.length < 20) out.push(t);
   }
