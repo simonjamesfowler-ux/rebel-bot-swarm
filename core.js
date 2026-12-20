@@ -1855,6 +1855,32 @@ function leaderLive(names, ids, requestsFolder) {
   for (const [sid, d] of Object.entries(live)) { const n = String(d.name || "").toLowerCase(); if (n && want.some(w => n.startsWith(w))) return { id: sid, name: d.name || "" }; }
   return null;
 }
+/** 0.7.11 the leader's DECIDE WATCH (decide_watch.js, run in the background by the leader's chat): "<requests>/DECIDE WATCH.json"
+ * { pid, beat, started }. Returns it only when its process runs and its beat is under 60 s old; else null. Only then does a
+ * Decide go to the leader "queued": nothing else puts text into a running chat (Claude Code refuses a prompt for an open chat). */
+function decideWatcher(requestsFolder) {
+  const dir = expandHome(requestsFolder || "");
+  if (!dir) return null;
+  try { const w = JSON.parse(fs.readFileSync(path.join(dir, "DECIDE WATCH.json"), "utf8"));
+    return w && Number(w.pid) > 0 && pidAlive(Number(w.pid)) && Date.now() - Number(w.beat || 0) < 60000 ? w : null; } catch (e) { return null; }
+}
+/** 0.7.11 waits up to ms for the watch to mark the DECIDE json delivered. true = the leader's chat has the question. */
+async function decideDelivered(requestsFolder, file, ms) {
+  const f = path.join(expandHome(requestsFolder || ""), path.basename(String(file || "")));
+  for (const t = Date.now(); ; await new Promise(r => setTimeout(r, 200))) {
+    try { const d = JSON.parse(fs.readFileSync(f, "utf8")); if (d && d.to_chat === "delivered" && d.delivered_at) return true; } catch (e) { /* being written */ }
+    if (Date.now() - t >= (ms || 0)) return false;
+  }
+}
+/** 0.7.11 keeps "<requests>/decide_watch.js" equal to the copy shipped in the extension (a path that does not change with each
+ * version, so the leader's command stays the same). Returns the path, or "" when it could not be written. */
+function placeWatcher(requestsFolder, shipped) {
+  const dir = expandHome(requestsFolder || "");
+  if (!dir) return "";
+  const dst = path.join(dir, "decide_watch.js");
+  try { const src = fs.readFileSync(shipped, "utf8"); let cur = null; try { cur = fs.readFileSync(dst, "utf8"); } catch (e) { /* none yet */ }
+    if (cur !== src) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(dst, src, "utf8"); } return dst; } catch (e) { return ""; }
+}
 /** 0.5.6 the leader tab note "<requests>/LEADER WATCH.json" {"sessionId": "..."}: null when absent or not a session id. */
 function leaderWatch(requestsFolder) {
   const dir = expandHome(requestsFolder || "");
@@ -2053,5 +2079,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, decideWatcher, decideDelivered, placeWatcher, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

@@ -79,8 +79,12 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
   - no leader chat is running: a new chat opens with the question in its box. Press Enter.
   - your leader's chat is running: the question is on the clipboard and that chat comes to the front. Click in its box,
     press Ctrl+V (Cmd+V on a Mac), then Enter. Claude Code fills the box only for a chat that is not open yet.
-  - your leader's chat watches the requests folder: it picks the file up by itself and no tab opens. A leader that
-    watches the folder says so by writing `LEADER WATCH.json` there itself, with `{"sessionId": "<its session id>"}`.
+  - your leader's chat runs **DECIDE WATCH**: the question appears in that chat at once and no tab opens. The message
+    says "Delivered to <leader>'s chat". To run it, the leader's chat starts this as a background command and starts it
+    again after each question: `node "<requests folder>/decide_watch.js" "<requests folder>"` (the extension puts
+    `decide_watch.js` in the requests folder; it needs Node.js). While it waits, it keeps `DECIDE WATCH.json` there.
+  - If the question did not reach the chat, the message starts "Not delivered:" and says why. The request file is still
+    saved, and the question is on the clipboard to paste.
 - Decide on a git note or a token suggestion, and Ask for figures, go the same way.
 - Cards light up while a member works, including work running in the background ("working · in background").
 - **Git news in the feed** (optional): a git watch script of your own writes `GITNEWS <time>.json` into the requests

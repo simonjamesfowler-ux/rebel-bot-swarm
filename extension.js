@@ -583,7 +583,7 @@ async function decide(k, item) {
     const i = core.findWaiting(lastWaiting, k, item);
     if (i < 0) return fail(`Decide: this item is not on the board now (${lastWaiting.length} open items). The board has changed: try again.`);
     const r = await askLeader(lastWaiting[i], { what: "Decide", boardFile: cfg().boardFile });
-    if (!r.ok) return fail(r.msg);
+    if (!r.ok && !r.noticed) return fail(r.msg);   // 0.7.11 a "Not delivered" result has had its notice already
     push();   // the item shows what happened at once
     return reply(r);
   } catch (e) {
@@ -601,32 +601,44 @@ async function decide(k, item) {
 async function askLeader(item, o) {
   if (recording) await Promise.race([recording, new Promise(r => setTimeout(r, 2500))]);   // a chat opened a moment ago is being recorded
   const c = cfg(), folder = c.requestsFolder, members = [...lastCondense.values()], live = leaderChat(), shown = leaderShown();
-  const how = !live ? "new" : live.watch && live.by !== "OPEN" ? "queued" : "clipboard";
+  // 0.7.11 "queued" only while the leader's DECIDE WATCH really runs (decide_watch.js in that chat's background): a note in
+  // LEADER WATCH.json alone said "Sent" on 20 Dec 2026 while nothing reached the chat. Claude Code will not put a prompt
+  // into a chat that is already open, so the watch is the only way into a running chat.
+  const watcher = live && core.decideWatcher(folder);
+  const how = watcher ? "queued" : !live ? "new" : "clipboard";
+  const notWatching = live && !watcher ? `Not delivered: ${shown}'s chat is not watching the requests folder (no DECIDE WATCH running). ` : "";
   const p = o.wanted ? { whole: false, text: o.wanted } : decidePrompt(item);
   const req = core.decideRequest(item, folder, { boardFile: o.boardFile, members, toChat: how, source: o.source, caution: o.caution,
     roots: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), ask: { leader: c.leaderName, leaderRole: c.leaderRole, wanted: p.text } });
   if (!req.ok) return { ok: false, msg: `${o.what}: request file not saved in ${folder || "(no requests folder)"}: ${req.msg}` };
   const saved = path.join(core.expandHome(folder), req.mdFile || req.file), prompt = p.whole ? p.text : req.text;
   log(`${o.what} request saved: ${req.file}${req.mdFile ? " and " + req.mdFile : " (the .md was NOT saved)"}; way: ${how}${live ? ` (live session ${live.id} ${live.name})` : ""}`);
+  let why = notWatching;
   if (how === "queued") {
-    vscode.window.setStatusBarMessage(`${o.what}: sent to ${shown}`, 4000);
-    return { ok: true, how, file: req.file, to: shown, msg: `Sent to ${shown}: ${req.file} (raised by ${req.raised_by}). ${shown}'s chat picks it up from the requests folder.` };
+    if (await core.decideDelivered(folder, req.file, DELIVER_MS)) {
+      const msg = `Delivered to ${shown}'s chat: ${req.file} (raised by ${req.raised_by}).`;
+      log(msg); vscode.window.setStatusBarMessage(`${o.what}: delivered to ${shown}`, 4000);
+      return { ok: true, how: "delivered", file: req.file, to: shown, msg };
+    }
+    why = `Not delivered: ${shown}'s chat did not pick it up within ${DELIVER_MS / 1000} seconds. `;
+    core.decideWay(folder, req.file, "clipboard");
   }
-  if (how === "clipboard") {
+  if (how === "queued" || how === "clipboard") {
     let copied = true;
     try { await vscode.env.clipboard.writeText(prompt); } catch (e) { copied = false; log(`${o.what}: clipboard failed: ` + ((e && e.message) || e)); }
     const front = await showChat(live.id);
-    const msg = !copied ? `${o.what}: the question could not be copied. It is saved in ${saved}: ask ${shown} to read it.`
+    const msg = why + (!copied ? `${o.what}: the question could not be copied. It is saved in ${saved}: ask ${shown} to read it.`
       : front ? `${o.what}: the question is on the clipboard and ${shown}'s chat is in front. Click in its box, press ${PASTE}, then Enter.`
-      : `${o.what}: the question is on the clipboard, but ${shown}'s chat could not be shown. Go to that chat, press ${PASTE}, then Enter.`;
-    log(msg); (copied && front ? vscode.window.showInformationMessage(msg) : vscode.window.showWarningMessage(msg));
-    return { ok: true, how, file: req.file, to: shown, msg };
+      : `${o.what}: the question is on the clipboard, but ${shown}'s chat could not be shown. Go to that chat, press ${PASTE}, then Enter.`);
+    log(msg); (copied && front && !why ? vscode.window.showInformationMessage(msg) : vscode.window.showWarningMessage(msg));
+    return { ok: !why, noticed: !!why, how: "clipboard", file: req.file, to: shown, msg, delivered: false };
   }
   const r = await startLeader(prompt, { what: o.what, ask: true, short: `Read the file ${saved} and do what it says.` });
   if (r.way === "clipboard") core.decideWay(folder, req.file, "clipboard");
   return { ok: true, how: r.way === "clipboard" ? "clipboard" : "new", file: req.file, to: shown, msg: r.msg };
 }
 const PASTE = process.platform === "darwin" ? "Cmd+V" : "Ctrl+V";
+const DELIVER_MS = 8000;   // 0.7.11 how long Decide waits for the DECIDE WATCH to take the question into the leader's chat
 /** 0.5.6 brings the open chat tab with this exact title to the front (no new tab). false = no such tab, or more than one. */
 function focusTab(label) {
   if (!label || !vscode.window.tabGroups) return false;
@@ -1008,6 +1020,7 @@ function activate(context) {
   loadedStamp = codeStamp();
   gstate = context.globalState;
   ext = context.extension || vscode.extensions.getExtension("simonjamesfowler-ux.rebel-bot-swarm") || null;
+  try { const w = core.placeWatcher(cfg().requestsFolder, path.join(__dirname, "decide_watch.js")); if (w) log("DECIDE WATCH script: " + w); } catch (e) { /* no requests folder yet */ }
   const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   bar.text = "$(organization) Swarm";
   bar.tooltip = "Rebel Bot Swarm: open or close the dashboard (it reads only while open)";
