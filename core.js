@@ -1190,7 +1190,7 @@ function planLimits(file) {
  * Returns { read: false } with no file or a broken one; else { read: true, at, source, routing, bars: [{ key, label,
  * pct|null, resets, staleAfter }] }. pct null = unknown (null, missing, not a number, or outside 0-100): never 0.
  * The page applies the reader's time rules: past resets = unknown; older than staleAfter = "at least N%".
- * 0.7.11 (Simon 20 Dec 2026: Claude's Usage panel now shows one "Current session" and one "This week" figure for all
+ * 0.7.11 (20 Dec 2026: Claude's Usage panel now shows one "Current session" and one "This week" figure for all
  * models): labels "Session" and "This week"; the Fable bar is left out when fable_week_pct is null. maxAge = the
  * window's length (5 hours, 7 days): a figure with NO reset time read longer ago than that, or with no read time,
  * is "unknown" (it cannot be current any more), like a figure from before its reset. */

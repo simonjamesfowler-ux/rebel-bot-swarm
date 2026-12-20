@@ -632,7 +632,7 @@ function usageCls(p){return p===null||p===undefined?"n":p<70?"g":p<=90?"a":"r"}
 // has no read time: it can never show as current for ever. An unknown figure shows no bar, and "last read <date>".
 function usageBar(b,at,now){const has=b.pct!==null&&b.pct!==undefined,gone=has&&b.resets>0&&now>=b.resets,aged=has&&!(b.resets>0)&&(!at||now-at>(b.maxAge||18000000)),known=has&&!gone&&!aged,stale=known&&(!at||now-at>(b.staleAfter||3600000));
  return{known,gone,aged,stale,p:known?Math.round(b.pct):0}}
-// 0.7.11 after Ask for figures the strip says what happens next, in words (Simon 20 Dec: "asked for figures doesnt work")
+// 0.7.11 after Ask for figures the strip says what happens next, in words, not only the time it was sent
 function usageAskHtml(u){const ld=String((last&&last.leaderName)||"your leader");if(uAskT)return `<span class="uasked" id="uasked" title="Asked ${esc(ld)} for the usage figures at ${esc(new Date(uAskT).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}))}. The strip changes when ${esc(ld)} writes the figures.">Asked ${esc(ld)}. Paste the figures from Claude's Account and usage panel into ${esc(ld)}'s chat.</span>`;
  return(!u||!u.read||!u.at||Date.now()-u.at>3600000)?`<button type="button" class="uask" id="uask" title="The newest usage figures are over 1 hour old. Ask ${esc(ld)} to get the figures from Claude's Account and usage panel.">Ask for figures</button>`:""}
 let uChk=null,uAskT=0;   // 0.7.9 uAskT: when Ask for figures was sent (0 = not yet)   // 0.7.8 the last Read usage now result
