@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-12-15",
+  "updated": "2026-12-20",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -1080,6 +1080,49 @@
       "role": "",
       "reports_to": "",
       "path": "character-artist/1.0.0"
+    },
+    {
+      "id": "language-checker",
+      "number": 44,
+      "title": "Language Checker",
+      "speciality": "Plain human English",
+      "version": "1.0.0",
+      "job": "Checks writing before it reaches people outside the team, and makes AI-sounding text read as plain, spoken English without changing a fact, figure, quotation or name. Fixes drafts and messages at once and shows each change; for published documents, proposes the changes for the user's yes. Keeps a log of what it checked, re-tests a sample each week, and learns new tells from its sources.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "humanize"
+      ],
+      "default_colour": "#0EA5E9",
+      "default_avatar": "_avatars/recruit-44.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "language-checker/1.0.0"
+    },
+    {
+      "id": "team-admin",
+      "number": 45,
+      "title": "Team Admin",
+      "speciality": "Weekly team checks",
+      "version": "1.0.0",
+      "job": "Runs a weekly round over every team member: checks that each agent file is current, that each brain is in date and does not contradict itself or a standing rule, and what each member got wrong or redid that week, from the records. Finds new lessons and helps each member learn on its own. Writes a one-page report for the leader.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "team-round",
+        "token-efficiency"
+      ],
+      "default_colour": "#64748B",
+      "default_avatar": "_avatars/recruit-45.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "reports_to": "",
+      "path": "team-admin/1.0.0"
     }
   ],
   "starter_teams": [
@@ -1216,6 +1259,15 @@
         "learning-coach"
       ],
       "why": "The PA runs email and the diary and hands bills, trips, computer tidying and learning to the member made for each."
+    },
+    {
+      "area": "Administration",
+      "lead": "team-admin",
+      "recruits": [
+        "team-admin",
+        "language-checker"
+      ],
+      "why": "The Team Admin runs the weekly round over every member and finds new lessons; the Language Checker makes outside writing read as plain, spoken English. Both report straight to the leader."
     },
     {
       "area": "CAD and rendering",
