@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-12-20",
+  "updated": "2026-12-23",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -1168,6 +1168,126 @@
       "card_role": "Team Checker",
       "reports_to": "",
       "path": "team-admin/1.0.0"
+    },
+    {
+      "id": "quant-analyst",
+      "number": 46,
+      "title": "Quant Analyst",
+      "speciality": "Quant trade analysis",
+      "version": "1.0.0",
+      "job": "Leads a trading-analysis team and writes its final reports. Analyses the user's own past trades as a professional quant: positions rebuilt from deals, expectancy, win rate, payoff, profit factor, drawdown depth and length, MAE and MFE, time in trade, exposure, Sharpe, Sortino and Calmar, results by regime and around event windows, and attribution by entry source. Tests filter ideas honestly on history. Never trades and never gives advice.",
+      "model": "opus",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "html-to-pdf",
+        "guard-discipline"
+      ],
+      "default_colour": "#7C3AED",
+      "default_avatar": "_avatars/recruit-46.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Quant Lead",
+      "reports_to": "",
+      "path": "quant-analyst/1.0.0"
+    },
+    {
+      "id": "macro-strategist",
+      "number": 47,
+      "title": "Macro Strategist",
+      "speciality": "Macro and markets",
+      "version": "1.0.0",
+      "job": "Studies the macro drivers of a traded market: central-bank decisions and projections, inflation and jobs releases, real yields, the dollar index, central-bank and fund flows, geopolitics and risk-off episodes. Builds a dated, cited event calendar and a weekly long or short bias record for the quant analyst to test against the trades. Published sources only, each with its date.",
+      "model": "sonnet",
+      "effort": "high",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "html-to-pdf"
+      ],
+      "default_colour": "#B45309",
+      "default_avatar": "_avatars/recruit-47.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Macro",
+      "reports_to": "quant-analyst",
+      "path": "macro-strategist/1.0.0"
+    },
+    {
+      "id": "trade-data-engineer",
+      "number": 48,
+      "title": "Trade Data Engineer",
+      "speciality": "Trade data cleaning",
+      "version": "1.0.0",
+      "job": "Gets the trade data: read-only copies from the trading computer, then parses the platform's journal and expert logs and the user's exported account history into one clean deal and position table. Tags each trade's source (which automated system by its magic number or comment, or placed by hand), writes a data dictionary, and gives reconciliation counts.",
+      "model": "sonnet",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management"
+      ],
+      "default_colour": "#0369A1",
+      "default_avatar": "_avatars/recruit-48.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Trade Data",
+      "reports_to": "quant-analyst",
+      "path": "trade-data-engineer/1.0.0"
+    },
+    {
+      "id": "trading-systems-developer",
+      "number": 49,
+      "title": "Trading Systems Developer",
+      "speciality": "Trading systems code",
+      "version": "1.0.0",
+      "job": "Writes trading-platform and Python code for analysis. Documents an automated system's ORIGINAL set-up (rules, inputs, filters, any model, set files) from its readme, guide, source and chart files; turns candidate filters into testable code; replays them on the trade history; later prepares a version for another broker. Never compiles, attaches or runs anything in a live terminal.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "guard-discipline"
+      ],
+      "default_colour": "#047857",
+      "default_avatar": "_avatars/recruit-49.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Systems Dev",
+      "reports_to": "quant-analyst",
+      "path": "trading-systems-developer/1.0.0"
+    },
+    {
+      "id": "risk-manager",
+      "number": 50,
+      "title": "Risk Manager",
+      "speciality": "Risk and sizing",
+      "version": "1.0.0",
+      "job": "Reviews a strategy's risk: drawdown, position sizing, averaging-down risk, risk of ruin, and how a broker's or investor platform's published risk rules would treat it. Second reader of every quant figure before the leader sees it.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "guard-discipline"
+      ],
+      "default_colour": "#B91C1C",
+      "default_avatar": "_avatars/recruit-50.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Risk",
+      "reports_to": "quant-analyst",
+      "path": "risk-manager/1.0.0"
     }
   ],
   "starter_teams": [
@@ -1313,6 +1433,18 @@
         "language-checker"
       ],
       "why": "The Team Admin runs the weekly round over every member and finds new lessons; the Language Checker makes outside writing read as plain, spoken English. Both report straight to the leader."
+    },
+    {
+      "area": "Trading analysis",
+      "lead": "quant-analyst",
+      "recruits": [
+        "quant-analyst",
+        "macro-strategist",
+        "trade-data-engineer",
+        "trading-systems-developer",
+        "risk-manager"
+      ],
+      "why": "The Quant Analyst leads and writes the reports; the Trade Data Engineer builds the clean trade table, the Macro Strategist the dated event calendar, the Systems Developer the rule document and filter tests; the Risk Manager reviews risk and reads every quant figure first. Past trades only: never trading, never advice."
     },
     {
       "area": "CAD and rendering",
