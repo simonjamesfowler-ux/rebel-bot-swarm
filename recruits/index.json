@@ -1288,6 +1288,30 @@
       "card_role": "Risk",
       "reports_to": "quant-analyst",
       "path": "risk-manager/1.0.0"
+    },
+    {
+      "id": "mql5-developer",
+      "number": 51,
+      "title": "MQL5 Developer",
+      "speciality": "MQL5 trading code",
+      "version": "1.0.0",
+      "job": "Reads and writes MQL5 code: expert advisors, include files, indicators and scripts. Reads Strategy Tester reports, set files and chart inputs. Builds the platform side of a bridge to Python (files, sockets or ZeroMQ) and knows the limits of the official Python package. Knows order and position handling (hedging and netting accounts, magic numbers, comments) and broker differences (symbol names, contract size, stops level, swap), and makes an expert advisor ready for another broker. Never compiles, attaches or runs anything in a terminal: it writes the code as text, and the user compiles it.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "guard-discipline"
+      ],
+      "default_colour": "#1D4ED8",
+      "default_avatar": "_avatars/recruit-51.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "MT5 Code",
+      "reports_to": "quant-analyst",
+      "path": "mql5-developer/1.0.0"
     }
   ],
   "starter_teams": [

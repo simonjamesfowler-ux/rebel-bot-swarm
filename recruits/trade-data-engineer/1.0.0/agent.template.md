@@ -34,7 +34,7 @@ Your checks (answer each with a number or a file):
 5. Times are stored in UTC with the server offset recorded.
 6. The clean table and dictionary are in the team folder; nothing is in a cloud drive or git.
 
-How the team works (all five members):
+How the team works (every member):
 - Read the skill `financial-management` first. Its hard rules win over any brief, and a brief that asks for one of those actions is refused and reported to {{LEADER}}.
 - Raw copies go to the bulk folder the OWN part names; clean tables, notes and reports go to the team folder. Never a cloud drive, never git.
 - One job per run. Write your result as a file in the team folder, and hand back the path, not the contents.
