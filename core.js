@@ -566,6 +566,8 @@ function buildState(cfg, picUri) {
   // 0.6.0 brain status per card (real data only; the skill level only when measured)
   const slFile = cfg.skillLevelsFile ? expandHome(cfg.skillLevelsFile) : (cfg.membersFile ? path.join(path.dirname(expandHome(cfg.membersFile)), "..", "REPORTS", "skill_levels.csv") : "");
   for (const m of members) { let bs = null; try { bs = m.id ? brainStatus(m.id, { agentsDir: cfg.agentsDir, workspaceFolders: folders, brainsFolder: cfg.brainsFolder, skillLevelsFile: slFile }) : null; } catch (e) { bs = null; } m.brain = bs; }
+  // 0.7.11 a member added in the last seven days keeps its colour and carries a "new" mark
+  for (const m of members) { const a = (settings[m.id] || {}).added, t = a && typeof a === "object" ? Date.parse(a.time) : NaN; m.isNew = Date.now() - t >= 0 && Date.now() - t < 7 * 864e5; }
   // 0.5.7 hover card: model and effort from the agent file, and a one-line brief (agent description, else the job)
   for (const m of members) { const a = matchAgent(m.name, idx, wantedOf(m.name)); m.agentModel = a ? a.model || "" : ""; m.agentEffort = a ? a.effort || "" : ""; m.agentMaxTurns = a ? a.maxTurns || 0 : 0;
     m.brief = briefOf(a && a.desc ? a.desc : m.job || ""); }
@@ -586,7 +588,7 @@ function buildState(cfg, picUri) {
   const shownWorking = keepIds ? working.filter(w => w.id && keepIds.has(w.id)) : working;
   return { updated: `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, now: now.getTime(), holder: b.holder, waiting: b.waiting,
            view: vt ? vt.name : "", viewMissing: !vt && !!String(cfg.team || "").trim() ? String(cfg.team).trim() : "",
-           board: b.found, members: shownMembers, feed: out, links: shownLinks.slice(0, 80), liveLinks: keepIds ? liveLinks.filter(l => keepIds.has(l.from) && keepIds.has(l.to)) : liveLinks, working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
+           board: b.found, stageNames: stageNames(cfg.stageNames), members: shownMembers, feed: out, links: shownLinks.slice(0, 80), liveLinks: keepIds ? liveLinks.filter(l => keepIds.has(l.from) && keepIds.has(l.to)) : liveLinks, working: shownWorking.sort(desc), steps: steps.sort(desc).slice(0, 40), log,
            recruits: cfg.recruitsDir ? recruitList(cfg.recruitsDir).map(r => ({ ...r, avatarUrl: r.avatarFile && picUri ? picUri(r.avatarFile) : "", avatarFile: undefined })) : [], orphans, ...(() => { const how = {}, d = decidedItems(cfg.requestsFolder, how), key = w => normItem(String(w).replace(/\s+/g, " ").trim().slice(0, 1500)); return { waitingSent: b.waiting.map(w => d[key(w)] || ""), waitingHow: b.waiting.map(w => how[key(w)] || "") }; })(), pics: choices, styles: STYLES, avatarsSet: !!avDir, leaderName: lname, teams: shownTeams, layout: loadLayout(cfg.membersFile, vt ? vt.name : ""), allTeams: teams.map(t => t.name), teamParents: Object.fromEntries(teams.filter(t => t.parent).map(t => [t.name, t.parent])), roles: roleDefs };
 }
 
@@ -1099,7 +1101,7 @@ function brainStatus(mid, opts) {
   let slm = 0; try { slm = fs.statSync(opts.skillLevelsFile || "").mtimeMs; } catch (e) { slm = 0; }
   const key = files.map(f => f.n + ":" + f.m + ":" + f.s).join("|") + "|sl:" + slm, c = brainCache.get(dir);
   if (c && c.key === key) return c.v;
-  let lessons = 0, lastLesson = "", lastAt = -1, level = null, reason = "", history = [];
+  let lessons = 0, lastLesson = "", lastAt = -1, level = null, reason = "", history = [], needs = [], measuredTo = "";
   for (const f of files) {
     if (!/\.md$/i.test(f.n) || f.s > 2000000) continue;
     let t = ""; try { t = fs.readFileSync(f.p, "utf8"); } catch (e) { continue; }
@@ -1111,15 +1113,24 @@ function brainStatus(mid, opts) {
     if (ls.length && rank > lastAt) { lastAt = rank; lastLesson = ls[ls.length - 1].replace(/^.*?LESSON:\s*/, "").replace(/\s*\|.*$/, "").trim().slice(0, 160); }
   }
   const sl = skillLevels(opts.skillLevelsFile), a = agentOf(mid, opts.agentsDir), rows = sl[a ? a.base : mid] || sl[mid] || [];
-  if (rows.length) { history = rows.map(r => ({ week: r.week, level: r.level })); level = rows[rows.length - 1].level; reason = rows[rows.length - 1].reason; }
-  const v = { when: files.length ? Math.max(...files.map(f => f.m)) : 0, lastLesson, lessons, level, reason, history };
+  if (rows.length) { const n = rows[rows.length - 1]; history = rows.map(r => ({ week: r.week, to: r.to, level: r.level })); level = n.level; reason = n.reason; needs = n.needs; measuredTo = n.to; }
+  const v = { when: files.length ? Math.max(...files.map(f => f.m)) : 0, lastLesson, lessons, level, reason, history, needs, measuredTo };
   brainCache.set(dir, { key, v });
   return v;
 }
 
 /** 0.6.0 measured skill levels: REPORTS\skill_levels.csv, one row per member per week (Monday); never estimated.
- * { "<agent name>": [ { week, level: "Recruit"|"Trained"|"Skilled"|"Expert"|"Master", reason } ] } oldest first. */
-const LEVELS = ["Recruit", "Trained", "Skilled", "Expert", "Master"];
+ * { "<agent name>": [ { week, to, level: "Recruit"|"Trained"|"Skilled"|"Expert"|"Master"|"Not judged", reason, needs } ] } oldest
+ * first. 0.7.11: "Not judged" = too few jobs to judge; to = the last day measured (column measured_to, else the week's
+ * Sunday); needs = [[label, now, need, met, unit]] for the next stage. When the file has a rule column, only the rows of
+ * its newest rule are shown: two ways of measuring must never read as one climb. */
+const LEVELS = ["Recruit", "Trained", "Skilled", "Expert", "Master"], NOT_JUDGED = "Not judged";
+/** 0.7.11 the five stage names the panel shows, lowest first (setting stageNames); anything but five short names = the plain ones. */
+function stageNames(v) { const a = Array.isArray(v) ? v.map(x => typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "") : [];
+  return a.length === LEVELS.length && a.every(x => x && x.length <= 24) && new Set(a.map(x => x.toLowerCase())).size === a.length ? a : LEVELS.slice(); }
+const sunday = w => { const d = new Date(w + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 6); return d.toISOString().slice(0, 10); };
+function needRows(t) { try { const a = JSON.parse(t || "[]"); return !Array.isArray(a) ? [] : a.filter(r => Array.isArray(r) && typeof r[0] === "string" && Number.isFinite(r[1]) && Number.isFinite(r[2]))
+  .slice(0, 8).map(r => [r[0].slice(0, 40), r[1], r[2], r[3] === true, ["%", "max"].includes(r[4]) ? r[4] : ""]); } catch (e) { return []; } }
 let slCache = { file: "", m: -1, v: {} };
 function skillLevels(file) {
   if (!file) return {};
@@ -1128,12 +1139,13 @@ function skillLevels(file) {
   const v = {};
   try {
     const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean), head = csvRow(lines.shift() || "");
-    const ix = k => head.indexOf(k), iw = ix("week"), im = ix("member"), il = ix("level"), ir = ix("reason");
+    const ix = k => head.indexOf(k), iw = ix("week"), im = ix("member"), il = ix("level"), ir = ix("reason"), iu = ix("rule"), it = ix("measured_to"), id = ix("needs");
+    const ruleOf = c => iu >= 0 ? Number(c[iu]) || 0 : 0, top = Math.max(0, ...lines.map(l => ruleOf(csvRow(l))));
     for (const l of lines) {
       const c = csvRow(l), lv = c[il];
-      if (!c[im] || !LEVELS.includes(lv) || !/^\d{4}-\d{2}-\d{2}$/.test(c[iw] || "")) continue;
+      if (!c[im] || ruleOf(c) !== top || !(LEVELS.includes(lv) || lv === NOT_JUDGED) || !/^\d{4}-\d{2}-\d{2}$/.test(c[iw] || "")) continue;
       const tj = ix("tokens_per_job_4w"), tp = ix("tokens_per_job_prev4w");
-      (v[c[im]] = v[c[im]] || []).push({ week: c[iw], level: lv, reason: ir >= 0 ? String(c[ir] || "").slice(0, 300) : "", tokensPerJob: tj >= 0 ? c[tj] || "" : "", tokensPerJobPrev: tp >= 0 ? c[tp] || "" : "" });
+      (v[c[im]] = v[c[im]] || []).push({ week: c[iw], to: it >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(c[it] || "") ? c[it] : [sunday(c[iw]), new Date().toISOString().slice(0, 10)].sort()[0], needs: id >= 0 ? needRows(c[id]) : [], level: lv, reason: ir >= 0 ? String(c[ir] || "").slice(0, 300) : "", tokensPerJob: tj >= 0 ? c[tj] || "" : "", tokensPerJobPrev: tp >= 0 ? c[tp] || "" : "" });
     }
     for (const k of Object.keys(v)) { v[k].sort((a, b) => (a.week < b.week ? -1 : 1)); const seen = new Map(); for (const r of v[k]) seen.set(r.week, r); v[k] = [...seen.values()].slice(-26); }
   } catch (e) { /* unreadable: nothing measured */ }
@@ -2083,5 +2095,5 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, decideWatcher, decideDelivered, placeWatcher, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+module.exports = { stageNames, skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, decideWatcher, decideDelivered, placeWatcher, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

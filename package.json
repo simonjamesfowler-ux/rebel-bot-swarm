@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.7.10",
+  "version": "0.7.11",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -152,6 +152,23 @@
           "type": "string",
           "default": "",
           "markdownDescription": "The skill levels file (one row per member per week: `week,member,...,level,reason`), measured outside the panel. Empty = `REPORTS/skill_levels.csv` beside the folder of your members file. With no file, cards say \"not measured\"."
+        },
+        "rebelBotSwarm.stageNames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "minItems": 5,
+          "maxItems": 5,
+          "default": [
+            "Recruit",
+            "Trained",
+            "Skilled",
+            "Expert",
+            "Master"
+          ],
+          "markdownDescription": "The names of the five training stages on the cards, lowest first. Your skill levels file keeps the plain names; only what the cards show changes. Anything but five different names = the plain ones."
         },
         "rebelBotSwarm.wikiFolder": {
           "type": "string",

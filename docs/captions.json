@@ -1,6 +1,6 @@
 {
   "network": "Network view: who briefed whom, lit cards, live lines from the member who started each run.",
-  "hover": "Hover a card: model and effort, skill level, brain and the latest lesson, tokens and context.",
+  "hover": "Hover a card: model and effort, training stage, brain and the latest lesson, tokens and context.",
   "tokens": "Tokens: today's use per member and model, your plan limits, suggestions to decide on, and the last 24 hours by member.",
   "recruit": "+ Recruit: pick a pre-trained team member.",
   "commission": "Commission: name, picture, team, colour and the accounts it may use.",

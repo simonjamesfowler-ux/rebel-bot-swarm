@@ -54,7 +54,7 @@ function cfg() {
     wikiFolder: core.expandHome(String(c.get("wikiFolder", "") || "").trim()), wikiHub: String(c.get("wikiHub", "") || "").trim(),
     leaderName: leaderName(), leaderRole: String(c.get("leaderRole", "") || "").trim().slice(0, 120) || "the team leader and coordinator",
     showUnnamedSessions: c.get("showUnnamedSessions", false) === true,
-    teams: c.get("teams", []), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
+    teams: c.get("teams", []), stageNames: c.get("stageNames", undefined), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
     condenseTokens: Math.max(10000, Number(c.get("condenseTokens", 250000)) || 250000),
     refresh: Math.min(60, Math.max(2, Number(c.get("refreshSeconds", 5)) || 5)),
     workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || ""), usageFile: core.expandHome(String(c.get("usageFile", "") || "")), metricsFile: core.expandHome(String(c.get("metricsFile", "") || "")) };
