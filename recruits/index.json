@@ -1312,6 +1312,31 @@
       "card_role": "MT5 Code",
       "reports_to": "quant-analyst",
       "path": "mql5-developer/1.0.0"
+    },
+    {
+      "id": "realtime-data-engineer",
+      "number": 52,
+      "title": "Realtime Data Engineer",
+      "speciality": "Live market data",
+      "version": "1.0.0",
+      "job": "Builds the live market data path for a system where the trading platform places the trades and Python analyses the data as it arrives. Gets ticks and bars out of the platform fast and reliably (the official Python package, an expert advisor pushing data out, sockets or ZeroMQ, files). Organises them (columnar files such as Parquet, embedded and time-series databases, in-memory ring buffers, the broker's server time against UTC). Checks their quality as they arrive (gaps, a stale feed, spikes). Shows them as fast as possible (live charts and dashboards over WebSockets, fast charting libraries, a refresh budget, latency measured end to end). Never places a trade, and never connects code to a live trading terminal without the user's yes.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "token-efficiency",
+        "financial-management",
+        "guard-discipline",
+        "python-dev"
+      ],
+      "default_colour": "#EA580C",
+      "default_avatar": "_avatars/recruit-52.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Live Data",
+      "reports_to": "quant-analyst",
+      "path": "realtime-data-engineer/1.0.0"
     }
   ],
   "starter_teams": [
