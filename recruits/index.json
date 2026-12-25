@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "skills_path": "_skills",
   "avatars_path": "_avatars",
   "leader": {
@@ -126,7 +126,7 @@
       "number": 4,
       "title": "Software Developer",
       "speciality": "Pages and code",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "job": "Pages, templates, front end and their tests, in the project's own code.",
       "model": "opus",
       "effort": "medium",
@@ -149,7 +149,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "software-developer/1.0.9"
+      "path": "software-developer/1.0.10"
     },
     {
       "id": "senior-engineer",
@@ -187,7 +187,7 @@
       "number": 6,
       "title": "Architect",
       "speciality": "Structure and review",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "job": "Structure, job briefs, reviews and decisions on design and suppliers.",
       "model": "opus",
       "effort": "high",
@@ -203,7 +203,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "architect/1.0.9"
+      "path": "architect/1.0.10"
     },
     {
       "id": "security-expert",
@@ -242,7 +242,7 @@
       "number": 8,
       "title": "Researcher and Data Analyst",
       "speciality": "Data and sources",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "job": "Published data, sources, figures and findings with citations.",
       "model": "opus",
       "effort": "medium",
@@ -258,7 +258,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "researcher-analyst/1.0.9"
+      "path": "researcher-analyst/1.0.10"
     },
     {
       "id": "document-writer",
@@ -406,14 +406,16 @@
       "number": 15,
       "title": "Front-end and UX Developer",
       "speciality": "Page layout",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "job": "Builds and fixes pages people use: layout, accessibility, forms and responsive design, measured at real widths.",
       "model": "opus",
       "effort": "medium",
       "skills": [
         "plain-writing",
         "frontend-ux",
-        "code-check"
+        "code-check",
+        "cross-platform-layout",
+        "smooth-motion"
       ],
       "default_colour": "#F97316",
       "default_avatar": "_avatars/recruit-15.svg",
@@ -429,7 +431,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "frontend-ux/1.0.3"
+      "path": "frontend-ux/1.0.4"
     },
     {
       "id": "devops-release",
@@ -472,7 +474,7 @@
       "number": 17,
       "title": "QA and Test Engineer",
       "speciality": "Tests that fail",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "job": "Writes and runs tests and guards that can fail, and checks other members' work against them.",
       "model": "opus",
       "effort": "medium",
@@ -495,7 +497,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "qa-test/1.0.3"
+      "path": "qa-test/1.0.4"
     },
     {
       "id": "data-database",
@@ -607,7 +609,7 @@
       "number": 22,
       "title": "Web Designer",
       "speciality": "Website design",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "job": "Designs and builds websites end to end: site map, responsive layout, type and colour system, components, accessibility, performance, SEO basics, forms, privacy-friendly analytics and cookie consent, hosting and domains.",
       "model": "opus",
       "effort": "medium",
@@ -615,7 +617,9 @@
         "plain-writing",
         "web-design",
         "frontend-ux",
-        "source-and-cite"
+        "source-and-cite",
+        "cross-platform-layout",
+        "smooth-motion"
       ],
       "default_colour": "#2563EB",
       "default_avatar": "_avatars/recruit-22.svg",
@@ -624,7 +628,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "web-designer/1.0.3"
+      "path": "web-designer/1.0.4"
     },
     {
       "id": "swarm-architect",
@@ -1036,14 +1040,16 @@
       "number": 40,
       "title": "HTML and CSS Developer",
       "speciality": "HTML and CSS",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Writes and fixes HTML and CSS in depth: semantic markup, forms, WCAG 2.2 AA, responsive layout with flex, grid, container queries and clamp(), the cascade and @layer, print styles and cache-busting, measured on rendered pages. A language specialist: the Front-end Developer owns page layout and user experience; the Web Designer owns whole sites.",
       "model": "opus",
       "effort": "medium",
       "skills": [
         "plain-writing",
         "html-css-dev",
-        "code-check"
+        "code-check",
+        "cross-platform-layout",
+        "smooth-motion"
       ],
       "default_colour": "#E34F26",
       "default_avatar": "_avatars/recruit-40.svg",
@@ -1052,7 +1058,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "senior-engineer",
-      "path": "html-css-developer/1.0.1"
+      "path": "html-css-developer/1.0.2"
     },
     {
       "id": "python-developer",
@@ -1083,7 +1089,7 @@
       "number": 42,
       "title": "Video Director",
       "speciality": "Video production",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "job": "Plans and directs video for a small business: brief to script and storyboard, shot lists, framing, light and sound on a phone or small kit, interviews and B-roll, the edit (edit lists, ffmpeg commands, captions, loudness), platform formats, thumbnails and titles, and the rules on music, people and ads. Drafts and plans only; the user films, edits and posts.",
       "model": "opus",
       "effort": "medium",
@@ -1100,7 +1106,7 @@
       "role": "",
       "card_role": "Specialist",
       "reports_to": "",
-      "path": "video-director/1.0.1"
+      "path": "video-director/1.0.2"
     },
     {
       "id": "character-artist",
@@ -1337,6 +1343,31 @@
       "card_role": "Live Data",
       "reports_to": "quant-analyst",
       "path": "realtime-data-engineer/1.0.0"
+    },
+    {
+      "id": "field-organiser",
+      "number": 53,
+      "title": "Field Organiser",
+      "speciality": "Door to door",
+      "version": "1.0.0",
+      "job": "Plans door-to-door rounds and writes what goes with them. Plans the walk (one side of the road at a time, pairs, time by daylight), writes the briefing read before setting off, the plain advice line beside each door made only from recorded facts, and the debrief filled in after, and turns the results into the next plan. Knows the rules on elections, privacy and doorstep safety, with sources and dates, and what the published studies say works at the door, including those that found little. Plans and words only: people do the knocking.",
+      "model": "opus",
+      "effort": "medium",
+      "skills": [
+        "plain-writing",
+        "door-to-door",
+        "source-and-cite",
+        "loops-and-gates",
+        "walking-maps"
+      ],
+      "default_colour": "#0F766E",
+      "default_avatar": "_avatars/recruit-53.svg",
+      "accounts": [],
+      "preinstalled": false,
+      "role": "",
+      "card_role": "Field",
+      "reports_to": "",
+      "path": "field-organiser/1.0.0"
     }
   ],
   "starter_teams": [

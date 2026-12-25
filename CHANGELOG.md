@@ -1,5 +1,14 @@
 # Changelog
 
+## Next release
+- **Recruit 53, Field Organiser.** Plans door-to-door rounds for any cause or business: the walk (one side of the road at a time, pairs, time by daylight), the briefing read before setting off, a plain line beside each door made only from recorded facts, and the debrief after, which changes the next plan. It never guesses, scores or labels a person, and it only plans and writes: people do the knocking.
+- **New skill `door-to-door`**: before, at the door and after, in nine lines. A sheet holds facts with their dates, and "do not call again" is kept for good.
+- **New skill `walking-maps`**: which side of the road each home is on, the order of the doors, sharing an area out fairly, a paper map that reads in black and white, eight checks before anybody walks it, and free UK map data with its limits and the credit lines it needs (Ordnance Survey, Office for National Statistics, OpenStreetMap). The Field Organiser uses it.
+- **New skill `cross-platform-layout`**: one page that fits phones, tablets, laptops and big monitors, with the CSS to start from and the sizes to test.
+- **New skill `smooth-motion`**: why a page jitters while you scroll and the cure for each cause, a tested bar that appears without pushing the page, and how to prove it from the frames.
+- **Three page Recruits use both layout skills**: Front-end and UX Developer 1.0.4, Web Designer 1.0.4, HTML and CSS Developer 1.0.2.
+- **Eight new lessons from real work**, each met at least twice: QA and Test Engineer 1.0.4 (planted faults, real old cases, clearing up after a test), Architect 1.0.10 (a commit-by point in every build brief), Software Developer 1.0.10 (line endings), Researcher 1.0.10 (a site's refusal stops the whole site; look figures up before writing them), Video Director 1.0.2 (scroll before you point the camera).
+
 ## 0.7.11
 - **Training stages in place of the skill line.** Five pieces around each picture, one filled for each stage reached; thin dots mean too few jobs to judge. The card shows the stage, the date each stage was reached, what the next stage needs with the numbers so far, and when it was last measured ("Not measured since" when that is more than eight days ago). The levels still come only from your skill levels file. Three new columns are optional: `rule` (only the newest rule's rows are shown, so two ways of measuring never read as one climb), `measured_to` (the last day counted) and `needs` (what the next stage needs).
 - **Stage names** are a setting (`rebelBotSwarm.stageNames`): five names of your own, lowest first.
