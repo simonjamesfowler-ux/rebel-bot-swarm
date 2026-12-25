@@ -79,7 +79,7 @@ function board(file) {
   // "## Log": "- 21 Nov 14:05 Name: text" (the time is optional); newest lines last
   const log = [];
   for (const l of section(t => t === "log" || t.startsWith("log ")).split(/\r?\n/)) {
-    const m = /^- +(\d{1,2} [A-Za-z]{3}(?: \d{4})?)(?:,? (\d{1,2}:\d{2}))? +([^:]{1,48}?): +(.+)$/.exec(l.trim());
+    const m = /^- +(\d{1,2} [A-Za-z]{3}(?: \d{4})?)(?:,? ~?(\d{1,2}:\d{2}))? +([^:]{1,48}?): +(.+)$/.exec(l.trim());
     if (m) log.push({ date: m[1] + (m[2] ? " " + m[2] : ""), who: m[3].trim(), text: m[4].slice(0, 300) });
     else if (l.startsWith("- ")) log.push({ date: "", who: "", text: l.slice(2).trim().slice(0, 300) });
   }
@@ -373,6 +373,16 @@ function addAgentCards(members, mk, idx, wantedOf) {
 
 /** cfg: {boardFile, privateMembers[], scope: "workspace"|"all", workspaceFolders[], avatarsFolder, membersFile, agentCards}
  *  picUri(path) -> link the webview may load (only inside avatarsFolder). */
+/** 0.7.12 board log lines, newest first by their own date (a board may add new lines at the top or at the bottom). A line with no
+ * date goes with the line before it; no year = the last time that day came round. */
+function sortLog(log, now) {
+  const n = new Date(now || Date.now()); let prev = 0;
+  return log.map((l, i) => {
+    const m = /^(\d{1,2}) ([A-Za-z]{3})(?: (\d{4}))?(?: (\d{1,2}):(\d{2}))?$/.exec(l.date || ""), mon = m ? MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()) : -1;
+    if (mon >= 0) { let d = new Date(m[3] ? +m[3] : n.getFullYear(), mon, +m[1], +(m[4] || 0), +(m[5] || 0)); if (!m[3] && d - n > 86400000) d.setFullYear(d.getFullYear() - 1); prev = d.getTime(); }
+    return { l, i, t: prev };
+  }).sort((a, b) => b.t - a.t || a.i - b.i).map(x => x.l);
+}
 function buildState(cfg, picUri) {
   cfg = cfg || {};
   const scope = cfg.scope === "all" ? "all" : "workspace", folders = cfg.workspaceFolders || [];
@@ -383,11 +393,22 @@ function buildState(cfg, picUri) {
   for (const [sid, d] of Object.entries(live)) { if (d.messagingSocketPath) sockets[d.messagingSocketPath] = d.name || ""; names[sid] = d.name || ""; }
   const dirs = projectDirs(scope, folders), inScope = new Set(dirs);
   scanFeed(dirs);
-  const rows = [];
+  const rows = [], settings = loadSettings(cfg.membersFile);
+  // 0.7.13 one card for each member: the leader's chat (LEADER WATCH) and the chats in members.json "sessions" and
+  // "sessionTitles" have an owner, so they never make a card of their own, whatever their titles say
+  const lname = String(cfg.leaderName || "").trim().slice(0, NAME_MAX), lid = lname ? memberId(lname) : "", note = leaderWatch(cfg.requestsFolder), noteSid = note && lid ? note.sessionId : "";
+  const list = x => Array.isArray(x) ? x.filter(y => typeof y === "string" && y.trim()) : [], owners = {};
+  for (const sid of Object.keys(teamLive)) {
+    const all = Object.entries(settings), t = all.some(([, s]) => list(s.sessionTitles).length) ? String(titles.get(sid) || sessionTitle(sid) || teamLive[sid].name || "").toLowerCase() : "";
+    const o = sid === noteSid ? [lid] : all.find(([, s]) => list(s.sessions).includes(sid)) || (t && all.find(([, s]) => list(s.sessionTitles).some(w => t.startsWith(w.trim().toLowerCase()))));
+    if (o) owners[sid] = o[0];
+  }
+  const boardIds = new Set(b.sessions.map(c => memberId(c[0].replace(/\*/g, ""))));
   for (const cells of b.sessions) {
     const label = cells[0].replace(/\*/g, ""), key = label.split(" (")[0].trim();
     if (!key) continue;
-    const match = Object.keys(teamLive).find(sid => { const n = teamLive[sid].name; return n && (n === key || label.includes(n)); });
+    const id = memberId(key), sids = Object.keys(teamLive), free = sid => !owners[sid] || owners[sid] === id || !boardIds.has(owners[sid]);
+    const match = (id === lid && sids.find(sid => sid === noteSid)) || sids.find(sid => { const n = teamLive[sid].name; return n && free(sid) && (n === key || label.includes(n)); });
     rows.push([key, cells[1], match, !!match && teamLive[match].name !== key]);
   }
   const keep = new Set(rows.filter(r => r[2] && r[3]).map(r => r[2]));
@@ -401,8 +422,9 @@ function buildState(cfg, picUri) {
   // the board is hidden unless showUnnamedSessions is on
   const slugs = new Set([...folders, ...Object.values(teamLive).map(d => d.cwd || "")].map(p => path.basename(String(p || "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean));
   const unnamed = d => { const n = String(d.name || "").trim().toLowerCase(); if (!n) return true; const base = n.replace(/-[0-9a-z]{1,8}$/, ""); return slugs.has(n) || slugs.has(base); };
-  for (const [sid, d] of Object.entries(teamLive)) if (!used.has(sid) && (cfg.showUnnamedSessions || !unnamed(d))) members.push(member(d.name || sid.slice(0, 8), b.found ? "(not on the board)" : "", d, sid, b));
-  const settings = loadSettings(cfg.membersFile), idx = agentIndex(cfg.agentsDir === undefined ? AGENTS : cfg.agentsDir);
+  const own = (d, sid) => { if (cfg.showUnnamedSessions || !unnamed(d)) members.push(member(d.name || sid.slice(0, 8), b.found ? "(not on the board)" : "", d, sid, b)); };
+  for (const [sid, d] of Object.entries(teamLive)) if (!used.has(sid) && !owners[sid]) own(d, sid);
+  const idx = agentIndex(cfg.agentsDir === undefined ? AGENTS : cfg.agentsDir);
   const wantedOf = n => { const s = settings[memberId(n)]; return s && typeof s.agent === "string" ? s.agent : ""; };
   if (cfg.agentCards) addAgentCards(members, (n, j) => member(n, j, null, null, b), idx, wantedOf);
   // 0.5.1: a card made with Add team member (members.json "added") shows at once, until the board has a row for it
@@ -416,7 +438,6 @@ function buildState(cfg, picUri) {
   }
   // the team leader (setting leaderName): the card with that name or edit-panel name, else the row whose job says
   // coordinator or leader, else a new ready card
-  const lname = String(cfg.leaderName || "").trim().slice(0, NAME_MAX), lid = lname ? memberId(lname) : "";
   let leader = null;
   if (lid) {
     const shown = m => { const s = settings[memberId(m.name)]; return s && typeof s.name === "string" ? s.name.trim().toLowerCase() : ""; };
@@ -424,6 +445,24 @@ function buildState(cfg, picUri) {
       || members.find(m => /coordinat|\bleader\b|\blead\b/i.test(m.job || "")) || null;
     if (!leader) { leader = member(lname, String(cfg.leaderRole || "the team leader and coordinator").slice(0, JOB_MAX), null, null, b); members.unshift(leader); }
   }
+  // 0.7.13 a chat with an owner joins that card: as its chat if it has none, else as one more of its chats
+  const joined = [];
+  const join = (m, sid) => { joined.push([sid, m]); if (m.sid) return; const n = member(m.name, m.job, teamLive[sid], sid, b); m.sid = sid; m.status = n.status; m.since = n.since; m.extra = n.extra || m.extra; };
+  for (const [sid, d] of Object.entries(teamLive)) if (!used.has(sid) && owners[sid]) {
+    const m = sid === noteSid ? leader : members.find(x => memberId(x.name) === owners[sid]);
+    if (m) join(m, sid); else own(d, sid);
+  }
+  // and never two cards with one id: the first stays, and takes the chat of the other
+  const first = new Map();
+  for (const m of members.splice(0)) {
+    const k = memberId(m.name), f = first.get(k);
+    if (!f) { first.set(k, m); members.push(m); continue; }
+    if (m.sid && m.sid !== f.sid) join(f, m.sid);
+    if (m === leader) leader = f;
+  }
+  // the agent file of the Swarm Leader Recruit is the leader's own job: no second card, unless it has a row or settings of its own
+  const sl = leader ? members.findIndex(m => m !== leader && !m.sid && !m.added && memberId(m.name) === "swarm-leader" && !settings["swarm-leader"] && !boardIds.has("swarm-leader")) : -1;
+  if (sl >= 0) members.splice(sl, 1);
   for (const m of members) { m.leader = m === leader; if (m.status === "closed") m.status = "ready"; }
   const teamDefs = teamList(cfg.teams), roleDefs = roleList(cfg.roles, cfg.recruitsDir);
   const avDir = expandHome(cfg.avatarsFolder), pics = ownPictures(avDir), files = picFiles(avDir), choices = [];
@@ -457,7 +496,7 @@ function buildState(cfg, picUri) {
   for (const sid of new Set([...titles.keys(), ...Object.keys(names)])) titleNames[sid] = names[sid] || titles.get(sid) || sid.slice(0, 8);
   for (const m of members) if (m.sid) titleNames[m.sid] = m.name;
   // 0.5.8 the leader's own chat (LEADER WATCH) speaks for the leader's card, whatever its tab is called
-  const lw = leaderWatch(cfg.requestsFolder), lsid = lw ? lw.sessionId : "", lcard = members.find(m => m.leader) || null;
+  const lw = note, lsid = lw ? lw.sessionId : "", lcard = members.find(m => m.leader) || null;
   if (lsid && lcard) titleNames[lsid] = lcard.display || lcard.name;
   // 0.5.9 a member's own chats (members.json "sessions" ids, "sessionTitles" title starts): they speak for its card
   const chatIds = new Map(), chatTitles = [], titleCache = new Map();
@@ -466,6 +505,7 @@ function buildState(cfg, picUri) {
     for (const sid of Array.isArray(st.sessions) ? st.sessions : []) if (/^[0-9a-f-]{36}$/i.test(String(sid))) chatIds.set(String(sid), m);
     for (const t of Array.isArray(st.sessionTitles) ? st.sessionTitles : []) if (typeof t === "string" && t.trim()) chatTitles.push([t.trim().toLowerCase(), m]);
   }
+  for (const [sid, m] of joined) if (!chatIds.has(sid)) chatIds.set(sid, m);
   const chatOwner = sid => {
     if (!sid) return null;
     if (lsid && sid === lsid && lcard) return lcard;
@@ -501,7 +541,7 @@ function buildState(cfg, picUri) {
     if (!h) continue;
     const a = h.agentType && !h.builtIn ? idx.find(x => x.keys.includes(slug(h.agentType))) : null;
     const m = (a && members.find(x => matchAgent(x.name, idx, wantedOf(x.name)) === a))
-      || (h.agentType && !h.builtIn ? cardForType(members, h.agentType) : null) || (h.you && byName(h.you)) || null;
+      || (h.agentType && !h.builtIn ? cardForType(members, h.agentType) || (sl >= 0 && slug(h.agentType) === "swarm-leader" ? leader : null) : null) || (h.you && byName(h.you)) || null;
     const who = m ? (m.display || m.name) : (h.you || (a ? a.name : h.agentType ? "helper (" + h.agentType + ")" : "helper"));
     const pm = members.find(x => x.sid === parent) || chatOwner(parent), boss = pm ? (pm.display || pm.name) : (titleNames[parent] || "coordinator");
     const hide = (m && m.private) || isPriv(who) || isPriv(h.task) || isPriv(h.you) || isPriv(h.agentType);
@@ -576,7 +616,7 @@ function buildState(cfg, picUri) {
     name: typeof v.name === "string" ? v.name : (v.added && typeof v.added.name === "string" ? v.added.name : ""), team: typeof v.team === "string" ? v.team : "",
     role: typeof v.role === "string" ? v.role : "", avatar: typeof v.avatar === "string" ? v.avatar : "" }));
   lastTok = { dirs, helpers: tokHelpers, members: members.map(m => ({ id: m.id, name: m.display || m.name, sid: m.sid || "", team: m.team || "", private: !!m.private })) };
-  const log = b.log.slice(-40).reverse().map(l => ({ date: l.date, who: l.who, text: isPriv(l.who) || isPriv(l.text) ? "(private)" : l.text }));
+  const log = sortLog(b.log).slice(0, 40).map(l => ({ date: l.date, who: l.who, text: isPriv(l.who) || isPriv(l.text) ? "(private)" : l.text }));
   const now = new Date();
   // a team window (setting team): the swarm leader + that team's cards; the board, feed and log stay swarm-wide
   // a parent team's window also shows its sub-teams
@@ -859,20 +899,33 @@ function wikiStarter(folder) {
 /** Write the wiki into the leader's OWN part: the line "Wiki folder: <folder>" (and "Wiki hub page: <hub>"), replaced
  * in place. Only inside an OWN PART that ends with <!-- END OWN PART -->; any other agent file is left alone. */
 function wikiLeaderLine(agentFile, folder, hub) {
+  const add = ["Wiki folder: " + (folder || "none")].concat(folder && hub ? ["Wiki hub page: " + hub] : []);
+  const r = ownLines(agentFile, /^Wiki (folder|hub page): /, add, "Tell the leader the wiki folder in its chat.");
+  if (!r.ok) return r;
+  return { ...r, msg: !r.changed ? "The leader already has this wiki." : folder ? "The leader reads the wiki from now on." : "The leader no longer has a wiki." };
+}
+/** 0.8.0 the to-do list's line, in the same part of the same file: where the list is, and how the leader hears of what the user does in the pane. */
+function todoLeaderLine(agentFile, list, requestsFolder) {
+  const q = expandHome(requestsFolder || "");
+  const line = `To-do list: ${list}. You keep it; the panel shows it. At the start of each chat run this in the background, and again each time it ends: node "${path.join(q, "decide_watch.js")}" "${q}". It tells you what the user adds, marks done, moves or writes on a job.`;
+  const r = ownLines(agentFile, /^To-do list: /, [line], "Tell the leader in its chat: " + line);
+  return r.ok ? { ...r, msg: "Your leader reads it in its next new chat." } : r;
+}
+/** Puts lines at the end of the OWN PART of an agent file, in place of the lines that match was. */
+function ownLines(agentFile, was, add, say) {
   let t; try { t = fs.readFileSync(agentFile, "utf8"); } catch (e) { return { ok: false, msg: "No leader agent file: " + agentFile }; }
   const end = t.lastIndexOf("<!-- END OWN PART -->"), start = t.lastIndexOf("<!-- OWN PART", end);
-  if (end < 0 || start < 0) return { ok: false, msg: "The leader's agent file has no OWN PART, so it was not changed. Tell the leader the wiki folder in its chat." };
+  if (end < 0 || start < 0) return { ok: false, msg: "The leader's agent file has no OWN PART, so it was not changed. " + say };
   const nl = t.includes("\r\n") ? "\r\n" : "\n", head = t.slice(0, start), own = t.slice(start, end), tail = t.slice(end);
-  const lines = own.split(/\r?\n/).filter(l => !/^Wiki (folder|hub page): /.test(l));
-  const add = ["Wiki folder: " + (folder || "none")].concat(folder && hub ? ["Wiki hub page: " + hub] : []);
+  const lines = own.split(/\r?\n/).filter(l => !was.test(l));
   const idx = lines.length && lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
   lines.splice(idx, 0, ...add);
   let mid = lines.join(nl); if (!mid.endsWith(nl)) mid += nl;
   const next = head + mid + tail;
-  if (next === t) return { ok: true, changed: false, msg: "The leader already has this wiki." };
+  if (next === t) return { ok: true, changed: false, msg: "" };
   const tmp = agentFile + ".tmp-" + process.pid;
   try { fs.writeFileSync(tmp, next, "utf8"); fs.renameSync(tmp, agentFile); } catch (e) { try { fs.unlinkSync(tmp); } catch (e2) { /* none */ } return { ok: false, msg: "Not written: " + ((e && e.message) || e) }; }
-  return { ok: true, changed: true, msg: folder ? "The leader reads the wiki from now on." : "The leader no longer has a wiki." };
+  return { ok: true, changed: true, msg: "" };
 }
 // a drawing per Recruit (until a package ships its own picture) and the accounts each can use (from the concept, until
 // recruit.json carries "accounts"); every account is optional and only its label is ever kept
@@ -2095,5 +2148,190 @@ function tokenUse() {
   return { since: new Date(since).toISOString(), rows, other, total, ready: true };
 }
 
-module.exports = { stageNames, skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, decideWatcher, decideDelivered, placeWatcher, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
+// ---------------------------------------------------------------------------------------------------------------------
+// 0.7.12 TO DO: a pane with the open jobs of one Markdown list (setting todoFile). The leader keeps the list; the panel only
+// reads it. Its shape: "## <group>", then "- [ ] **<no>. <title>** <words> · <who>" for each job (words and who may be absent).
+// What the user types in the pane goes to the leader as "TODO ADD <time>.json" or "TODO DONE <time>.json" in the requests
+// folder; decide_watch.js takes it into the leader's chat, and the leader writes "handled_at" into it when it is dealt with.
+// 0.7.13: a new order of one group goes the same way as "TODO MOVE <time>.json". applied true = the list's own tool (setting todoTool)
+// has put it in already, so the leader only hears of it; false = the leader puts it in.
+const TODO_LINE = /^- \[ \] \*\*(\d+[a-z]?)\. (.+?)\*\*(?: (?!· )(.*?))?(?: · ([^·]+))?$/;
+const TODO_DONE_LINE = /^- \[x\] \*\*(\d+[a-z]?)\. (.+?)\*\*(?: (\d{1,2}:\d{2}))?(?:: (.*?))?(?: · ([^·]+))?$/;
+const TODO_MINE = /^(for you|have you done)\b/i;   // the groups that are the user's own: these jobs get a Done button
+const TODO_PATH = /(?:[A-Za-z]:[\\/]|~[\\/])/;
+const todoText = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+/** Files that open with a double click and cannot run anything. Every other kind (.bat, .exe, .lnk, .ps1, .xlsm...) opens its folder. */
+const TODO_OPEN = new Set([".pdf", ".html", ".htm", ".md", ".txt", ".csv", ".json", ".log", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".docx", ".xlsx", ".pptx", ".mp4", ".mov", ".mp3", ".wav", ".sldprt", ".sldasm", ".slddrw"]);
+/** What a click on this path may do: "open", "folder" (a folder: show it), "reveal" (show it in its folder, never run it), or ""
+ *  (gone, or not on one of this PC's own drives: a \\server path, also behind a mapped drive letter or a link). */
+function todoPathKind(p) {
+  const f = path.normalize(String(p || ""));
+  if (!path.isAbsolute(f) || /^[\\/]{2}/.test(f) || f.slice(2).includes(":")) return "";
+  try {
+    if (/^[\\/]{2}(?!\?\\[A-Za-z]:)/.test(fs.realpathSync.native(f))) return "";
+    if (fs.statSync(f).isDirectory()) return "folder";
+    return TODO_OPEN.has(path.extname(f).toLowerCase()) ? "open" : "reveal";
+  } catch (e) { return ""; }
+}
+/** Words cut into pieces: { t } plain text, or { t, path, kind } a path on this PC (t = its last part). A path may hold spaces,
+ *  commas and brackets, so the longest run of words that names something on the disk is the path. */
+function todoPieces(text) {
+  const out = []; let rest = String(text || ""), plain = "";
+  for (;;) {
+    const m = TODO_PATH.exec(rest);
+    if (!m) break;
+    const at = m.index, tail = rest.slice(at), end = tail.slice(3).search(/[<>"|?*:\r\n]/), run = end < 0 ? tail : tail.slice(0, end + 3);
+    let hit = "", kind = "";
+    if (!at || !/[\w\\/]/.test(rest[at - 1])) {
+      const cuts = [run.length]; for (let i = run.length - 1; i > 3; i--) if (/[\s.,;!)\]'’`]/.test(run[i])) cuts.push(i);
+      for (const i of cuts.slice(0, 80)) { const c = run.slice(0, i); if (/[\s.]$/.test(c) || c.length < 4) continue; kind = todoPathKind(expandHome(c)); if (kind) { hit = c; break; } }
+    }
+    if (!hit) { plain += rest.slice(0, at + 3); rest = rest.slice(at + 3); continue; }
+    plain += rest.slice(0, at); if (plain) out.push({ t: plain }); plain = "";
+    const full = path.normalize(expandHome(hit));
+    out.push({ t: path.basename(full) || hit, path: full, kind }); rest = rest.slice(at + hit.length);
+  }
+  if (plain + rest) out.push({ t: plain + rest });
+  return out;
+}
+const todoPrivate = (who, list) => { const w = String(who || "").toLowerCase(); return (list || []).map(x => String(x).trim().toLowerCase()).some(x => x && w.includes(x)); };
+/** The list's text -> { groups: [{ name, mine, jobs: [{ no, title, say, who, private }] }], bad: [line numbers] }. The words of a private
+ *  member's job never leave this function. */
+function todoParse(text, priv) {
+  const groups = [], bad = []; let g = null;
+  String(text || "").replace(/^\uFEFF/, "").split("\n").forEach((l, i) => {
+    l = l.trimEnd();
+    if (l.startsWith("## ")) { const name = todoText(l.slice(3), 120); g = { name, mine: TODO_MINE.test(name), jobs: [] }; groups.push(g); return; }
+    if (!l.startsWith("- ")) return;
+    const m = TODO_LINE.exec(l);
+    if (!m || !g) { bad.push(i + 1); return; }
+    const who = todoText(m[4], 80), hid = todoPrivate(who, priv);
+    g.jobs.push({ no: m[1], title: hid ? "Private" : m[2], say: hid ? "" : m[3] || "", who, private: hid });
+  });
+  return { groups: groups.filter(x => x.jobs.length), bad };
+}
+/** Today's ticked jobs, from "<list> - DONE.md" beside the list, newest first. */
+function todoDoneToday(file, priv, now) {
+  const f = path.join(path.dirname(file), path.basename(file, path.extname(file)) + " - DONE" + path.extname(file)), d = now ? new Date(now) : new Date();
+  let t; try { t = fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/); } catch (e) { return []; }
+  const D = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const i = t.findIndex(l => l.trimEnd() === `## ${D[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}`), out = [];
+  for (let k = i + 1; i >= 0 && k < t.length && !t[k].startsWith("## "); k++) {
+    const m = TODO_DONE_LINE.exec(t[k].trimEnd()); if (!m) continue;
+    const hid = todoPrivate(m[5], priv); out.push({ no: m[1], title: hid ? "Private" : m[2], time: m[3] || "", note: hid ? "" : m[4] || "" });
+  }
+  return out;
+}
+/** The requests from the pane that the leader has not dealt with yet (no handled_at), oldest first. */
+function todoPending(requestsFolder) {
+  const dir = expandHome(requestsFolder || ""), out = [];
+  if (!dir) return out;
+  let names = []; try { names = fs.readdirSync(dir).filter(n => /^TODO (ADD|DONE|MOVE|REPLY) .*\.json$/.test(n)).sort((a, b) => a.replace(/^TODO \w+ /, "") < b.replace(/^TODO \w+ /, "") ? -1 : 1); } catch (e) { return out; }
+  for (const n of names.slice(-300)) {
+    try { const d = JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")); if (!d || d.handled_at || (d.type === "todo_move" && d.applied)) continue;
+      out.push({ file: n, type: n.startsWith("TODO ADD") ? "add" : n.startsWith("TODO MOVE") ? "move" : n.startsWith("TODO REPLY") ? "reply" : "done", group: String(d.group || ""), order: Array.isArray(d.order) ? d.order.map(String) : [], text: String(d.text || ""), note: String(d.note || ""), no: String(d.no || ""), at: Date.parse(d.sent_at) || 0, delivered: !!d.delivered_at }); } catch (e) { /* being written */ }
+  }
+  return out;
+}
+const todoLast = new Map();   // list file -> { sig, at, parsed, pieces }: the last good reading
+/** Everything the pane shows, or null when no list is set (then there is no pane). opts: privateMembers, requestsFolder, leader, now. */
+function todoState(file, opts) {
+  const f = expandHome(String(file || "").trim()), o = opts || {}, now = o.now || Date.now();
+  if (!f) return null;
+  const name = path.basename(f), priv = o.privateMembers || [], sigP = JSON.stringify(priv); let keep = todoLast.get(f), note = "";
+  if (keep && keep.sigP !== sigP) keep = null;
+  try {
+    const st = fs.statSync(f), sig = st.size + ":" + st.mtimeMs;
+    if (!keep || keep.sig !== sig || now - keep.read > 60000) {
+      const text = fs.readFileSync(f, "utf8"), p = todoParse(text, priv);
+      if (!p.groups.length && !/^# /m.test(text.replace(/^\uFEFF/, ""))) note = `${name} is empty or half written.`;   // the title line is there in a finished list, also with no jobs
+      else {
+        for (const g of p.groups) for (const j of g.jobs) { j.titleBits = todoPieces(j.title); j.sayBits = todoPieces(j.say); }
+        keep = { sig, sigP, read: now, at: st.mtimeMs, groups: p.groups, bad: p.bad }; todoLast.set(f, keep);
+      }
+    }
+  } catch (e) { note = e && e.code === "ENOENT" ? `${name} is not in its folder.` : `${name} is held by another program for the moment.`; }
+  if (note) note += keep ? ` This is the list as it was at ${new Date(keep.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` : " The list shows here as soon as it can be read.";
+  else if (keep && keep.bad.length) note = keep.bad.length === 1 ? `Line ${keep.bad[0]} of ${name} could not be read, so that job is not shown.` : `${keep.bad.length} lines of ${name} could not be read (${keep.bad.slice(0, 5).join(", ")}${keep.bad.length > 5 ? "..." : ""}), so those jobs are not shown.`;
+  const groups = keep ? keep.groups : [], on = new Set(groups.flatMap(g => g.jobs.map(j => j.no)));
+  const w = decideWatcher(o.requestsFolder), hears = !!w && Number(w.v) >= 2;
+  const pend = todoPending(o.requestsFolder).map(p => ({ ...p, how: p.delivered || (hears && Number(w.v) >= (p.type === "reply" || p.note ? 4 : p.type === "move" ? 3 : 2)) || now - p.at < 60000 ? "ok" : "waiting" }));
+  return { name, note, changed: keep ? keep.at : 0, groups, count: on.size, leader: todoText(o.leader, 40).split(" ")[0] || "the leader",
+    moves: o.tool ? "direct" : "ask", orders: pend.filter(p => p.type === "move" && p.order.length).map(p => ({ file: p.file, group: p.group, order: p.order, how: p.how })),
+    adds: pend.filter(p => p.type === "add").map(p => ({ file: p.file, text: p.text, how: p.how })).reverse(),
+    checking: Object.fromEntries(pend.filter(p => p.type === "done" && on.has(p.no)).map(p => [p.no, p.how])),
+    replies: true, replied: Object.fromEntries(pend.filter(p => p.type === "reply").map(p => [p.no, { how: p.how, text: p.note }])),
+    done: todoDoneToday(f, priv, now) };
+}
+/** A new order from the page, checked against the list: { group, order, moved } with numbers of that group only, or null. */
+function todoOrder(d, state) {
+  const g = ((state && state.groups) || []).find(x => x.name === String((d && d.group) || "")), on = new Set(g ? g.jobs.map(j => j.no) : []);
+  const pick = a => [...new Set((Array.isArray(a) ? a : []).map(String))].filter(n => on.has(n)), order = pick(d && d.order);
+  return order.length ? { group: g.name, order, moved: pick(d.moved) } : null;
+}
+/** 0.8.0 a new list for somebody who has none. A file that is there already is used as it is and never written over. */
+function todoStarter(file) {
+  let f = expandHome(String(file || "").trim());
+  if (!f || !path.isAbsolute(f)) return { ok: false, msg: "Choose where to keep the list first." };
+  if (!path.extname(f)) f += ".md";
+  const text = "# To do\n\nYour team leader keeps this list. Each job is one line under a heading: a box, a number, a title, a few words, and who has it.\n\n"
+    + "## For you today\n\n- [ ] **1. Add your first thing.** Type it in the box at the top of the To do pane and press Enter. Then press Done on this one. · You\n\n"
+    + "## The team is on these now\n\n## Next for the team, in this order\n";
+  try {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, text, { encoding: "utf8", flag: "wx" });
+    return { ok: true, file: f, made: true, msg: "Your to-do list is " + f + "." };
+  } catch (e) {
+    let file = false; try { file = fs.statSync(f).isFile(); } catch (e2) { /* none */ }
+    return e && e.code === "EEXIST" && file ? { ok: true, file: f, made: false, msg: "That file was there already and is used as it is: " + f + "." } : { ok: false, msg: "No list started: " + ((e && e.message) || e) };
+  }
+}
+/** 0.8.0 the user's words, whole: new lines stay, other control characters go. The most is 2,000 letters; more is refused, never cut. */
+function todoNote(s) {
+  const text = String(s == null ? "" : s).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\s+$/, ""), n = [...text].length;
+  return n > 2000 ? { text: "", bad: `Not sent: ${n} letters. The most is 2000.` } : { text: text.trim() ? text : "", bad: "" };
+}
+/** Saves one request from the pane. d: { type: "add", text }, { type: "done", no, note }, { type: "reply", no, note } (no must be on the list now, in one of the user's
+ *  own groups) or { type: "move", group, order, moved, applied }. The list itself is never written here. */
+function todoRequest(d, requestsFolder, state) {
+  const dir = expandHome(requestsFolder || ""); let body;
+  if (!dir) return { ok: false, msg: "Not sent: no requests folder." };
+  if (state && state.start) return { ok: false, msg: "Not sent: start a list first." };
+  if (d && d.type === "add") {
+    const raw = todoText(d.text, 5000);
+    if (!raw) return { ok: false, msg: "Type the new thing first." };
+    if (raw.length > 1000) return { ok: false, msg: `Not sent: ${raw.length} characters. The most is 1000.` };
+    body = { type: "todo_add", text: raw };
+  } else if (d && d.type === "done") {
+    let g = null, j = null; for (const x of (state && state.groups) || []) for (const y of x.jobs) if (y.no === String(d.no) && x.mine) { g = x; j = y; }
+    if (!j) return { ok: false, msg: `Job ${todoText(d.no, 8)} is not on your part of the list now.` };
+    if (todoPending(dir).some(p => p.type === "done" && p.no === j.no)) return { ok: true, msg: `Job ${j.no} is being checked already.` };
+    const note = todoNote(d.note); if (note.bad) return { ok: false, msg: note.bad };
+    body = { type: "todo_done", no: j.no, title: j.title, group: g.name, ...(note.text ? { note: note.text } : {}) };
+  } else if (d && d.type === "reply") {   // 0.8.0 words on a job, which stays on the list. A job that left the list while he typed takes them too.
+    const note = todoNote(d.note), no = String(d.no || ""), g = ((state && state.groups) || []).find(x => x.jobs.some(y => y.no === no)), j = g && g.jobs.find(y => y.no === no);
+    if (note.bad || !note.text) return { ok: false, msg: note.bad || "Write something first." };
+    if (!/^\d+[a-z]?$/.test(no)) return { ok: false, msg: "Not sent: no job number." };
+    body = { type: "todo_reply", no, title: j ? j.title : todoText(d.title, 200), group: g ? g.name : "", note: note.text };
+  } else if (d && d.type === "move") {
+    const o = todoOrder(d, state);
+    if (!o) return { ok: false, msg: "Not moved: those jobs are not on the list now." };
+    body = { type: "todo_move", ...o, places: Object.fromEntries(o.moved.map(n => [n, o.order.indexOf(n) + 1])), applied: d.applied === true };
+  } else return { ok: false, msg: "Not sent: unknown request." };
+  const t = stamp(), at = new Date().toISOString();
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return { ok: false, msg: "Not sent: " + ((e && e.message) || "folder error") }; }
+  for (let n = 1; n <= 20; n++) {
+    const file = `TODO ${{ todo_add: "ADD", todo_done: "DONE", todo_move: "MOVE", todo_reply: "REPLY" }[body.type]} ${t.file}${n > 1 ? " " + n : ""}.json`;
+    try { fs.writeFileSync(path.join(dir, file), JSON.stringify({ ...body, time: t.iso, sent_at: at, from: "To do pane", ...(d.list ? { list: d.list, tool: d.tool || "" } : {}), to_chat: "queued" }, null, 2), { encoding: "utf8", flag: "wx" }); return { ok: true, file, msg: "" }; }
+    catch (e) { if (!e || e.code !== "EEXIST") return { ok: false, msg: "Not sent: " + ((e && e.message) || "write error") }; }
+  }
+  return { ok: false, msg: "Not sent: 20 requests in one second. Try again." };
+}
+/** A page from media/ with the shared To do style and script put in place. */
+function pageHtml(name, dir) {
+  const d = dir || path.join(__dirname, "media"), rd = f => fs.readFileSync(path.join(d, f), "utf8");
+  return rd(name).replace("/*TODO.CSS*/", () => rd("todo.css")).replace("/*TODO.JS*/", () => rd("todo.js"));
+}
+
+module.exports = { todoStarter, todoLeaderLine, todoOrder, todoState, todoParse, todoPieces, todoPathKind, todoPending, todoRequest, todoDoneToday, pageHtml, sortLog, stageNames, skillRefresh, recruitAgents, SKILL_SHIPPED, usageCheck, usageAskText, loadLayout, saveLayout, layoutFile, agentsFolder: () => AGENTS, wikiInfo, wikiPages, wikiHub, wikiStarter, wikiLeaderLine, WIKI_STARTER, gitNewsFeed, GIT_DECIDE, recruitLeader, ensureLeader, tokenSuggestions, planLimits, usageInfo, memberUsage24, USAGE_BARS, skillLevels, LEVELS, recruitList, recruitNameCheck, recruitCommission, recruitUndo, accountsDone, brainStatus, leaderWatch, writeLeaderWatch, decideWatcher, decideDelivered, placeWatcher, sessionSaved, decideWay, liveIds: () => Object.keys(liveSessions()), namedFiles, newSessionSince, sessionTitle, buildState, newMemberRequest, tokenUse, saveBotify, brainFolder, moveSettings, boardLine, raisedBy, decidedItems, leaderLive, editMember, roleInfo, brainInfo, brainFor, createBrain, savePicture, digestRequest,
   matchAgent, agentIndex, expandHome, decideRequest, findWaiting, condenseRequest, contextTokens, condenseInfo, teamList, roleList, joinTeam, leaveTeam, teamGroups, TEAM_COLOURS, normItem, findLeaderSession, _resetLimit: () => { lastRequest = 0; } };

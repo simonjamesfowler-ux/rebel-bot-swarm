@@ -1,6 +1,10 @@
 # Changelog
 
-## Next release
+## 0.8.0
+0.7.11, 0.7.12 and 0.7.13 were not on the Marketplace: coming from 0.7.10, all four are new to you.
+- **Write a reply on a job.** Each of your own jobs in the To do pane has a box beside **Done**. Done sends your words with the press. **Send**, or Enter, sends them and leaves the job on the list, which then says that your leader is reading it. Up to 2,000 letters, with new lines. What you type is kept on this computer until it has gone: through a change of the list, a closed panel, or a send that fails.
+- **Start a list with one press.** With no list set, the To do pane says so in one line and offers **Start a list...**: choose where to keep it. A file that is there already is used as it is. Your leader gets one line about the list in its agent file, so that it keeps the list and hears of what you add, mark done, move or write.
+- **Your leader is told how.** What the panel reports in your leader's chat now says where the list is, the shape of a line, and what to write when it has dealt with something, so no program of your own is needed.
 - **Recruit 53, Field Organiser.** Plans door-to-door rounds for any cause or business: the walk (one side of the road at a time, pairs, time by daylight), the briefing read before setting off, a plain line beside each door made only from recorded facts, and the debrief after, which changes the next plan. It never guesses, scores or labels a person, and it only plans and writes: people do the knocking.
 - **New skill `door-to-door`**: before, at the door and after, in nine lines. A sheet holds facts with their dates, and "do not call again" is kept for good.
 - **New skill `walking-maps`**: which side of the road each home is on, the order of the doors, sharing an area out fairly, a paper map that reads in black and white, eight checks before anybody walks it, and free UK map data with its limits and the credit lines it needs (Ordnance Survey, Office for National Statistics, OpenStreetMap). The Field Organiser uses it.
@@ -8,6 +12,28 @@
 - **New skill `smooth-motion`**: why a page jitters while you scroll and the cure for each cause, a tested bar that appears without pushing the page, and how to prove it from the frames.
 - **Three page Recruits use both layout skills**: Front-end and UX Developer 1.0.4, Web Designer 1.0.4, HTML and CSS Developer 1.0.2.
 - **Eight new lessons from real work**, each met at least twice: QA and Test Engineer 1.0.4 (planted faults, real old cases, clearing up after a test), Architect 1.0.10 (a commit-by point in every build brief), Software Developer 1.0.10 (line endings), Researcher 1.0.10 (a site's refusal stops the whole site; look figures up before writing them), Video Director 1.0.2 (scroll before you point the camera).
+
+## 0.7.13
+- **An order you can change.** In the To do pane, every group whose name starts with "Next" or "For you" has small arrows on each job: **to the top**, **up one** and **down one**. You can also drag a job by its number. Jobs under "Next" show their place: 1, 2, 3. The move shows at once and the job is marked for a moment. Quick presses in one spot all count for the same job. The keys work too.
+- **Your order is kept.** Set `rebelBotSwarm.todoTool` to the program that keeps your list, and the panel runs `<program> order <number> <number> ...`: the new order is in the list at once. With no program set, your leader gets the order and puts it in. Either way your leader hears once for a run of presses, 10 seconds after the last one (`TODO MOVE <time>.json`, reported by DECIDE WATCH). A new job goes to the bottom and does not undo your order. This is the only setting that lets the panel run a program; it is empty by default, and a workspace cannot set it.
+- **Web addresses in the list are links.** An address that starts with https:// or http:// opens in your browser. A full stop or bracket after it is not part of the link. Paths still open as before.
+- **The groups in the list fold away.** Press a group's heading to fold it or open it; a folded heading still says how many jobs it holds. The first time, "For you today", "The team is on ..." and the groups that start with "Next" are open and the others are folded. A list with none of those names starts with every group open. What you fold is remembered on this computer. A folded group opens by itself when it holds a job you have just moved or marked Done.
+- **"nobody on this now".** On the dashboard, a job under "The team is on ..." says so in small grey words when every member it names has a card and none of them is working. Never for your leader, or for a name with no card.
+- **Every box on the dashboard folds away.** Press its heading to fold it or open it. A folded box still says how many things are in it. What you folded is remembered on this computer.
+- **Agent cards are 10% smaller**, in Network view and in the plain grid. Your saved places stay. In the grid, a long name goes on two lines instead of being cut.
+- **The "+1 lesson" label is on top**, just above the picture, clear of every face and name. Before, the picture covered it.
+- **One card for each member.** Your leader's chat no longer makes a second leader card when its title changes, and a member's own chats (`sessions` and `sessionTitles` in the members file) join that member's card. Two cards can never share one id. If you have the Swarm Leader Recruit and a leader of another name, the leader keeps one card.
+- **A private job with no words is private too.** Before, a job of a member in `privateMembers` showed its title when it had no words after the title.
+
+## 0.7.12
+- **A To do pane.** Set `rebelBotSwarm.todoFile` to a Markdown list that your leader keeps, and its open jobs show at the top right of the dashboard, group by group, with number, title, words and who has each. The pane follows the file within a few seconds. It reads the list and never writes it. No list set: no pane.
+- **The list in its own tab**, to keep beside the chat: the command "To do list", or the button on the pane.
+- **Add a new thing, or press Done.** One box: type, press Enter, and it goes to your leader's chat. Done, beside each of your own jobs, tells your leader, who checks it before it is ticked off. Both are saved as `TODO ADD <time>.json` or `TODO DONE <time>.json` in the requests folder, and the mark goes when your leader writes `handled_at` in that file.
+- **DECIDE WATCH reports these too.** One watch for Decide, new things and Done. A request sent while no watch ran is not lost: the next watch reports it. A watch from an older version hands over.
+- **Paths in the list are links.** Documents open. Anything that could run opens its folder and never runs. Server paths and web addresses are not links.
+- **Private jobs stay private.** A job whose "who" is in `privateMembers` shows as "Private", with no words.
+- **A panel that stopped starts again by itself.** When VS Code restarted its extensions (it does so by itself after an extension updates), the open dashboard stayed on the screen with nothing behind it: old lights, dead buttons. Now a new tab takes its place in a few seconds. If a page gets nothing for 30 seconds it says so and offers "Start it again" (also a command).
+- **Board log: newest first**, by each line's own date, wherever your board adds new lines.
 
 ## 0.7.11
 - **Training stages in place of the skill line.** Five pieces around each picture, one filled for each stage reached; thin dots mean too few jobs to judge. The card shows the stage, the date each stage was reached, what the next stage needs with the numbers so far, and when it was last measured ("Not measured since" when that is more than eight days ago). The levels still come only from your skill levels file. Three new columns are optional: `rule` (only the newest rule's rows are shown, so two ways of measuring never read as one climb), `measured_to` (the last day counted) and `needs` (what the next stage needs).

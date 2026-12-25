@@ -1,4 +1,4 @@
-"""Build the Rebel Bot Swarm .vsix (a zip with a manifest) without npm or vsce (Han, 15 Nov 2026).
+"""Build the Rebel Bot Swarm .vsix (a zip with a manifest) without npm or vsce.
 Usage: python build_vsix.py            -> team-panel-<version>.vsix in this folder
 Packs the extension files, media/ and docs/."""
 import json, os, sys, zipfile

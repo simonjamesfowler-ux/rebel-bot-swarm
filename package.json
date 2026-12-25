@@ -2,7 +2,7 @@
   "name": "rebel-bot-swarm",
   "displayName": "Rebel Bot Swarm",
   "description": "A dashboard for your Claude Code team: open your team leader in a new chat, status, original avatars, who is working on what, live progress, comms lines, member brains, Save team / Restore team. Local only.",
-  "version": "0.7.11",
+  "version": "0.8.0",
   "publisher": "simonjamesfowler-ux",
   "license": "MIT",
   "repository": {
@@ -35,7 +35,8 @@
   "main": "./extension.js",
   "activationEvents": [
     "onStartupFinished",
-    "onWebviewPanel:rebelBotSwarm"
+    "onWebviewPanel:rebelBotSwarm",
+    "onWebviewPanel:rebelBotSwarm.todo"
   ],
   "contributes": {
     "commands": [
@@ -46,6 +47,14 @@
       {
         "command": "rebelBotSwarm.toggle",
         "title": "Rebel Bot Swarm: Toggle dashboard"
+      },
+      {
+        "command": "rebelBotSwarm.todo",
+        "title": "Rebel Bot Swarm: To do list"
+      },
+      {
+        "command": "rebelBotSwarm.startAgain",
+        "title": "Rebel Bot Swarm: Start the panel again"
       },
       {
         "command": "rebelBotSwarm.spark",
@@ -99,6 +108,17 @@
           "type": "string",
           "default": "",
           "markdownDescription": "Optional team board (Markdown) with `## Sessions`, `## Files being edited`, a `## ... slot` table and `## Waiting ...` list. See the guide in `docs/`. `~` = your home folder."
+        },
+        "rebelBotSwarm.todoFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Optional to-do list (Markdown), shown as the **To do** pane and by the command **Rebel Bot Swarm: To do list**. Groups are `## <name>`; each job is `- [ ] **<number>. <title>** <words> · <who>`. Your team leader keeps the file: the panel reads it and never writes it. What you add, or press Done on, goes to the leader's chat. Jobs whose `<who>` is in `#rebelBotSwarm.privateMembers#` show as \"Private\". Empty = the pane says how to start one. `~` = your home folder."
+        },
+        "rebelBotSwarm.todoTool": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Optional: the full path of the program (`.py` or `.js`) that keeps your to-do list. When you move a job in the **To do** pane, the panel runs `<program> order <number> <number> ...` and the new order is in the list at once; your leader hears of it once you have stopped for 10 seconds. The program must put those jobs of `#rebelBotSwarm.todoFile#` in that order and change nothing else. Empty = your leader puts the new order in. `~` = your home folder."
         },
         "rebelBotSwarm.privateMembers": {
           "type": "array",

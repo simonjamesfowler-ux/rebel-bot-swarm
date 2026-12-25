@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To do</title>
+<style>
+:root{--bg0:#f4f5f7;--card0:#fff;--ink0:#1d2430;--muted0:#5d6771;--line0:#dde1e6;--accent0:#1f3a5f;--btn0:#1f3a5f;--btnink0:#fff;--wait:#d97706}
+@media (prefers-color-scheme:dark){:root{--bg0:#14181e;--card0:#1d232b;--ink0:#e6e9ed;--muted0:#9aa4ae;--line0:#2c343e;--accent0:#8fb3e0;--btn0:#3a6ea5}}
+body.vscode-dark,body.vscode-high-contrast{--wait:#e3a23a}
+body{--bg:var(--vscode-editor-background,var(--bg0));--card:var(--vscode-sideBar-background,var(--card0));--ink:var(--vscode-foreground,var(--ink0));
+ --muted:var(--vscode-descriptionForeground,var(--muted0));--line:var(--vscode-panel-border,var(--vscode-widget-border,var(--line0)));
+ --accent:var(--vscode-textLink-foreground,var(--accent0));--btn:var(--vscode-button-background,var(--btn0));--btnink:var(--vscode-button-foreground,var(--btnink0))}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13px/1.45 var(--vscode-font-family,Segoe UI,Arial,sans-serif)}
+#todo{height:100vh;width:100%;max-width:900px;margin:0 auto;padding:12px 14px 0}#todo[hidden]{display:none}#todo h2{font-size:16px;margin:0 0 10px}#todo .td-list{flex:1 1 auto;padding-bottom:16px}
+#off{padding:16px;max-width:60ch}#off[hidden]{display:none}
+/*TODO.CSS*/
+</style></head><body>
+<section id="todo" aria-label="To do" hidden></section>
+<div id="off" hidden>No list is set. Put the path of your Markdown list in the setting rebelBotSwarm.todoFile.</div>
+<script>
+/*TODO.JS*/
+const VS=typeof acquireVsCodeApi==="function"?acquireVsCodeApi():null,pane=todoPane(document.getElementById("todo"),VS,true),fed=stopWatch(()=>30);
+window.addEventListener("message",e=>{const d=e.data||{};if(d.type==="todo"){fed();pane.state(d.state);document.getElementById("off").hidden=!!d.state}else if(d.type==="todoBeat")fed();else if(d.type==="todoResult")pane.result(d)});
+if(VS)VS.postMessage({type:"ready"});
+</script></body></html>

@@ -6,7 +6,9 @@ waiting for you, who talked to whom, and what it costs.
 > **Unofficial add-on.** Rebel Bot Swarm is not made by, endorsed by or affiliated with Anthropic. It reads Claude
 > Code's local session files, which are not a public interface and may change in any Claude Code update.
 
-**What's new in 0.7.11:** **Training stages**: five pieces around each picture show how far a member has climbed (Recruit, Trained, Skilled, Expert, Master, or your own five **stage names**), and its card shows the dates and what the next stage needs. A **working** member glows green, the leader has its badge, and **a new member is easy to spot**: full colour and a "new" mark for seven days, in its own team's column. **Skills you already have are brought up to date** after an update. Every Recruit has a **learning loop**. Seven trading-analysis Recruits join (among them the **MQL5 Developer** and the **Realtime Data Engineer**) with a **Trading analysis** starter team, and two new Recruits with an **Administration** starter team. In 0.7.10: **OPEN starts a new chat** when your leader's last chat is closed (before, the old chat came back), with a button to bring the last chat back. **New chat** beside OPEN always starts a fresh one. **Decide saves the whole question** and puts it in your leader's chat, or on the clipboard when that chat is already open. In 0.7.9: **Ask for figures**: when the newest usage figures are over 1 hour old, a small link at the start of the usage strip sends your leader a request (the same route as Decide) to paste the Account and usage figures; it then shows "asked hh:mm". In 0.7.8: **Read usage now**: the refresh button in the usage strip, or a click on the routing rule line, reads the usage file at once and shows "updated hh:mm" (before, the routing line did nothing when clicked). In 0.7.7: after VS Code restarts and reopens the dashboard tab by itself, every button works (before, the page showed but **Decide** and the other buttons did nothing until you closed the tab and ran **Rebel Bot Swarm: Show**). In 0.7.6: a **usage strip** at the top of the dashboard (Session (5 hr), Opus week and Fable week, each with its reset time; green, amber, red), the **routing rule** in one line beside it, a **model tag** on each member card, **Last 24 hours by member** in the Tokens pop-out, and one more Recruit, the Character and Meme Artist. In 0.7.5: Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
+**What's new in 0.8.0** (everything since 0.7.10): a **To do pane** shows the list that your leader keeps, on the dashboard or in its own tab. Press **Start a list...** and it is there. **Add** a thing, press **Done**, **write a reply** on a job, or change the **order**, and your leader hears of it in its chat. **Training stages**: five pieces around each picture show how far a member has climbed, and its card says what the next stage needs. **Every box folds away**, cards are 10% smaller, a working member glows green, and a new member is easy to spot. A **panel that stopped** starts again by itself. **Ten new Recruits** and seven new skills, among them a **Field Organiser** with the skills `door-to-door` and `walking-maps`; three page Recruits use both new layout skills, `cross-platform-layout` and `smooth-motion`; eight new lessons from real work; a **learning loop** in every Recruit, and **skills you already have are brought up to date** after an update.
+
+In 0.7.10: **OPEN starts a new chat** when your leader's last chat is closed (before, the old chat came back), with a button to bring the last chat back. **New chat** beside OPEN always starts a fresh one. **Decide saves the whole question** and puts it in your leader's chat, or on the clipboard when that chat is already open. In 0.7.9: **Ask for figures**: when the newest usage figures are over 1 hour old, a small link at the start of the usage strip sends your leader a request (the same route as Decide) to paste the Account and usage figures; it then shows "asked hh:mm". In 0.7.8: **Read usage now**: the refresh button in the usage strip, or a click on the routing rule line, reads the usage file at once and shows "updated hh:mm" (before, the routing line did nothing when clicked). In 0.7.7: after VS Code restarts and reopens the dashboard tab by itself, every button works (before, the page showed but **Decide** and the other buttons did nothing until you closed the tab and ran **Rebel Bot Swarm: Show**). In 0.7.6: a **usage strip** at the top of the dashboard (Session (5 hr), Opus week and Fable week, each with its reset time; green, amber, red), the **routing rule** in one line beside it, a **model tag** on each member card, **Last 24 hours by member** in the Tokens pop-out, and one more Recruit, the Character and Meme Artist. In 0.7.5: Botify **Pixel** style, now the default: the avatar is a pixel-art copy of the picture inside the circle (grid of 24, 32 or 48 cells, 8 to 32 colours, optional dithering and **Drop background**), with a live preview; the cartoon stays as the second style. In 0.7.4: Four more Recruits: JavaScript Developer, HTML and CSS Developer and Python Developer (each learns from the official docs and current open-source projects, read only), and a Video Director (scripts, shot lists and edit plans; never films, posts or buys). New Developers starter team. Six new Recruits to choose from: Planning and Building Control, Health and Safety (CDM), Estimator and Quantity Surveyor, Insurance and Warranties, Grants and Funding, Marketing and Social, each with first study notes; two new starter teams. Recruits 1.1.0: Tax and Accounts is now the HMRC specialist, with first study notes; Legal Researcher adds tax law, land and property with the Land Registry, and civil law, with first study notes; installing a Recruit now copies its notes and knowledge. In 0.7.3: **Fit** in the Network view sizes the whole team to fill the panel, all of it in view (a small team up to 1.5 times larger). Recruits 1.0.8: 10 new Recruits, and each Recruit shows a short speciality. In 0.7.2: member cards at 80% of their size, so more of your team fits on screen (the card shown when the mouse is over a member keeps its size). In 0.7.1: a top bar half the size, a Network view that fits smaller screens with a tidy layout (leader, team leaders, then each team under its leader), and **Arrange** to drag members where you want them. In 0.7.0: Network view lines stay inside the Team panel. In 0.6.9: Recruits 1.0.7: a new Swarm Leader gets your wiki folder and hub page right. In 0.6.8:
 connect your wiki or notes in first set-up, or start a new wiki: your Swarm Leader reads it and proposes edits for your
 yes. See the Changelog tab.
 
@@ -96,6 +98,49 @@ new page or change for your yes. **Change...** > **Disconnect the wiki** removes
   `WAITING_FOR_*` folders (a "note"), and local commits not pushed. A note marked `for_owner` in the report has a
   **Decide** button that sends it to your leader's chat. The extension only reads these files; it never runs git.
 
+## To do: the list your leader keeps
+
+![To do](docs/todo-light.png)
+*The To do list in its own tab: add a thing, press Done, write a reply, or change the order.*
+
+**No list yet?** The pane says so. Press **Start a list...** and choose where to keep it. The panel makes the file (never over one that is
+there), saves its place in the setting `rebelBotSwarm.todoFile`, and puts one line about it in your leader's agent file. Open a new chat
+with your leader, and it keeps the list from then on. You can also point the setting at a Markdown file of your own. Its shape:
+
+```
+# To do
+
+## For you today
+
+- [ ] **12. Sign the form.** It is here: C:\Forms\form.pdf. · Ada
+```
+
+Each `##` heading is a group, and the order in the file is the order in the pane. Every job needs a number and a title; the
+words and the name after ` · ` can be left out. Groups that start with "For you" or "Have you done" are yours: their jobs have a
+**Done** button. Finished jobs go to `<list> - DONE.md` beside the list (`## Thursday 24 December 2026`, then
+`- [x] **12. Sign the form.** 09:12: sent`), and today's show folded at the bottom.
+
+**Reply on a job.** Each of your own jobs has a box beside **Done**. Write in it and press Done: the job goes to your leader as done, with
+your words. Press **Send**, or Enter, and the words go but the job stays; it says "Reply sent" until your leader has dealt with it. Shift
+and Enter makes a new line. Up to 2,000 letters. What you type is kept on this computer until it has gone.
+
+**Links and folds.** A full path opens the document, and an address that starts with https:// or http:// opens in your browser. VS Code
+may ask once before it opens a new website. Press a group's heading to fold it or open it. The first time, "For you today", "The team is
+on ..." and the groups that start with "Next" are open and the others are folded; what you fold is remembered on this computer. A folded
+group opens by itself when it holds a job you have just moved or marked Done. On the dashboard, a job under "The team is on ..." says
+"nobody on this now" when every member it names has a card and none of them is working.
+
+**The order.** Groups that start with "Next" or "For you" have arrows on each job (to the top, up one, down one), and you can drag a
+job by its number. Jobs under "Next" show their place: 1, 2, 3. A run of presses is reported to your leader once, 10 seconds after
+the last one. To have the new order in the list at once, set `rebelBotSwarm.todoTool` to the program that keeps your list
+(`.py` or `.js`). The panel runs `<program> order <number> <number> ...` with the numbers of one group in their new order. The program
+must put those jobs in that order and change nothing else; a job that it is not told of goes to the bottom of its group. No program
+set: your leader puts the order in.
+
+The panel reads the list and never changes it itself. A new thing, a Done or a reply is saved in the requests folder and reported by **DECIDE
+WATCH** in your leader's chat. Your leader changes the list, then writes `"handled_at": "<time>"` into the request file; until
+then the pane says that the new thing is being read, or that the job is being checked.
+
 ## Network view: the chain of command
 
 ![Network view](docs/network-dark.png)
@@ -149,7 +194,7 @@ left out.
 ![Commission](docs/commission-light.png)
 *Commission: name, picture, team, colour and the accounts it may use.*
 
-**+ Recruit** lists 21 pre-trained Recruits, from a Personal Assistant, Software Developer or Security Expert to a
+**+ Recruit** lists 52 pre-trained Recruits besides your Swarm Leader, from a Personal Assistant, Software Developer or Security Expert to a
 Tax and Accounts helper or a CAD Rendering artist. Pick one, then
 **Commission** it: a name (checked free), model and effort, a picture, a team and a colour, and the accounts it may
 use. Accounts are connected by you in Claude Code; the panel never stores them. Commission writes the agent file, a
@@ -190,6 +235,8 @@ the avatars folder.
 | `rebelBotSwarm.toggle` | Open or close the dashboard (Ctrl+Alt+S) |
 | `rebelBotSwarm.spark` | OPEN: your leader's chat (a new one if it is not running) |
 | `rebelBotSwarm.newChat` | New chat: always a new chat with your leader |
+| `rebelBotSwarm.todo` | The To do list in its own tab |
+| `rebelBotSwarm.startAgain` | Start the panel again when it has stopped |
 | `rebelBotSwarm.openRequests` | Open the requests folder |
 | `rebelBotSwarm.saveTeam` / `rebelBotSwarm.restoreTeam` | Save or restore your team |
 | `rebelBotSwarm.setLeader` | Set the leader's name |
@@ -206,6 +253,8 @@ the avatars folder.
 | `rebelBotSwarm.wikiFolder`, `rebelBotSwarm.wikiHub` | Your wiki or notes folder and its hub page (set with Start here > Connect your wiki) |
 | `rebelBotSwarm.membersFile`, `rebelBotSwarm.avatarsFolder`, `rebelBotSwarm.requestsFolder`, `rebelBotSwarm.brainsFolder` | Where the panel keeps its files (empty = VS Code's storage) |
 | `rebelBotSwarm.boardFile` | An optional team board (Markdown) |
+| `rebelBotSwarm.todoFile` | An optional to-do list (Markdown) for the To do pane. Empty = the pane offers to start one |
+| `rebelBotSwarm.todoTool` | An optional program that keeps that list, so that a new order is in it at once. Empty = your leader does it |
 | `rebelBotSwarm.scope`, `rebelBotSwarm.showUnnamedSessions`, `rebelBotSwarm.agentCards` | Which sessions and agent files make cards |
 | `rebelBotSwarm.privateMembers` | Members whose messages are hidden |
 | `rebelBotSwarm.teams`, `rebelBotSwarm.roles`, `rebelBotSwarm.team` | Teams, roles, and the one team a window shows |

@@ -1,4 +1,5 @@
 {
+  "todo": "The To do list in its own tab: add a thing, press Done, write a reply, or change the order.",
   "network": "Network view: who briefed whom, lit cards, live lines from the member who started each run.",
   "hover": "Hover a card: model and effort, training stage, brain and the latest lesson, tokens and context.",
   "tokens": "Tokens: today's use per member and model, your plan limits, suggestions to decide on, and the last 24 hours by member.",

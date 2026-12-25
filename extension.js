@@ -7,8 +7,9 @@
 // Never writes agent files, brains (except a new empty one), the board or Claude Code's files, except when you tick and
 // confirm those groups in Restore team. 0.6.8: Connect your wiki writes the "Wiki folder:" line in the leader's OWN part,
 // and Start one writes a starter wiki, both only on your click. Updates come from the Marketplace.
+// 0.7.13: it runs a program only when you set one yourself (setting todoTool, not from a workspace) and move a job in the To do pane.
 "use strict";
-const vscode = require("vscode"), fs = require("fs"), path = require("path"), crypto = require("crypto"), os = require("os");
+const vscode = require("vscode"), fs = require("fs"), path = require("path"), crypto = require("crypto"), os = require("os"), { execFile } = require("child_process");
 const core = require("./core.js"), backup = require("./backup.js");
 
 let lastCondense = new Map();
@@ -21,7 +22,7 @@ function log(msg) {
 }
 /** Size + time of the installed code files: if they change after activation, the window runs old code until a reload. */
 function codeStamp() {
-  try { return ["extension.js", "core.js", path.join("media", "swarm.html")].map(f => { const s = fs.statSync(path.join(__dirname, f)); return s.size + ":" + s.mtimeMs; }).join("|"); }
+  try { return ["extension.js", "core.js", path.join("media", "swarm.html"), path.join("media", "todo.html"), path.join("media", "todo.js"), path.join("media", "todo.css")].map(f => { const s = fs.statSync(path.join(__dirname, f)); return s.size + ":" + s.mtimeMs; }).join("|"); }
   catch (e) { return ""; }
 }
 
@@ -57,7 +58,7 @@ function cfg() {
     teams: c.get("teams", []), stageNames: c.get("stageNames", undefined), roles: c.get("roles", undefined), team: String(c.get("team", "") || "").trim(),
     condenseTokens: Math.max(10000, Number(c.get("condenseTokens", 250000)) || 250000),
     refresh: Math.min(60, Math.max(2, Number(c.get("refreshSeconds", 5)) || 5)),
-    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || ""), usageFile: core.expandHome(String(c.get("usageFile", "") || "")), metricsFile: core.expandHome(String(c.get("metricsFile", "") || "")) };
+    workspaceFolders: (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath), recruitsDir: path.join(__dirname, "recruits"), skillLevelsFile: String(c.get("skillLevelsFile", "") || ""), planLimitsFile: String(c.get("planLimitsFile", "") || ""), todoFile: String(c.get("todoFile", "") || "").trim(), todoTool: core.expandHome(String(c.get("todoTool", "") || "").trim()), usageFile: core.expandHome(String(c.get("usageFile", "") || "")), metricsFile: core.expandHome(String(c.get("metricsFile", "") || "")) };
 }
 
 /** 0.6.5 the reports folder beside the members file's folder (where the skill levels and plan limits files live), or "". */
@@ -82,10 +83,10 @@ function roots(c) {
   return out;
 }
 
-function html(webview) {
+function html(webview, page) {
   const nonce = crypto.randomBytes(16).toString("base64");
   const csp = `default-src 'none'; img-src ${webview.cspSource} data: blob:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';`;
-  return fs.readFileSync(path.join(__dirname, "media", "swarm.html"), "utf8")
+  return core.pageHtml(page || "swarm.html")
     .replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}">`)
     .replace("<script>", `<script nonce="${nonce}">`);
 }
@@ -96,7 +97,7 @@ function push() {
   let state;
   try { state = core.buildState(c, p => panel.webview.asWebviewUri(vscode.Uri.file(p)).toString()); }
   catch (e) { state = { updated: "", holder: "", waiting: [], members: [], feed: [], error: String((e && e.message) || e) }; }
-  state.requestsSet = c.requestsSet;
+  state.requestsSet = c.requestsSet; state.refresh = c.refresh;
   state.welcome = !!gstate && !gstate.get(WELCOME_KEY);
   state.skillNews = (gstate && gstate.get(SKILL_NEWS_KEY)) || [];
   state.startOpen = startOpen(); state.leaderName = c.leaderName;
@@ -846,12 +847,174 @@ function staleCheck() {
   vscode.window.showWarningMessage(msg, "Reload Window").then(b => { if (b) vscode.commands.executeCommand("workbench.action.reloadWindow"); });
   return true;
 }
-const VIEW_TYPE = "rebelBotSwarm";
-function show() {
+const VIEW_TYPE = "rebelBotSwarm", TODO_TYPE = "rebelBotSwarm.todo";
+
+// ---- 0.7.12 TO DO: the pane on the dashboard and the same list in its own tab. Read every 2 seconds by its own timer, so it goes on
+// when the rest of the dashboard has a fault. The list is only read; what the user types or presses goes to the leader as a request file.
+let todoPanel = null, todoTimer = null;
+const todoSent = new WeakMap();
+function todoNow() {
+  const c = cfg();
+  return core.todoState(c.todoFile, { privateMembers: c.privateMembers, requestsFolder: c.requestsFolder, leader: lastOpenName || c.leaderName, tool: todoTool() })
+    || { start: true, leader: lastOpenName || c.leaderName || "your leader", name: "", note: "", changed: 0, groups: [], count: 0, adds: [], orders: [], moves: "ask", checking: {}, done: [] };   // 0.8.0 no list yet: the pane says how to start one
+}
+/** 0.8.0 what a request file says of the list, so that a leader who has never seen it can keep it. */
+const todoList = () => ({ list: core.expandHome(String(cfg().todoFile || "").trim()), tool: todoTool() });
+/** 0.8.0 START A LIST: only on the user's click. Makes the file (never over one), saves the setting, and gives the leader one line about it. */
+async function todoStart() {
+  const def = path.join(os.homedir(), "Documents", "TO DO.md"), who = lastOpenName || cfg().leaderName || "Your leader";
+  const a = await vscode.window.showInformationMessage(`Start a to-do list in "${def}"? It is a plain Markdown file. ${who} keeps it, and gets one line about it in its agent file.`, { modal: true }, "Start it here", "Choose another place...");
+  let file = a === "Start it here" ? def : "";
+  if (a === "Choose another place...") {
+    const pick = await vscode.window.showSaveDialog({ title: "Where to keep the list. A list that is there already is used as it is.", saveLabel: "Use this file", defaultUri: vscode.Uri.file(def), filters: { Markdown: ["md"] } });
+    if (pick) file = pick.fsPath;
+  }
+  if (!file) return;
+  const r = core.todoStarter(file);
+  if (!r.ok) { log("To do start: " + r.msg); vscode.window.showWarningMessage(r.msg); return; }
+  try { await vscode.workspace.getConfiguration("rebelBotSwarm").update("todoFile", r.file, vscode.ConfigurationTarget.Global); }
+  catch (e) { vscode.window.showWarningMessage("The list is made, but the setting was not saved: " + ((e && e.message) || e)); return; }
+  const l = core.todoLeaderLine(path.join(core.agentsFolder(), (lastLeaderAgent || "swarm-leader") + ".md"), r.file, cfg().requestsFolder);
+  log(`To do start: ${r.msg} Leader file: ${l.msg}`);
+  vscode.window.showInformationMessage(r.msg + " " + l.msg);
+  todoPush(true);
+}
+function todoPush(force) {
+  const to = [panel, todoPanel].filter(p => p && p.visible);
+  if (!to.length) return;
+  let state = null;
+  try { state = todoNow(); } catch (e) { log("To do ERROR: " + ((e && e.stack) || e)); state = { name: "", note: "The list could not be read: " + String((e && e.message) || e), changed: 0, groups: [], count: 0, leader: leaderName(), adds: [], orders: [], moves: "ask", checking: {}, done: [] }; }
+  const sig = JSON.stringify(state);
+  for (const p of to) {
+    if (!force && todoSent.get(p) === sig) { p.webview.postMessage({ type: "todoBeat" }); continue; }
+    todoSent.set(p, sig); p.webview.postMessage({ type: "todo", state });
+  }
+}
+// ---- 0.7.13 THE PECKING ORDER. With the setting todoTool (the program that keeps the list, for example a Python script) a new order goes into the list
+// at once: "<tool> order <no> <no> ...". Every order goes through the tool, never through the panel, so there is one writer. The leader
+// hears once, 10 seconds after the last one. No tool, or the tool could not do it: the leader gets the order and puts it in.
+let todoQ = Promise.resolve();
+const todoTold = new Map();   // group -> { from, order, moved, t }: in the list already, the leader not told yet
+function todoTool() { const f = cfg().todoTool; try { return /\.(py|js)$/i.test(f) && path.isAbsolute(f) && fs.statSync(f).isFile() ? f : ""; } catch (e) { return ""; } }
+/** Runs the tool without a shell. Resolves to "" or to why it did not work. */
+function todoRun(tool, args) {
+  const bins = /\.js$/i.test(tool) ? ["node"] : process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
+  return new Promise(done => {
+    const go = k => execFile(bins[k], [tool, ...args], { cwd: path.dirname(tool), windowsHide: true, timeout: 90000 }, (e, so, se) => {
+      if (e && e.code === "ENOENT" && bins[k + 1]) return go(k + 1);
+      done(e ? String(se || so || e.message).trim().slice(0, 300) || "it did not run" : "");
+    });
+    go(0);
+  });
+}
+function todoTell(group) {
+  const r = todoTold.get(group); if (!r) return;
+  clearTimeout(r.t); todoTold.delete(group);
+  if (r.from.join() === r.order.join()) return;   // moved and moved back: nothing to say
+  try { const q = core.todoRequest({ type: "move", group, order: r.order, moved: r.moved, applied: true, ...todoList() }, cfg().requestsFolder, todoNow()); log("To do order told: " + (q.file || q.msg)); } catch (e) { log("To do order not told: " + ((e && e.message) || e)); }
+}
+function todoTellAll() { for (const g of [...todoTold.keys()]) todoTell(g); }
+async function todoMove(m) {
+  const s = todoNow(), o = core.todoOrder(m, s), tool = todoTool();
+  if (!o) return { ok: false, msg: "Not moved: those jobs are not on the list now." };
+  const now = () => { const g = todoNow().groups.find(x => x.name === o.group); return g ? g.jobs.map(j => j.no) : []; }, from = now();
+  let why = "no todoTool";
+  if (tool) {
+    why = await todoRun(tool, ["order", ...o.order]);
+    if (!why && now().filter(n => o.order.includes(n)).join() !== o.order.filter(n => now().includes(n)).join()) why = "the tool ran, and this list did not change: is it the tool of this list?";
+    if (!why) {
+      const r = todoTold.get(o.group) || { from, moved: [] }; clearTimeout(r.t);
+      r.order = now(); r.moved = [...r.moved.filter(n => !o.moved.includes(n)), ...o.moved]; r.t = setTimeout(() => todoTell(o.group), 10000); todoTold.set(o.group, r);
+      return { ok: true, msg: "", file: "in the list" };
+    }
+    log("To do order: the tool did not do it: " + why);
+  }
+  const r = core.todoRequest({ type: "move", ...o, applied: false, ...todoList() }, cfg().requestsFolder, todoNow());
+  return r.ok && tool ? { ...r, msg: `The list could not be changed just now. ${s.leader} gets your order and puts it in.` } : r;
+}
+function todoRestart() { clearInterval(todoTimer); todoTimer = panel || todoPanel ? setInterval(todoPush, 2000) : null; }
+/** The pane's own messages, from the dashboard or from its own tab. */
+function todoMessage(p, m) {
+  if (!m || typeof m !== "object") return;
+  if (m.type === "ready") todoPush(true);
+  else if (m.type === "todoShow") todoShow();
+  else if (m.type === "todoStart") todoStart().catch(e => log("To do start ERROR: " + ((e && e.stack) || e)));
+  else if (m.type === "todoAdd" || m.type === "todoDone" || m.type === "todoReply") {
+    let r;
+    try { r = core.todoRequest(m.type === "todoAdd" ? { type: "add", text: m.text, ...todoList() } : { type: m.type === "todoDone" ? "done" : "reply", no: m.no, title: m.title, note: m.note, ...todoList() }, cfg().requestsFolder, todoNow()); } catch (e) { r = { ok: false, msg: "Not sent: " + String((e && e.message) || e) }; }
+    log(`To do ${m.type === "todoAdd" ? "add" : (m.type === "todoDone" ? "done " : "reply ") + String(m.no || "").slice(0, 8)}: ${r.ok ? r.file || r.msg : r.msg}`);
+    let state; try { state = todoNow(); } catch (e) { /* the next reading */ }
+    p.webview.postMessage({ type: "todoResult", cid: String(m.cid || ""), ok: r.ok, msg: r.msg, state });
+    todoPush(true);
+  } else if (m.type === "todoMove") {   // one after the other, so a second order never overtakes the first
+    todoQ = todoQ.then(() => todoMove(m)).catch(e => ({ ok: false, msg: "Not moved: " + String((e && e.message) || e) })).then(r => {
+      log(`To do order: ${r.file || r.msg}`);
+      let state; try { state = todoNow(); } catch (e) { /* the next reading */ }
+      try { p.webview.postMessage({ type: "todoResult", cid: String(m.cid || ""), ok: r.ok, msg: r.msg, state }); } catch (e) { /* the tab is closed */ }
+      todoPush(true);
+    });
+  } else if (m.type === "todoOpen") todoOpen(String(m.path || "")).catch(e => { log("To do open ERROR: " + ((e && e.message) || e)); });
+}
+/** Opens a path that is in the list now (the page cannot send one of its own). Only documents open; anything that could run is shown in its folder. */
+async function todoOpen(want) {
+  const s = todoNow(), on = s && s.groups.some(g => g.jobs.some(j => [...j.titleBits, ...j.sayBits].some(b => b.path === want))), kind = on ? core.todoPathKind(want) : "";
+  if (!kind) { vscode.window.showWarningMessage(on ? `Not opened: ${want} is not there now.` : "Not opened: that path is not on the list now."); return ""; }
+  const uri = vscode.Uri.file(want);
+  if (kind === "reveal") await vscode.commands.executeCommand("revealFileInOS", uri);
+  else if (/\.(md|txt|json|log)$/i.test(want) && kind === "open") await vscode.window.showTextDocument(uri, { preview: true, viewColumn: vscode.ViewColumn.Beside });
+  else await vscode.env.openExternal(uri);
+  return kind;
+}
+function todoShow(column) {
+  if (!cfg().todoFile) {
+    vscode.window.showInformationMessage("No to-do list yet. Start one, or put the path of a Markdown list of yours in the setting rebelBotSwarm.todoFile.", "Start a list...", "Open the setting").then(b => { if (b === "Start a list...") return todoStart(); if (b) vscode.commands.executeCommand("workbench.action.openSettings", "rebelBotSwarm.todoFile"); });
+    return;
+  }
+  if (todoPanel && !column) { todoPanel.reveal(); return; }
+  wireTodo(vscode.window.createWebviewPanel(TODO_TYPE, "To do", { viewColumn: column || vscode.ViewColumn.Beside, preserveFocus: !!column }, { enableScripts: true, enableCommandUris: [AGAIN], localResourceRoots: [] }));
+}
+function wireTodo(p) {
+  todoPanel = p;
+  p.iconPath = vscode.Uri.file(path.join(__dirname, "media", "icon.png"));
+  p.webview.options = { enableScripts: true, enableCommandUris: [AGAIN], localResourceRoots: [] };
+  p.webview.onDidReceiveMessage(m => todoMessage(p, m));
+  p.onDidChangeViewState(() => { if (p.visible) todoPush(true); });
+  p.onDidDispose(() => { if (todoPanel === p) todoPanel = null; todoRestart(); });
+  p.webview.html = html(p.webview, "todo.html");
+  todoRestart();
+}
+
+// ---- 0.7.12 A TAB THAT STOPPED. When VS Code restarts its extensions (it does so by itself after an extension updates), a dashboard tab
+// that is open can stay on the screen with nothing behind it: the old picture, dead buttons. mend() finds such a tab and puts a new one
+// in its place. The page also notices by itself and offers "Start it again" (the command below, which works without the old tab).
+const AGAIN = "rebelBotSwarm.startAgain";
+const tabType = t => { const v = t && t.input && t.input.viewType; return typeof v === "string" ? v.replace(/^mainThreadWebview-/, "") : ""; };
+const ourTabs = type => ((vscode.window.tabGroups && vscode.window.tabGroups.all) || []).flatMap(g => g.tabs.map(t => ({ t, column: g.viewColumn }))).filter(x => tabType(x.t) === type);
+async function reopen(type, tab, column) {
+  log(`${type === TODO_TYPE ? "To do" : "Dashboard"} tab started again in column ${column}.`);
+  if (type === TODO_TYPE) { const old = todoPanel; todoPanel = null; todoShow(column); if (old) old.dispose(); }
+  else { const old = panel; if (old) old.dispose(); panel = null; show(column); }
+  try { await vscode.window.tabGroups.close(tab, true); } catch (e) { /* the old panel took its tab with it */ }
+}
+let mendT = null;
+function mendSoon() { clearTimeout(mendT); mendT = setTimeout(() => mend().catch(e => log("Mend ERROR: " + ((e && e.stack) || e))), 4000); }
+async function mend() {
+  for (const [type, has] of [[VIEW_TYPE, () => panel], [TODO_TYPE, () => todoPanel]]) {
+    if (has()) continue;
+    const x = ourTabs(type).find(y => y.t.isActive);   // a tab that is behind another is given back by VS Code when it is shown
+    if (x) await reopen(type, x.t, x.column);
+  }
+}
+async function startAgain() {
+  let n = 0;
+  for (const type of [VIEW_TYPE, TODO_TYPE]) for (const x of ourTabs(type).filter(y => y.t.isActive)) { await reopen(type, x.t, x.column); n++; }
+  if (!n) show();
+}
+function show(column) {
   staleCheck();
   if (panel) { panel.reveal(); return; }
-  wirePanel(vscode.window.createWebviewPanel(VIEW_TYPE, "Rebel Bot Swarm", vscode.ViewColumn.Active,
-    { enableScripts: true, retainContextWhenHidden: false, localResourceRoots: roots(cfg()) }));
+  wirePanel(vscode.window.createWebviewPanel(VIEW_TYPE, "Rebel Bot Swarm", typeof column === "number" ? { viewColumn: column, preserveFocus: true } : vscode.ViewColumn.Active,
+    { enableScripts: true, enableCommandUris: [AGAIN], retainContextWhenHidden: false, localResourceRoots: roots(cfg()) }));
 }
 
 /** 0.7.7 One wiring for a new panel (Show) and a panel VS Code restores after a restart (the serializer). Before 0.7.7 a
@@ -859,12 +1022,12 @@ function show() {
 function wirePanel(p) {
   panel = p;
   panel.iconPath = vscode.Uri.file(path.join(__dirname, "media", "icon.png"));
-  panel.webview.options = { enableScripts: true, localResourceRoots: roots(cfg()) };
+  panel.webview.options = { enableScripts: true, enableCommandUris: [AGAIN], localResourceRoots: roots(cfg()) };
   panel.webview.html = html(panel.webview);
-  panel.webview.onDidReceiveMessage(onMessage);
+  panel.webview.onDidReceiveMessage(m => { onMessage(m); todoMessage(p, m); });
   panel.onDidChangeViewState(() => { if (panel && panel.visible) push(); });
-  panel.onDidDispose(() => { if (panel !== p) return; clearInterval(timer); timer = null; panel = null; attach = null; sidePush(); });
-  restart();
+  panel.onDidDispose(() => { if (panel !== p) return; clearInterval(timer); timer = null; panel = null; attach = null; sidePush(); todoRestart(); });
+  restart(); todoRestart();
 }
 
 /** 0.7.7 VS Code calls this for each Rebel Bot Swarm tab it restores. One dashboard only: a second restored tab is closed. */
@@ -880,6 +1043,13 @@ const serializer = {
       try { p.dispose(); } catch (_) { /* already closed */ }
       show();
     }
+  }
+};
+
+const todoSerializer = {
+  async deserializeWebviewPanel(p) {
+    try { if (todoPanel && todoPanel !== p) { p.dispose(); return; } wireTodo(p); log("To do tab restored after a restart."); }
+    catch (e) { log("To do restore ERROR: " + ((e && e.stack) || e)); if (todoPanel === p) todoPanel = null; try { p.dispose(); } catch (_) { /* closed */ } }
   }
 };
 
@@ -1026,10 +1196,12 @@ function activate(context) {
   bar.tooltip = "Rebel Bot Swarm: open or close the dashboard (it reads only while open)";
   bar.command = "rebelBotSwarm.toggle";
   bar.show();
-  context.subscriptions.push(bar, vscode.commands.registerCommand("rebelBotSwarm.show", show),
+  context.subscriptions.push(bar, vscode.commands.registerCommand("rebelBotSwarm.show", () => show()),
+    vscode.commands.registerCommand("rebelBotSwarm.todo", () => todoShow()),
+    vscode.commands.registerCommand(AGAIN, startAgain),
     vscode.commands.registerCommand("rebelBotSwarm.toggle", toggle),
     vscode.window.registerWebviewViewProvider("rebelBotSwarm.side", sideProvider),
-    vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, serializer),   // 0.7.7 a restored tab gets its buttons back
+    vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, serializer), vscode.window.registerWebviewPanelSerializer(TODO_TYPE, todoSerializer),   // 0.7.7 a restored tab gets its buttons back
     vscode.commands.registerCommand("rebelBotSwarm.openRequests", openRequests),
     vscode.commands.registerCommand("rebelBotSwarm.saveTeam", saveTeam),
     vscode.commands.registerCommand("rebelBotSwarm.spark", openLeader),
@@ -1043,17 +1215,19 @@ function activate(context) {
     vscode.commands.registerCommand("rebelBotSwarm.connectWiki", wikiChange),
     vscode.workspace.onDidChangeConfiguration(e => {
       if (!e.affectsConfiguration("rebelBotSwarm")) return;
-      sidePush();
+      sidePush(); todoPush(true);
       if (!panel) return;
       // 0.5.1: reload the page only when the folders it may read change; any other setting (leader name, teams...) just
       // refreshes the state, so an open pop-out and its "Saved" message are not wiped (the pop-out vanished on Save)
       if (["avatarsFolder", "membersFile", "requestsFolder"].some(k => e.affectsConfiguration("rebelBotSwarm." + k))) {
-        panel.webview.options = { enableScripts: true, localResourceRoots: roots(cfg()) };
+        panel.webview.options = { enableScripts: true, enableCommandUris: [AGAIN], localResourceRoots: roots(cfg()) };
         panel.webview.html = html(panel.webview);
       } else push();
       restart();
     }),
-    { dispose() { clearInterval(timer); clearInterval(sideTimer); if (panel) panel.dispose(); } });
+    { dispose() { todoTellAll(); clearInterval(timer); clearInterval(sideTimer); clearInterval(todoTimer); clearTimeout(mendT); if (panel) panel.dispose(); if (todoPanel) todoPanel.dispose(); } });
+  if (vscode.window.tabGroups && vscode.window.tabGroups.onDidChangeTabs) context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(mendSoon));
+  mendSoon();
   storageTip(context).catch(() => { /* tip only */ });
   ensureLeaderOnce().catch(e => log("Swarm Leader first run failed: " + ((e && e.stack) || e)));
   refreshSkills();
@@ -1073,6 +1247,6 @@ function refreshSkills() {
   } catch (e) { log("Skills refresh failed: " + ((e && e.stack) || e)); }
 }
 
-function deactivate() { clearInterval(timer); clearInterval(sideTimer); }
+function deactivate() { todoTellAll(); clearInterval(timer); clearInterval(sideTimer); clearInterval(todoTimer); clearTimeout(mendT); }
 
 module.exports = { activate, deactivate };

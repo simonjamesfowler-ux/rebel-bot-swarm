@@ -166,7 +166,7 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
    alone: working is a soft green glow behind the picture (and the word), the leader is the LEAD badge. */
 .avw{position:relative;flex:none;display:block;line-height:0;isolation:isolate}.avw .sr{position:absolute;inset:-14.3%;width:128.6%;height:128.6%;pointer-events:none}
 .avw.wk::before,.avw.wt::before{content:"";position:absolute;inset:-6%;border-radius:50%;z-index:-1;box-shadow:0 0 6px 5px color-mix(in srgb,var(--work) 60%,transparent)}.avw.wt::before{box-shadow:0 0 6px 5px color-mix(in srgb,var(--wait) 60%,transparent)}
-.grid.net .avw{z-index:2}.ww .avw{margin:6px 8px 6px 6px}#cards.grid:not(.net) .avw{margin:3px}
+.grid.net .avw{z-index:2}.ww .avw{margin:6px 8px 6px 6px}#cards.grid:not(.net) .avw{margin:2.2px}
 .newm{position:absolute;z-index:2;top:-5px;left:calc(100% - 5px);background:var(--stage);color:var(--card);font:700 9px/12px "Segoe UI",system-ui,sans-serif;padding:0 4px;border-radius:6px}
 .stbox{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0}.stbox .st1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.stbox .st1 b{font-size:16px}
 .stbox .st2{display:flex;gap:12px;align-items:center;margin:6px 0}.stbox .st2 svg{flex:none}.stbox .nd{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:4px 0 0}.stbox .nb{grid-column:1/-1;height:5px;border:1px solid var(--stage);border-radius:3px;overflow:hidden}.stbox .nb i{display:block;height:100%;background:var(--stage)}.stbox .old{color:var(--wait);font-weight:700}
@@ -179,15 +179,35 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
 .mk-card h4 .spec{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap}   /* 0.7.3 Recruit speciality, small and quiet */   /* 0.7.3 Fit: the whole drawing scaled from its top left corner */
 #cards.grid.net.arr .card{cursor:grab;touch-action:none}#cards.grid.net.arr .card.drag{cursor:grabbing;z-index:5}
 /* 0.7.2 member cards at 80% (card view only; the hover card and Network view keep their sizes); text held at a 10px floor */
-#cards.grid:not(.net){grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px}
-#cards.grid:not(.net) .card{padding:5px;gap:5px;border-radius:6px}#cards.grid:not(.net) .card.tm{padding-left:7px;box-shadow:inset 3px 0 0 var(--tc)}#cards.grid:not(.net) .card.lead{padding-left:6px;box-shadow:inset 3px 0 0 var(--lead)}
-#cards.grid:not(.net) .card svg.av{flex:0 0 32px;width:32px;height:32px}
+#cards.grid:not(.net){grid-template-columns:repeat(auto-fill,minmax(109px,1fr));gap:4.5px}
+#cards.grid:not(.net) .card{padding:3.5px;gap:3.5px;border-radius:6px}#cards.grid:not(.net) .card.tm{padding-left:5.5px;box-shadow:inset 3px 0 0 var(--tc)}#cards.grid:not(.net) .card.lead{padding-left:4.5px;box-shadow:inset 3px 0 0 var(--lead)}
+#cards.grid:not(.net) .card svg.av{flex:0 0 28.8px;width:28.8px;height:28.8px}
 #cards.grid:not(.net) .card>div{font-size:10px;line-height:1.2}#cards.grid:not(.net) .card .name{font-size:10px;line-height:1.2}#cards.grid:not(.net) .card .status,#cards.grid:not(.net) .card .tag,#cards.grid:not(.net) .card .hint{font-size:10px;line-height:1.2}#cards.grid:not(.net) .card .tag{padding:0 4px;border-radius:6px;margin:1px 2px 0 0}#cards.grid:not(.net) .card .plus1{font-size:10px;padding:0 5px}
 .usage{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:5px 14px 0;font-size:11px;line-height:18px;overflow-x:visible;white-space:nowrap}
 .usage .ubar{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.usage .ut{display:inline-block;width:64px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}.usage .ut i{display:block;height:100%;border-radius:3px;background:var(--uc)}
 .usage .ubar.g{--uc:var(--work)}.usage .ubar.a{--uc:var(--wait)}.usage .ubar.r{--uc:#e5484d}.usage .ubar.n{--uc:transparent}.usage .uv{font-weight:700;color:var(--uc)}.usage .ubar.n .uv{color:var(--muted);font-weight:400}.usage .ur,.usage .uage{color:var(--muted)}
 .usage .uroute{flex:0 0 auto;padding:0 7px;border:1px solid var(--line);border-radius:9px}.usage .ubar.stale .ut,.usage .ubar.stale .uv{opacity:.6}.usage .umsg{color:var(--muted)}.usage button.uroute,.usage button.uref{font:inherit;color:inherit;background:none;cursor:pointer}.usage button.uref{flex:0 0 auto;border:1px solid var(--line);border-radius:9px;padding:0 7px}.usage button.uroute:hover,.usage button.uref:hover{border-color:var(--work)}.usage .uchk{flex:0 0 auto;color:var(--muted)}.usage button.uask{flex:0 0 auto;font:inherit;background:none;border:0;padding:0 2px;color:var(--wait);text-decoration:underline;cursor:pointer}.usage .uasked{flex:0 1 auto;min-width:0;white-space:normal;color:var(--wait)}@media (max-width:760px){.usage{flex-wrap:wrap;overflow-x:visible;padding:5px 12px 0}}
 .card .tag.mdl{border:1px solid var(--line);text-transform:lowercase}.tok24{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.tok24 .r24{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 5em minmax(0,11em);gap:6px;padding:1px 0}.tok24 .r24 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 0.7.13 cards 10% smaller (user request, 24 Dec 2026), no text under 10px. The places are still worked out with the
+   full-size cards (class fs, only while it measures): every card stays where it was, and Fit cannot draw them back up to the old size. */
+#cards.grid.net:not(.fs) .card{min-width:43px;max-width:90px;padding:1.8px;gap:.9px}#cards.grid.net:not(.fs) .card>div{max-width:86.4px}#cards.grid.net:not(.fs) .card .name{max-width:86.4px;font-size:10.8px}
+#cards.grid.net:not(.fs) .card svg.av{flex:0 0 25.2px;width:25.2px;height:25.2px}#cards.grid.net.tight:not(.fs) .card{max-width:75px}#cards.grid.net.tight:not(.fs) .card>div,#cards.grid.net.tight:not(.fs) .card .name{max-width:71.4px}
+#cards.grid.net:not(.fs) .card .status{font-size:10px;line-height:1.13}#cards .card .newm{font-size:10px;line-height:11px;padding:0 3px}
+#cards.grid:not(.net) .card .name,#cards.grid:not(.net) .card .status{letter-spacing:-.2px}
+#cards.grid:not(.net) .card .name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#cards.grid:not(.net) .card .tag.tlead{white-space:nowrap;padding:0 3px;letter-spacing:0}
+#cards.grid:not(.net) .card .newm{left:-5px;top:-8px}
+/* 0.7.13 the "+1 lesson" label lies on top, clear of the picture (user request, 24 Dec 2026). Network: placeTips() finds it a free spot. */
+#cards .card .plus1{z-index:4;font-size:10px;line-height:13px;padding:0 5px;white-space:nowrap}#cards .card:has(.plus1){z-index:3}#cards.grid:not(.net) .card .plus1{top:-8px;right:5px}
+/*TODO.CSS*/
+/* 0.7.13 every box folds away: press its heading */
+.fold{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:24px;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.fold::before{content:"";flex:none;width:6px;height:6px;margin:-3px 2px 0 1px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .2s ease}
+.fold[aria-expanded=false]::before{transform:rotate(-45deg);margin-top:0}
+.fold:hover{color:var(--ink)}.fold:focus-visible{outline:2px solid var(--vscode-focusBorder,var(--accent));outline-offset:2px;border-radius:4px}
+.fold-n{font-weight:400;color:var(--muted);margin-left:8px}.fold-n[hidden]{display:none}
+main .panel.shut{padding-bottom:8px}main .panel.shut>h2{margin-bottom:0!important}
+main .panel.shut>:not(h2),main .panel.shut>h2>:not(.fold):not(.fold-n):not(.td-n){display:none!important}
+@media (prefers-reduced-motion:reduce){.fold::before{transition:none}}
 </style></head><body>
 <header><h1>Rebel Bot Swarm</h1><span class="viewchip" id="viewchip" hidden></span><button id="startchip" type="button" aria-expanded="false" aria-controls="welcome">Start here &#9662;</button><span class="slot" id="slot" hidden></span><span class="muted" id="upd"></span><span class="hgrp" role="group" aria-label="Team actions"><button id="sparkbtn" class="main" type="button" title="Show your team leader's chat if it is running. If not, open a new one beside the dashboard">OPEN</button><button id="newchat" class="sec" type="button" title="New chat: always open a new chat with your team leader" aria-label="New chat"><span class="lg">New chat</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M2 3h12v8.5H7L4 14v-2.5H2zM8 5v4.5M5.75 7.25h4.5"/></svg></span></button><button id="tokbtn" class="sec" type="button" title="Token use today, per member and for the team" aria-expanded="false" aria-controls="tokpop" aria-label="Tokens"><span class="lg">Tokens</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M3 13.5V8.5M8 13.5V3M13 13.5V6.5"/></svg></span></button><button id="savebtn" class="sec" type="button" title="Save team: your members, pictures, brains and settings in one .zip file" aria-label="Save team"><span class="lg">Save team...</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg></span></button><button id="restbtn" class="sec" type="button" title="Restore team: from a Save team .zip file or folder" aria-label="Restore team"><span class="lg">Restore team...</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6M2.5 13.5h11"/></svg></span></button><button id="newteambtn" class="sec" type="button" title="Create team: a new named team inside your swarm, with its members and its leader" aria-label="Create team"><span class="lg">Create team...</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="5" cy="6" r="2"/><circle cx="10" cy="6" r="2"/><path d="M1.5 13c0-2 1.6-3.4 3.5-3.4S8.5 11 8.5 13M7.5 13c0-2 1.2-3.4 3-3.4s3 1.4 3 3.4"/></svg></span></button><button id="teambtn" class="sec" type="button" title="Choose which team this window shows" hidden>Team: Whole swarm &#9662;</button><button id="recbtn" class="sec add" type="button" title="Recruit: commission a pre-trained team member" aria-label="Recruit"><span class="lg">+ Recruit</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 13.5c0-2.6 2-4.2 4.5-4.2s4.5 1.6 4.5 4.2M12.5 3.5l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z"/></svg></span></button><button id="addbtn" class="sec add" type="button" title="Add team member: a new member card" aria-label="Add team member"><span class="lg">+ Add team member</span><span class="sm ic" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13.5c0-2.6 2-4.2 4.5-4.2s4.5 1.6 4.5 4.2M13 5.5v5M10.5 8h5"/></svg></span></button></span><div id="toast" class="toast" role="status" aria-live="polite" hidden></div><div id="hov" class="hov" role="tooltip" hidden></div><section class="tokpop" id="tokpop" hidden aria-label="Token use today"><div class="tokhead"><b>Tokens today</b><span class="muted" id="toksince"></span></div><div id="toktotal" class="toktotal"></div><div id="tokrows" class="tokrows"></div><div id="toklim" class="toklim" hidden></div><div id="toksug" class="toksug" hidden></div><div id="tok24" class="tok24" hidden></div><p class="muted toknote">From the usage Claude Code records in each chat's transcript: the member's open chat and its helpers, since midnight. Includes cache reads, which cost much less than new input. The tag is the model used most; hover a row for the split by model and the effort level.</p></section><section class="welcome" id="welcome" hidden aria-label="Start here"><h2>Start here</h2><label for="leadname"><b>Your team leader</b> (your Swarm Leader is ready on first run; rename it here if you like)</label><div class="lrow"><input id="leadname" maxlength="40" placeholder="Coordinator"><button id="leadsave" type="button">Save</button><span id="leadmsg" class="muted" aria-live="polite"></span></div><div class="wikibox" id="wikibox" role="group" aria-labelledby="wikihead"><b id="wikihead">Your wiki or notes</b> <span class="muted">(optional)</span><div id="wikistate" class="wikistate"></div><div class="row" id="wikibtns"></div><div id="wikimsg" class="muted" aria-live="polite"></div></div><ol><li><b>Open and close the dashboard</b>: click <b>Swarm</b> in the status bar (bottom left), the <b>Rebel Bot Swarm</b> icon in the activity bar (left edge), or press <b>Ctrl+Alt+S</b>. You are here now.</li><li><b>Press OPEN</b> (it shows your leader's name) to talk to your leader in its own chat. Say what you want done; it routes the job to the right member.</li><li><b>+ Recruit</b> adds a pre-trained member; hover a card for its model, skill and brain; <b>Tokens</b> shows use, limits and suggestions.</li><li><b>Close chat tabs when the job is handed over</b>: the dashboard keeps watching your team.</li><li><b>Save team</b> to keep your pictures, names and settings safe (also before you uninstall).</li></ol><div class="row"><button id="wspark" class="main" type="button">OPEN</button><button id="wsave" type="button">Save team...</button><button id="wdone" type="button">Got it, hide this</button></div></section></header>
 
@@ -201,6 +221,7 @@ header.hx #sparkbtn{min-height:22px;height:auto;line-height:1.2;padding:3px 7px}
   <section class="panel"><h2>Waiting for you</h2><ul class="wait" id="wait"></ul></section>
  </div>
  <aside aria-label="Working window">
+  <section class="panel" id="todo" aria-label="To do" hidden></section>
   <section class="panel"><h2>Working now</h2><div class="ww" id="wnow"></div></section>
   <section class="panel"><h2>Progress</h2><div class="ww" id="steps"></div></section>
   <section class="panel"><h2>Messages between members</h2><div class="feed" id="feed"></div></section>
@@ -488,6 +509,28 @@ function ringed(m){const s=stageOf(m);return `<span class="avw${m.status==="work
 let last={};
 // Data comes from the VS Code extension by postMessage only. No network.
 const VS=typeof acquireVsCodeApi==="function"?acquireVsCodeApi():null;
+/*TODO.JS*/
+// 0.7.12 the To do pane; and the page notices when the extension has stopped sending (a "state" message comes at every refresh)
+if(typeof todoPane==="function"){const pane=todoPane(document.getElementById("todo"),VS,false),fed=stopWatch(()=>Math.max(30,3*((last&&last.refresh)||5)));
+ window.addEventListener("message",e=>{const d=e.data||{};if(d.type==="state"){fed();pane.team(d.state&&d.state.members)}else if(d.type==="todo")pane.state(d.state);else if(d.type==="todoResult")pane.result(d)})}
+// 0.7.13 FOLD: a press on a box's heading folds it away or opens it. What is folded is remembered (this PC only), and a folded
+// box still says how many things are in it, so nothing that waits for you can hide.
+const FOLD={shut:new Set(),ctl:new Map()};try{FOLD.shut=new Set(JSON.parse(localStorage.getItem("rbs.shut")||"[]"))}catch(e){}
+function foldSet(sec,shut,quiet){const f=FOLD.ctl.get(sec);if(!f||sec.classList.contains("shut")===shut)return;
+ const still=quiet||matchMedia("(prefers-reduced-motion:reduce)").matches,h0=sec.offsetHeight;sec.getAnimations().forEach(a=>{if(a.id==="fold")a.cancel()});
+ sec.classList.toggle("shut",shut);f.btn.setAttribute("aria-expanded",String(!shut));f.btn.title=shut?"Open this box":"Fold this box away";f.count();
+ if(!shut&&sec.contains(teamwrap)&&last.members){links._h="";layoutNet();drawLinks()}
+ const h1=sec.offsetHeight;
+ if(!still&&h0!==h1){sec.style.overflow="hidden";const a=sec.animate([{height:h0+"px"},{height:h1+"px"}],{duration:200,easing:"ease",id:"fold"});a.onfinish=a.oncancel=()=>{sec.style.overflow=""}}
+ if(!quiet){if(shut)FOLD.shut.add(f.key);else FOLD.shut.delete(f.key);try{localStorage.setItem("rbs.shut",JSON.stringify([...FOLD.shut]))}catch(e){}}}
+for(const sec of document.querySelectorAll("main .panel")){const h=sec.querySelector(":scope>h2");if(!h)continue;
+ const t=[...h.childNodes].find(x=>x.textContent.trim());if(!t)continue;const name=t.textContent.trim(),btn=document.createElement("button"),n=document.createElement("span");
+ btn.type="button";btn.className="fold";btn.textContent=name;btn.title="Fold this box away";btn.setAttribute("aria-expanded","true");n.className="fold-n";n.hidden=true;t.replaceWith(btn);btn.after(n);
+ const body=sec.querySelector("#cards,#wait,#wnow,#steps,#feed,#blog"),key=sec.id||(body&&body.id)||name;
+ const count=()=>{if(!body||h.querySelector(".td-n"))return;const k=body.id==="cards"?body.querySelectorAll(".card").length:body.querySelectorAll(":scope>li,:scope>.row:not(.muted),:scope>.msg").length;n.textContent=String(k);n.hidden=!sec.classList.contains("shut")};
+ FOLD.ctl.set(sec,{btn,key,count});if(body)new MutationObserver(count).observe(body,{childList:true});
+ btn.addEventListener("click",()=>foldSet(sec,!sec.classList.contains("shut")));
+ if(FOLD.shut.has(key))foldSet(sec,true,true)}
 // 0.7.8 Read usage now: the refresh button or the routing line asks the extension to read the usage file at once
 {const ue=document.getElementById("usage");if(ue)ue.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#uask");if(a){a.disabled=true;if(VS)VS.postMessage({type:"usageAsk"});return}const b=e.target.closest&&e.target.closest("#uref,#uroute");if(!b)return;b.disabled=true;if(VS)VS.postMessage({type:"usageRefresh"})})}
 const CLOSED_HINT="Closed: reopen this session to send it work";
@@ -594,7 +637,7 @@ let decT=0;function decideMsg(ok,t){let p=document.getElementById("decmsg");if(!
 feed.addEventListener("click",e=>{const b=e.target.closest("button.gitdec");if(!b||b.disabled)return;if(!VS){toast("Decide: no VS Code link in this page.",true);return}const f=(last.feed||[])[+b.dataset.k];if(!f||!f.decide){toast("Decide: this note is not in the page now. Wait for the next refresh.",true);return}b.disabled=true;b.textContent="Sending...";VS.postMessage({type:"gitDecide",k:+b.dataset.k,from:f.from,text:f.text})});
 function decideDone(ok,t){clearTimeout(decT);decT=0;decideMsg(ok,t)}
 wait.addEventListener("click",e=>{const b=e.target.closest("button.decide");if(!b)return;if(!VS){decideMsg(false,"Decide: no VS Code link in this page.");return}const k=+b.dataset.k,item=(last.waiting||[])[k];if(typeof item!=="string"){decideMsg(false,"Decide: this item is not in the page now. Wait for the next refresh.");return}decideMsg(true,"Decide: sending...");clearTimeout(decT);decT=setTimeout(()=>decideMsg(false,"Decide: no answer from the extension. Its code may be older than this page: run 'Developer: Reload Window'."),4000);VS.postMessage({type:"decide",k,item})});
-function goTile(el){const id=el&&el.dataset.go,tg=id&&document.getElementById(id);if(!tg)return;const sec=tg.closest("section")||tg;
+function goTile(el){const id=el&&el.dataset.go,tg=id&&document.getElementById(id);if(!tg)return;const sec=tg.closest("section")||tg;if(sec.classList.contains("shut"))foldSet(sec,false);
  const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;sec.scrollIntoView({behavior:rm?"auto":"smooth",block:"start"});sec.classList.remove("flash");void sec.offsetWidth;sec.classList.add("flash");setTimeout(()=>sec.classList.remove("flash"),1400)}
 stats.addEventListener("click",e=>goTile(e.target.closest(".tile")));
 stats.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("tile")){e.preventDefault();goTile(e.target)}});
@@ -794,7 +837,17 @@ function layoutRun(){for(let k=0;k<12;k++){placeNet(k*.2);applySaved();placeUnsa
 // Arrange are fractions of the area, so they keep their order. The hover card is outside, so it keeps its size. Positions stay in full-size units: anything reading a screen rect divides by netS.
 let netS=1,fitAvail=0,fitTight=false,fitOn=false,fitKey="",fitLast=1;try{fitOn=localStorage.getItem("rbs.fit")==="1"}catch(e){}
 function fitClear(){netS=1;fitTight=false;teamwrap.classList.remove("fit");teamwrap.style.width=teamwrap.style.transform=teamwrap.style.marginLeft=teamwrap.style.marginBottom=""}
-function layoutNet(){netCtl();if(dragC)return;fitClear();
+function layoutNet(){if(netview.checked)cards.classList.add("fs");try{layoutFit()}finally{cards.classList.remove("fs")}placeTips()}
+// Each label goes just above its picture; where that is taken or outside, just below the name and time, then to a side. Taken = a picture
+// with its ring, a name, a time or a mark of any card, or a label that has its place already.
+function placeTips(){const tips=[...cards.querySelectorAll(".card .plus1")];if(!tips.length)return;for(const t of tips)t.style.cssText="";if(!netview.checked)return;
+ const B=cards.getBoundingClientRect(),R=e=>e.getBoundingClientRect(),box=[...cards.querySelectorAll(".card .avw .sr,.card svg.av,.card .name,.card .status,.card .newm,.card .tag.lead")].map(R).filter(r=>r.width).map(r=>[r.left,r.top,r.right,r.bottom]),u=netS;
+ for(const t of tips){const c=t.closest(".card"),K=R(c),P=R(c.querySelector(".avw .sr")||c.querySelector("svg.av")),r=R(t),w=r.width,h=r.height,m=(P.left+P.right)/2,y=(P.top+P.bottom-h)/2,g=2*u,lo=Math.max(...[...c.querySelectorAll(".name,.status,.tag.lead")].map(e=>R(e).bottom),P.bottom);
+  let best=null;for(const [x,q] of [[m-w/2,P.top-h-g],[m-w/2,lo+g],[P.right+g,y],[P.left-w-g,y],[B.left+g,P.top-h-g],[B.right-w-g,P.top-h-g],[B.left+g,lo+g],[B.right-w-g,lo+g]]){
+   if(Math.abs(x+w/2-m)>K.width/2+w)continue;const out=Math.max(0,B.left-x)+Math.max(0,x+w-B.right)+Math.max(0,B.top-q)+Math.max(0,q+h-B.bottom),hit=box.reduce((a,o)=>a+Math.max(0,Math.min(o[2],x+w)-Math.max(o[0],x))*Math.max(0,Math.min(o[3],q+h)-Math.max(o[1],q)),0)+out*h*3;
+   if(!best||hit<best.hit-.5)best={x,q,hit};if(best.hit<.5)break}
+  t.style.right="auto";t.style.left=((best.x-K.left)/u-c.clientLeft).toFixed(1)+"px";t.style.top=((best.q-K.top)/u-c.clientTop).toFixed(1)+"px";box.push([best.x,best.q,best.x+w,best.q+h])}}
+function layoutFit(){netCtl();if(dragC)return;fitClear();
  if(!fitOn||!netview.checked){layoutRun();return}
  const W=teamwrap.clientWidth,top=teamwrap.getBoundingClientRect().top+window.scrollY;fitAvail=Math.max(120,window.innerHeight-top-22);   // the same bottom margin as the normal layout
  const key=[W,fitAvail,[...cards.querySelectorAll(".card")].map(c=>c.dataset.id+":"+c.offsetWidth+"x"+c.offsetHeight).join(","),JSON.stringify(savedPos())].join("|");
@@ -820,7 +873,7 @@ function arrSet(on){arrOn=on;arrbtn.setAttribute("aria-pressed",on?"true":"false
 function applySaved(){const on=netview.checked,p=savedPos(),W=cards.clientWidth,H=cards.clientHeight;
  for(const c of cards.querySelectorAll(".card")){const v=on&&p[c.dataset.id];const ok=Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==="number"&&x>=0&&x<=1);
   c.classList.toggle("pinned",!!ok);if(ok){const hw=c.offsetWidth/2+4,hh=c.offsetHeight/2+4;c.style.left=cl(v[0]*W,hw,Math.max(hw,W-hw))+"px";c.style.top=cl(v[1]*H,hh,Math.max(hh,H-hh))+"px"}}}
-function arrPlace(c,x,y){const W=cards.clientWidth,H=cards.clientHeight,hw=c.offsetWidth/2+4,hh=c.offsetHeight/2+4;   // +4: the same edge margin relaxNet keeps, so a saved place does not shift
+function arrPlace(c,x,y){cards.classList.add("fs");const W=cards.clientWidth,H=cards.clientHeight,hw=c.offsetWidth/2+4,hh=c.offsetHeight/2+4;cards.classList.remove("fs");   // +4: the same edge margin relaxNet keeps, so a saved place does not shift
  c.style.left=cl(Math.round(x/SNAP)*SNAP,hw,Math.max(hw,W-hw))+"px";c.style.top=cl(Math.round(y/SNAP)*SNAP,hh,Math.max(hh,H-hh))+"px";links._h="";drawLinks()}
 function arrSave(){const W=cards.clientWidth||1,H=cards.clientHeight||1,pos={};
  for(const c of cards.querySelectorAll(".card"))if(c.dataset.id)pos[c.dataset.id]=[+(parseFloat(c.style.left)/W).toFixed(4),+(parseFloat(c.style.top)/H).toFixed(4)].map(x=>cl(x,0,1));
@@ -835,7 +888,7 @@ cards.addEventListener("pointerdown",e=>{if(!arrOn||!netview.checked||e.button>0
  try{c.setPointerCapture(e.pointerId)}catch(x){}c.classList.add("drag")});
 cards.addEventListener("pointermove",e=>{if(!dragC)return;if(Math.abs(e.clientX-dragAt[0])+Math.abs(e.clientY-dragAt[1])>3)dragMoved=true;if(!dragMoved)return;
  const r=cards.getBoundingClientRect();arrPlace(dragC,(e.clientX-r.left)/netS-dragOff[0],(e.clientY-r.top)/netS-dragOff[1])});
-const arrDrop=c=>{c.classList.add("hold");relaxNet();c.classList.remove("hold");links._h="";drawLinks();arrSave()};   // a card dropped on another pushes that one aside; what is saved is what shows
+const arrDrop=c=>{cards.classList.add("fs");c.classList.add("hold");relaxNet();c.classList.remove("hold");cards.classList.remove("fs");links._h="";drawLinks();arrSave()};   // a card dropped on another pushes that one aside; what is saved is what shows
 const dragEnd=()=>{if(!dragC)return;const c=dragC;c.classList.remove("drag");dragC=null;if(dragMoved)arrDrop(c)};
 cards.addEventListener("pointerup",dragEnd);cards.addEventListener("pointercancel",dragEnd);
 cards.addEventListener("keydown",e=>{if(!arrOn||!netview.checked)return;const c=e.target.closest(".card"),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
